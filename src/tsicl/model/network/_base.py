@@ -3,7 +3,7 @@ from typing import Optional, Tuple
 import torch
 import torch.nn as nn
 
-from ..encoder import PerceiverEncoder, UnivariatePerceiverEncoder
+from ..encoder import PerceiverEncoder
 from ..inr import LocalityAwareINRDecoder
 
 
@@ -12,7 +12,7 @@ class PerceiverINR(nn.Module):
     
     def __init__(
         self,
-        encoder: PerceiverEncoder | UnivariatePerceiverEncoder,
+        encoder: PerceiverEncoder,
         head: LocalityAwareINRDecoder,
         apply_asinh_transform: bool = True,
         *args,
@@ -22,7 +22,7 @@ class PerceiverINR(nn.Module):
         super().__init__()
 
         self.encoder = encoder
-        assert isinstance(self.encoder, PerceiverEncoder) or isinstance(self.encoder, UnivariatePerceiverEncoder)
+        assert isinstance(self.encoder, PerceiverEncoder)
 
         self.decoder = head
         assert isinstance(self.decoder, LocalityAwareINRDecoder)

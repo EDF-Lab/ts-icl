@@ -4,8 +4,8 @@ import torch
 import torch.nn as nn
 from einops import rearrange
 
-from ..encoder import PerceiverEncoder, UnivariatePerceiverEncoder
-from ..icl_learning import ICLearning, ICLearningCrossAttn
+from ..encoder import PerceiverEncoder
+from ..icl_learning import ICLearningCrossAttn
 
 
 class TSICLNetwork(nn.Module):
@@ -13,8 +13,8 @@ class TSICLNetwork(nn.Module):
 
     def __init__(
         self,
-        encoder: PerceiverEncoder | UnivariatePerceiverEncoder,
-        head: ICLearning | ICLearningCrossAttn,
+        encoder: PerceiverEncoder,
+        head: ICLearningCrossAttn,
         apply_asinh_transform: bool = False,
         *args,
         **kwargs
@@ -22,10 +22,10 @@ class TSICLNetwork(nn.Module):
         super().__init__()
 
         self.encoder = encoder
-        assert isinstance(self.encoder, PerceiverEncoder) or isinstance(self.encoder, UnivariatePerceiverEncoder)
+        assert isinstance(self.encoder, PerceiverEncoder)
 
         self.tf_icl = head
-        assert isinstance(self.tf_icl, ICLearning) or isinstance(self.tf_icl, ICLearningCrossAttn)
+        assert isinstance(self.tf_icl, ICLearningCrossAttn)
 
         self.to_tf_icl = nn.Linear(self.encoder.out_dim, self.tf_icl.d_model)
         self.apply_asinh_transform = apply_asinh_transform
