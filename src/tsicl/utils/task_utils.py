@@ -9,6 +9,7 @@ def prepare_context_tensors(
     grid: torch.Tensor,
     series_c: torch.Tensor,
     covariates: torch.Tensor | None = None,
+    fill_nans: bool = False,
 ) -> Dict[str, torch.Tensor]:
     """Prepare context tensors for forward pass.
 
@@ -37,13 +38,24 @@ def prepare_context_tensors(
     
     has_covar = covariates is not None
 
+    # no missing value: every sample is kept whole (what the loop below does, one sample and
+    # one GPU sync at a time)
+    if not torch.isnan(series_c).any():
+        out = {'series_c': series_c.clone(), 'coords_c': grid.clone()}
+        if has_covar:
+            assert covariates.shape[-2] == series_c.shape[1]
+            out['covar_c'] = covariates.clone()
+        return out
+
     # get the total number of missing points in each sample:
     nb_missing_points = torch.isnan(series_c).sum(1).squeeze() # (bs)
     if nb_missing_points.ndim == 0:
         nb_missing_points = nb_missing_points.unsqueeze(0)
     
     # compute the maximum context length:
-    max_context_len   = int( series_c.shape[1] - min(nb_missing_points) )
+    # (fill_nans: the full length, as if a sample of the batch had no missing value)
+    min_missing       = 0 if fill_nans else int(min(nb_missing_points))
+    max_context_len   = int( series_c.shape[1] - min_missing )
     
     # prepare context tensors; handle each sample separately:
     list_coords_c, list_series_c, list_covar_c = [], [], []
@@ -56,7 +68,7 @@ def prepare_context_tensors(
         is_missing_mask = torch.isnan(sample)   # (T,)
 
         # handle series that have too many nans (= more than the min nb of nan in the batch)
-        if is_missing_mask.sum() > min(nb_missing_points):
+        if is_missing_mask.sum() > min_missing:
 
             # get number of values actually observed:
             cur_len = len(sample[~is_missing_mask])
@@ -71,7 +83,7 @@ def prepare_context_tensors(
 
             # (ii) same padding (with ones) for the grid:
             grid_i = torch.cat([
-                grid[idx][~is_missing_mask].squeeze(),
+                grid[idx][~is_missing_mask].reshape(-1),
                 torch.ones(mis_len).to(sample.device) # (T, 1), (T, 1)
             ]).unsqueeze(-1) # (max_context_len, 1)
 

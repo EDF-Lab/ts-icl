@@ -1,12 +1,47 @@
 from typing import Optional
 
-from einops import rearrange, repeat
+from einops import rearrange
 import torch
 import torch.nn as nn
-from torch import einsum
+import torch.nn.functional as F
 
-from ..utils import default, exists
+from ..utils import default
 from .utils import GEGLU
+
+
+_SDPA_MAX_BATCH = 32_768
+
+
+def sdpa(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    attn_mask: torch.Tensor | None = None,
+    dropout_p: float = 0.0
+) -> torch.Tensor:
+    """`scaled_dot_product_attention`, split along the batch when it exceeds the CUDA grid cap."""
+
+    batch = q.shape[0]
+    if batch <= _SDPA_MAX_BATCH:
+        return F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p)
+
+    out = []
+    for start in range(0, batch, _SDPA_MAX_BATCH):
+        stop = start + _SDPA_MAX_BATCH
+        # the mask may be broadcast along the batch (size 1), in which case it is shared:
+        mask = attn_mask
+        if mask is not None and mask.shape[0] == batch:
+            mask = mask[start:stop]
+        out.append(
+            F.scaled_dot_product_attention(
+                q[start:stop], k[start:stop], v[start:stop],
+                attn_mask=mask, dropout_p=dropout_p
+            )
+        )
+    return torch.cat(out, dim=0)
+
+
+
 
 
 class FeedForward(nn.Module):
@@ -75,7 +110,6 @@ class CrossAttention(nn.Module):
         super().__init__()
         
         inner_dim      = dim_head * heads
-        self.scale     = dim_head**-0.5
         self.heads     = heads
         self.inner_dim = inner_dim
         self.gating    = headwise_attn_output_gate
@@ -112,32 +146,17 @@ class CrossAttention(nn.Module):
         v = self.to_v(v)    # (bs, seq_len_kv, d_model)
 
         # sort per head:
-        q, k, v = map(lambda t: rearrange(t, "b n (h d) -> (b h) n d", h=h), (q, k, v))
+        q, k, v = map(lambda t: rearrange(t, "b n (h d) -> b h n d", h=h), (q, k, v))
 
-        # compute per-head attention scores:
-        sim = einsum("b i d, b j d -> b i j", q, k) * self.scale # (bs x n_heads, seq_len, seq_len_kv)
+        # compute dot-product attention:
+        out = sdpa(q, k, v, attn_mask=mask) # (bs n_heads seq_len dim_head)
 
-        # apply attention mask, if need be:
-        if exists(mask):
-            mask = mask.bool()
-            mask = rearrange(mask, "b ... -> b (...)")
-            max_neg_value = -torch.finfo(sim.dtype).max
-            mask = repeat(mask, "b j -> (b h) (n) j", h=h, n=x.shape[1])
-            sim.masked_fill_(~mask, max_neg_value)
-
-        # attention, what we cannot get enough of:
-        half = sim.shape[0] // 2
-        with torch.autocast(device_type = sim.device.type, enabled=False):
-            sim[:half] = self.attn_drop( sim[:half].softmax(dim=-1) ) # (bs x n_heads, seq_len, seq_len_kv)
-            sim[half:] = self.attn_drop( sim[half:].softmax(dim=-1) ) # (bs x n_heads, seq_len, seq_len_kv)
-
-        out = einsum("b i j, b j d -> b i d", sim, v)      # (bs x n_heads, num_bandwidth, seq_len, dim_head)
         if self.gating:
-            out = rearrange(out, "(b h) n d -> b n h d", h=h)   # (bs, seq_len, n_heads, dim_head)
+            out = out.transpose(1,2) # (bs, seq_len, n_heads, dim_head)
             out = out * torch.sigmoid( gate_scores )            # (bs, seq_len, n_heads, dim_head)
             out = rearrange(out, "b n h d -> b n (h d)")        # (bs, seq_len, d_model)
         else:
-            out = rearrange(out, "(b h) n d -> b n (h d)", h=h) # (bs, seq_len, d_model)
+            out = rearrange(out, "b h n d -> b n (h d)", h=h) # (bs, seq_len, d_model)
 
         return self.resid_drop(self.to_out(out))    # (bs, seq_len, query_dim)
 
@@ -176,7 +195,6 @@ class MultiScaleAttention(nn.Module):
         super().__init__()
 
         inner_dim   = dim_head * heads
-        self.scale  = dim_head**-0.5
         self.heads  = heads
         self.inner_dim = inner_dim
         self.gating    = headwise_attn_output_gate
@@ -209,37 +227,24 @@ class MultiScaleAttention(nn.Module):
 
         # get kv:
         context = default(context, x)
-        k, v    = self.to_kv(context).chunk(2, dim=-1)                                  # (bs, seq_len_kv, d_model)
-        k, v    = map(lambda t: rearrange(t, "b n (h d) -> (b h) n d", h=h), (k, v))    # (bs x n_heads, seq_len_kv, dim_head)
+        k, v    = self.to_kv(context).chunk(2, dim=-1)  # (bs, seq_len_kv, d_model)
+
+        k, v = map(lambda t: rearrange(t, "b n (h d) -> b 1 h n d", h=h), (k, v))
 
         # the s stands for scale as we have queries at different frequency bandwidths:
-        q = rearrange(q, "b n s (h d) -> (b h) s n d", h=h) # (bs x n_heads, num_bandwidth, seq_len, dim_head)
-
-        # compute attention product:
-        sim = einsum("b s i d, b j d -> b s i j", q, k) * self.scale    # (bs x n_heads, num_bandwidth, seq_len, seq_len_kv)
-
-        # optionally add attention mask:
-        if exists(mask):
-            mask = mask.bool()
-            mask = rearrange(mask, "b ... -> b (...)")
-            max_neg_value = -torch.finfo(sim.dtype).max
-            mask = repeat(mask, "b j -> (b h) () j", h=h)
-            sim.masked_fill_(~mask, max_neg_value)
-
-        # attention, what we cannot get enough of:
-        half = sim.shape[0] // 2
-        with torch.autocast(device_type = sim.device.type, enabled=False):
-            sim[:half] = self.attn_drop( sim[:half].softmax(dim=-1) ) # (bs x n_heads, num_bandwidth, seq_len, seq_len_kv)
-            sim[half:] = self.attn_drop( sim[half:].softmax(dim=-1) ) # (bs x n_heads, num_bandwidth, seq_len, seq_len_kv)
+        q = rearrange(q, "b n s (h d) -> b s h n d", h=h) # (bs, num_bandwidth, n_heads, seq_len, dim_head)
+        
+        # compute dot-product attention:
+        out = sdpa(q, k, v, attn_mask=mask) # (bs, num_bandwidths, n_heads, seq_len, dim_head)
 
         # end of attention product:
-        out = einsum("b s i j, b j d -> b s i d", sim, v)      # (bs x n_heads, num_bandwidth, seq_len, dim_head)
         if self.gating:
-            out = rearrange(out, "(b h) s n d -> b n s h d", h=h)   # (bs, seq_len, n_heads, dim_head)
-            out = out * torch.sigmoid( gate_scores )                # (bs, seq_len, n_heads, dim_head)
-            out = rearrange(out, "b n s h d -> b n s (h d)")        # (bs, seq_len, d_model)
+            # b s h n d --> b n s h d 
+            out = rearrange(out, "b s h n d -> b n s h d")      # (bs, seq_len, num_bandwidths, n_heads, dim_head)
+            out = out * torch.sigmoid( gate_scores )            # (bs, seq_len, num_bandwidths, n_heads, dim_head)
+            out = rearrange(out, "b n s h d -> b n s (h d)")    # (bs, seq_len, num_bandwidths, d_model)
         else:
-            out = rearrange(out, "(b h) s n d -> b n s (h d)", h=h) # (bs, seq_len, num_bandwidth, d_model)
+            out = rearrange(out, "b s h n d -> b n s (h d)", h=h) # (bs, seq_len, d_model)
 
         return self.resid_drop(self.to_out(out)) # (bs, seq_len, num_bandwidth, dim_query)
 
@@ -274,7 +279,6 @@ class Attention(nn.Module):
         super().__init__()
 
         inner_dim      = dim_head * heads
-        self.scale     = dim_head**-0.5
         self.heads     = heads
         self.inner_dim = inner_dim
         self.gating    = headwise_attn_output_gate
@@ -310,32 +314,16 @@ class Attention(nn.Module):
         k, v    = self.to_kv(context).chunk(2, dim=-1)  # (bs, seq_len_kv, d_model)
 
         # rearrange per head:
-        q, k, v = map(lambda t: rearrange(t, "b n (h d) -> (b h) n d", h=h), (q, k, v))
+        q, k, v = map(lambda t: rearrange(t, "b n (h d) -> b h n d", h=h), (q, k, v))
 
         # compute dot-product attention:
-        sim = einsum("b i d, b j d -> b i j", q, k) * self.scale    # (bs x n_heads, seq_len, seq_len_kv)
+        out = sdpa(q, k, v, attn_mask=mask) # (bs n_heads seq_len dim_head)
 
-        # optionally add attention mask:
-        if exists(mask):
-            mask = mask.bool()
-            mask = rearrange(mask, "b ... -> b (...)")
-            max_neg_value = -torch.finfo(sim.dtype).max
-            mask = repeat(mask, "b j -> (b h) () j", h=h)
-            sim.masked_fill_(~mask, max_neg_value)
-
-        # attention:
-        half = sim.shape[0] // 2
-        with torch.autocast(device_type = sim.device.type, enabled=False):
-            sim[:half] = self.attn_drop( sim[:half].softmax(dim=-1) ) # (bs x n_heads, seq_len, seq_len_kv)
-            sim[half:] = self.attn_drop( sim[half:].softmax(dim=-1) ) # (bs x n_heads, seq_len, seq_len_kv)
-
-        # end of attention product:
-        out = einsum("b i j, b j d -> b i d", sim, v)      # (bs x n_heads, seq_len, dim_head)
         if self.gating:
-            out = rearrange(out, "(b h) n d -> b n h d", h=h)   # (bs, seq_len, n_heads, dim_head)
+            out = out.transpose(1,2) # (bs, seq_len, n_heads, dim_head)
             out = out * torch.sigmoid( gate_scores )            # (bs, seq_len, n_heads, dim_head)
             out = rearrange(out, "b n h d -> b n (h d)")        # (bs, seq_len, d_model)
         else:
-            out = rearrange(out, "(b h) n d -> b n (h d)", h=h) # (bs, seq_len, d_model)
+            out = rearrange(out, "b h n d -> b n (h d)", h=h) # (bs, seq_len, d_model)
 
         return self.resid_drop(self.to_out(out))    # (bs, seq_len, dim_query)

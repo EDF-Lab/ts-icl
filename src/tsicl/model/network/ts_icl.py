@@ -1,4 +1,4 @@
-from typing import Optional, Tuple
+from typing import Tuple
 
 import torch
 import torch.nn as nn
@@ -16,6 +16,8 @@ class TSICLNetwork(nn.Module):
         encoder: PerceiverEncoder,
         head: ICLearningCrossAttn,
         apply_asinh_transform: bool = False,
+        detrend_threshold: bool | None = None,
+        constant_std_to_one: bool = False,
         *args,
         **kwargs
     ):        
@@ -29,13 +31,22 @@ class TSICLNetwork(nn.Module):
 
         self.to_tf_icl = nn.Linear(self.encoder.out_dim, self.tf_icl.d_model)
         self.apply_asinh_transform = apply_asinh_transform
+        self.constant_std_to_one   = constant_std_to_one
+        self.detrend_threshold     = detrend_threshold
         
     def _prepare_inputs(
         self,
         series: torch.Tensor,
         series_covar: torch.Tensor | None = None
     ) -> Tuple[torch.Tensor, torch.Tensor | None]:
-        
+
+        # values follow the dtype of the weights; coordinates do NOT,
+        # they stay in fp32 all the way to the frequency embeddings:
+        dtype = self.to_tf_icl.weight.dtype
+        series = series.to(dtype)
+        if series_covar is not None:
+            series_covar = series_covar.to(dtype)
+
         if self.apply_asinh_transform:
             series = torch.asinh(series)
             if series_covar is not None:
@@ -58,34 +69,32 @@ class TSICLNetwork(nn.Module):
         series: torch.Tensor,
         coords: torch.Tensor,
         target_coords: torch.Tensor,
-        series_covar: Optional[torch.Tensor] = None,
-        coords_covar: Optional[torch.Tensor] = None,
-        mask: Optional[torch.Tensor] = None,
+        series_covar: torch.Tensor | None = None,
+        coords_covar: torch.Tensor | None = None,
+        mask: torch.Tensor | None = None,
         return_stats: bool = False,
         sample_posterior: bool = False,
         undo_asinh_transform: bool = True,
-        return_latent_only: bool = False
+        return_latent_only: bool = False,
+        grid_len: int | None = None
     ) -> torch.Tensor | Tuple[torch.Tensor, torch.Tensor] | Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        
+
 
         # prepare inputs (asinh transform, etc.):
         series, series_covar = self._prepare_inputs(series, series_covar)
 
-        # get train len for TF_ICL:
-        train_size = series.shape[1]
-
         # encode:
         out = self.encoder(
-                series             = series,
-                coords             = coords,
-                series_covar       = series_covar if series_covar is not None else None,
-                coords_covar       = coords_covar if coords_covar is not None else None,
-                mask               = mask,
-                target_coords      = target_coords,
-                return_stats       = return_stats,
-                sample_posterior   = sample_posterior,
-                return_latent_only = return_latent_only
-            )
+            series             = series,
+            coords             = coords,
+            series_covar       = series_covar if series_covar is not None else None,
+            coords_covar       = coords_covar if coords_covar is not None else None,
+            mask               = mask,
+            target_coords      = target_coords,
+            return_stats       = return_stats,
+            sample_posterior   = sample_posterior,
+            return_latent_only = return_latent_only
+        )
         
         if return_latent_only:
             latents = out
@@ -100,16 +109,27 @@ class TSICLNetwork(nn.Module):
         # localized_latents -> (bs, seq_len, num_bandwidth, pos_embed_dim)
 
         # stack freq scales:
-        localized_latents = rearrange(localized_latents, 'b t s d -> b t (s d)')
+        localized_latents = rearrange(localized_latents, '... s d -> ... (s d)')
 
         # map to ICL d_model:
-        localized_latents = self.to_tf_icl(localized_latents) # (bs, seq_len, d_model)
+        localized_latents = self.to_tf_icl(localized_latents) # (bs, seq_len, d_model) or (bs, C, seq_len, d_model)
+
+        # encoder without channel mixing: features of every channel, (bs, C, seq_len, d_model);
+        # a single channel (no covariates) goes back to (bs, seq_len, d_model)
+        if localized_latents.ndim == 4 and localized_latents.shape[1] == 1:
+            localized_latents = localized_latents[:, 0]
+        
+        pos = None
+        if self.tf_icl.use_rope:
+            assert isinstance(grid_len, int), "ROPE positional encoding requires providing the total grid_len as an int"
+            pos = (target_coords * torch.tensor(grid_len)).to(series.device)
 
         # ICL Transformer head:
         out = self.tf_icl(
             R       = localized_latents, # (bs, seq_len, d_model)
             y_train = series,            # (bs, context_len, 1)
-            y_cov   = series_covar
+            y_cov   = series_covar,
+            pos     = pos                # (bs, seq_len, 1)
         )                                # --> (bs, seq_len - context_len, 1)
 
         if undo_asinh_transform:

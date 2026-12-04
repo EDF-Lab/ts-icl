@@ -126,10 +126,10 @@ class MultiheadAttention(nn.MultiheadAttention):
            https://arxiv.org/abs/2104.09864
     """
 
-    def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0):
-        super().__init__(embed_dim, num_heads, dropout, batch_first=True)
+    def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0, bias: bool = True):
+        super().__init__(embed_dim, num_heads, dropout, bias=bias, batch_first=True)
 
-    def forward(
+    def forward( # type: ignore
         self,
         query: Tensor,
         key: Tensor,
@@ -137,6 +137,7 @@ class MultiheadAttention(nn.MultiheadAttention):
         key_padding_mask: Optional[Tensor] = None,
         attn_mask: Optional[Tensor | int] = None,
         rope: Optional[RotaryEmbedding] = None,
+        pos: Optional[Tensor] = None,
     ) -> Tensor:
         """Compute multi-head attention with support for rotary positional encoding.
 
@@ -176,7 +177,7 @@ class MultiheadAttention(nn.MultiheadAttention):
 
         if isinstance(attn_mask, int):
             assert key_padding_mask is None, "key_padding_mask is not supported with attn_mask as int"
-            assert rope is None, "Rotary position embedding is not supported with attn_mask as int"
+            assert (rope is None) or (pos is not None), "Rotary position embedding is not supported with attn_mask as int"
 
         return multi_head_attention_forward(
             query,
@@ -192,6 +193,7 @@ class MultiheadAttention(nn.MultiheadAttention):
             key_padding_mask=key_padding_mask,
             attn_mask=attn_mask,
             rope=rope,
+            pos=pos
         )
 
 
@@ -228,20 +230,24 @@ class MultiheadAttentionBlock(nn.TransformerEncoderLayer):
         dropout: float = 0.0,
         activation: str | Callable[[Tensor], Tensor] = "gelu",
         norm_first: bool = True,
+        bias: bool = True
     ):
         super().__init__(d_model, nhead, dim_feedforward, dropout, activation, norm_first=norm_first, batch_first=True)
         del self.self_attn
-        self.attn = MultiheadAttention(d_model, nhead, dropout)
+        self.bias = bias
+        self.attn = MultiheadAttention(d_model, nhead, dropout, bias=bias)
         self.init_weights()
 
     def init_weights(self):
         """Initialize projection layers to zero for stable training."""
         nn.init.zeros_(self.attn.out_proj.weight)
-        nn.init.zeros_(self.attn.out_proj.bias)
+        if self.bias:
+            nn.init.zeros_(self.attn.out_proj.bias)
         nn.init.zeros_(self.linear2.weight)
+        # if self.bias:
         nn.init.zeros_(self.linear2.bias)
 
-    def forward(
+    def forward( # type: ignore
         self,
         q: Tensor,
         k: Optional[Tensor] = None,
@@ -249,6 +255,7 @@ class MultiheadAttentionBlock(nn.TransformerEncoderLayer):
         key_padding_mask: Optional[Tensor] = None,
         attn_mask: Optional[Tensor | int] = None,
         rope: Optional[RotaryEmbedding] = None,
+        pos: Optional[Tensor] = None,
     ) -> Tensor:
         """Process input through attention with optional rotary positional encoding.
 
@@ -290,7 +297,7 @@ class MultiheadAttentionBlock(nn.TransformerEncoderLayer):
 
         if isinstance(attn_mask, int):
             assert key_padding_mask is None, "key_padding_mask is not supported with attn_mask as int"
-            assert rope is None, "Rotary position embedding is not supported with attn_mask as int"
+            assert (rope is None) or (pos is not None), "Rotary position embedding is not supported with attn_mask as int"
         else:
             # Convert masks to correct dtype for compatibility
             key_padding_mask = F._canonical_mask(
@@ -323,13 +330,14 @@ class MultiheadAttentionBlock(nn.TransformerEncoderLayer):
                 self.norm1(q if v is None else v),
                 key_padding_mask,
                 attn_mask,
-                rope
+                rope,
+                pos = pos
             )
             x = x + attn
             x = x + self._ff_block(self.norm2(x))
         else:
             # Post-norm: normalize after attention and FFN
-            attn = self._attn_block(q, q if k is None else k, q if v is None else v, key_padding_mask, attn_mask, rope)
+            attn = self._attn_block(q, q if k is None else k, q if v is None else v, key_padding_mask, attn_mask, rope, pos=pos)
             x = self.norm1(x + attn)
             x = self.norm2(x + self._ff_block(x))
 
@@ -343,8 +351,9 @@ class MultiheadAttentionBlock(nn.TransformerEncoderLayer):
         key_padding_mask: Optional[Tensor],
         attn_mask: Optional[Tensor | int],
         rope: Optional[RotaryEmbedding],
+        pos: Optional[Tensor] = None
     ) -> Tensor:
-        attn = self.attn(q, k, v, key_padding_mask, attn_mask, rope)
+        attn = self.attn(q, k, v, key_padding_mask, attn_mask, rope, pos=pos)
         return self.dropout1(attn)
 
     def _ff_block(self, x: Tensor) -> Tensor:
