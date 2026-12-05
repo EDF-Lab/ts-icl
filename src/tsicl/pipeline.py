@@ -1,3 +1,5 @@
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable, Dict, List, Literal, Tuple
 from warnings import warn
@@ -164,9 +166,28 @@ class TSICL:
             if constant_std_to_one == "auto" else constant_std_to_one
         )
 
+        # feature extraction (`_feature_mode`): query only the last grid point of a univariate imputation
+        self._query_last_only: bool = False
+
     # ---------------
     # CORE UTILS
     # ---------------
+
+    @contextmanager
+    def _feature_mode(self, query_last_only: bool = True) -> Generator[None, None, None]:
+        """Imputer as a feature extractor (`extract_features`, `classify`), restored on exit.
+
+        - No linear detrending: it erases trend classes (SyntheticControl: 0.81 accuracy with it, 0.997 without).
+        - With `query_last_only`, a univariate imputation queries the last grid point only: the context tokens of a
+          series imputed alone never attend to the queries, so its context features are the same for half the tokens.
+          With covariates the target attends to the covariates' queries, and the whole grid is kept.
+        """
+        saved = self.detrend_threshold, self._query_last_only
+        self.detrend_threshold, self._query_last_only = None, bool(query_last_only)
+        try:
+            yield
+        finally:
+            self.detrend_threshold, self._query_last_only = saved
     
     @staticmethod
     def _count_hub_download(repo_id: str) -> None:
@@ -434,15 +455,15 @@ class TSICL:
         grid = np.linspace(head.start_quantile, head.end_quantile, head.nb_quantiles)
         return int(np.abs(grid - 0.5).argmin())
 
-    def _get_device(self, device: torch.device | None) -> torch.device:
+    def _get_device(self, device: torch.device | str | None) -> torch.device:
 
         if not torch.cuda.is_available():
-            device = torch.device("cpu")
+            return torch.device("cpu")
 
         if device is None:
-            device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+            return torch.device("cuda")
 
-        return device
+        return torch.device(device)
     
     # ---------------
     # ADAPTER UTILS
@@ -760,6 +781,8 @@ class TSICL:
         out["coords_t"] = grid # (bs, seq_len, 1)
         if isinstance(covariates, torch.Tensor):
             out["covar_t"] = covariates   # (bs, C, query_seq_len, 1)
+        elif self._query_last_only:
+            out["coords_t"] = grid[:, -1:] # feature extraction only (`_feature_mode`)
 
         return out
 
@@ -774,35 +797,44 @@ class TSICL:
         covars: List[torch.Tensor] | torch.Tensor | None = None,
         setting: Literal["imputation", "forecasting"] = "imputation",
         batch_size: int = 64,
-        device: torch.device = torch.device("cuda"),
+        device: torch.device | str | None = None,
         prediction_length: int = 0
     ) -> torch.Tensor | List[torch.Tensor]:
         """
-        Extract latent representation from the available context.
+        Encoder-level latent tokens of each series: the output of the Perceiver encoder (the `num_latents` latent
+        tokens after its self-attention layers), before the in-context transformer. Token-level and unpooled.
+
+        Unlike `extract_features`, which pools the hidden states of the imputer's in-context transformer for
+        classification, this works with either network (`setting`), takes covariates and a prediction length, and
+        keeps the pipeline's preprocessing (detrending and scaling as configured).
 
         Parameters
         ----------
         inputs
             See `TSICL.impute` or `TSICL.forecast`.
-        
+
         covars : optional
             See `TSICL.impute` or `TSICL.forecast`.
-        
+
         setting : Literal['imputation', 'forecasting']
-            Whether the representation is computed from the imputation or the forecasting checkpoint.
+            Whether the representation is computed from the imputation or the forecasting network.
 
         batch_size : int
             The batch size used for prediction.
 
-        device : torch.device
-            Set device for inference run.
-            
+        device : torch.device or str, optional
+            Inference device; CUDA when available by default, CPU otherwise.
+
+        prediction_length : int
+            Forecast horizon (forecasting only): the time grid then spans context + horizon, as in `forecast`.
+
         Returns
         -------
         all_latents : torch.Tensor or List[torch.Tensor]
-            Extracted representations as a Tensor or a list of Tensor.
-            If Tensor, the output shape is `(batch, num_variates, num_latents, hidden_dim)`, otherwise
-            each element of the list has shape `(num_variates, context_length, 1)`.
+            Tensor input: a tensor of shape `(batch, num_variates, num_latents, hidden_dim)`.
+            List input: one tensor of shape `(num_variates, num_latents, hidden_dim)` per series.
+            On CPU, in float32. With covariates, the tokens of the series only (the covariates' own tokens are
+            dropped).
         """
 
         if setting not in ["imputation", "forecasting"]:
@@ -866,7 +898,10 @@ class TSICL:
                 denormalize        = False,
                 save_scaler        = True,
                 return_latent_only = True
-            ) # (bs, num_tokens, hidden_dim)
+            ) # (bs, 1 + num_covariates, num_latents, hidden_dim): each variate is its own series, covariates after it
+
+            if z_.ndim == 4:
+                z_ = z_[:, 0]   # tokens of the series itself: (bs, num_latents, hidden_dim)
 
             all_latents.append( z_.cpu().detach() )
 
@@ -890,7 +925,7 @@ class TSICL:
         batch_size: int = 64,
         quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
         context_length: int | None = None,
-        device: torch.device | None = None,
+        device: torch.device | str | None = None,
         denormalize: bool = True,
         point_estimator: Literal["mean", "median"] = "mean",
         allow_auto_complete: bool = False,
@@ -969,7 +1004,7 @@ class TSICL:
             Maximum length used for the lookback window at inference.
             Defaults to the model maximum length, 4096.
         
-        device : torch.device
+        device : torch.device or str
             Set device for inference run.
         
         denormalize : bool
@@ -1099,7 +1134,7 @@ class TSICL:
         covars: List[torch.Tensor] | torch.Tensor | None = None,
         batch_size: int = 64,
         quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
-        device: torch.device | None = None,
+        device: torch.device | str | None = None,
         denormalize: bool = True,
         point_estimator: Literal["mean", "median"] = "mean",
         allow_auto_complete: bool = False,
@@ -1151,7 +1186,7 @@ class TSICL:
             Quantile levels to compute, by default [0.1, 0.2, ..., 0.9].
             Must be a subset of [0.01, 0.02, ..., 0.99].
 
-        device : torch.device
+        device : torch.device or str
             Set device for inference run.
         
         denormalize : bool
@@ -1209,6 +1244,106 @@ class TSICL:
 
         return mean, quantiles
 
+    def extract_features(
+        self,
+        inputs,
+        multivariate: Literal["cov", "ind"] = "cov",
+        max_cov: int = 24,
+        max_len: int | None = None,
+        device: torch.device | str | None = None,
+    ):
+        """
+        Features of a collection of time series, read from the frozen imputer.
+
+        Forward hooks pool the context tokens of the imputer at every depth into four blocks (see
+        `tsicl.classification.features`): G (means at 4 depths), P (8 segment means at the same
+        depths), A (share of positive values and max at all 13 depths), LAST (mean of the last
+        depth). Linear detrending is off during the extraction, and the pipeline is left as it was.
+
+        Parameters
+        ----------
+        inputs
+            A `(n, T)` array or a list of 1-D series (univariate; lengths may differ, NaN allowed),
+            or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
+        multivariate : {'cov', 'ind'}, default='cov'
+            Multivariate series: each channel is read with the other channels as covariates (`cov`,
+            at most `max_cov`, the most correlated ones *within `inputs`*), or alone (`ind`).
+        max_cov : int, default=24
+            Covariates per channel in `cov` mode.
+        max_len : int, optional
+            Longer series are average-pooled in time to at most `max_len` steps; by default the
+            model's context limit, `max_context_length`.
+        device : torch.device or str, optional
+            Inference device; CUDA when available by default.
+
+        Returns
+        -------
+        features : tsicl.classification.FeatureBlocks
+            `features.blocks[name]` is a `(n, C, d)` float32 array, `C = 1` for univariate series.
+        """
+        from .classification import TSICLFeatureExtractor
+
+        extractor = TSICLFeatureExtractor(self, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len)
+        return extractor.fit_transform(inputs)
+
+    def classify(
+        self,
+        train_inputs,
+        train_labels,
+        test_inputs,
+        variant: Literal["auto", "combined", "last"] = "auto",
+        multivariate: Literal["cov", "ind"] = "cov",
+        return_scores: bool = False,
+        device: torch.device | str | None = None,
+        random_state: int = 0,
+    ):
+        """
+        Classify time series with the frozen imputer, without training the network.
+
+        The imputer's hidden states are pooled into feature blocks (`extract_features`), and a
+        kernel ridge classifier is fitted on the labelled `train_inputs`, its regularization chosen
+        by exact leave-one-out on them; `test_inputs` are never used for any choice. For several test
+        sets, or to inspect the fitted state, use `tsicl.classification.TSICLClassifier`.
+
+        Parameters
+        ----------
+        train_inputs, test_inputs
+            A `(n, T)` array or a list of 1-D series (univariate; lengths may differ, NaN allowed),
+            or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
+        train_labels : array-like of shape `(n_train,)`
+            Labels of `train_inputs` (at least two classes).
+        variant : {'auto', 'combined', 'last'}, default='auto'
+            `last`: mean token of the last layer; `combined`: kernel of the G, P and A blocks;
+            `auto`: combined + MiniRocket features of the raw series (needs `aeon`), or one of them
+            alone when its leave-one-out accuracy is clearly higher.
+        multivariate : {'cov', 'ind'}, default='cov'
+            See `extract_features`; the covariates of each channel are chosen on `train_inputs`.
+        return_scores : bool, default=False
+            Also return the ridge scores, `(n_test, n_classes)`, columns in the order of the sorted
+            classes.
+        device : torch.device or str, optional
+            Inference device; CUDA when available by default.
+        random_state : int, default=0
+            Seed of MiniRocket (`auto`).
+
+        Returns
+        -------
+        labels : np.ndarray of shape `(n_test,)`
+            Predicted labels, or `(labels, scores)` with `return_scores=True`.
+        """
+        from .classification import TSICLClassifier
+
+        clf = TSICLClassifier(
+            variant      = variant,
+            model        = self,
+            mode         = multivariate,
+            device       = device,
+            random_state = random_state,
+        ).fit(train_inputs, train_labels)
+        scores = clf.decision_function(test_inputs)
+        labels = clf.classes_[scores.argmax(1)]
+        return (labels, scores) if return_scores else labels
+
     # ---------------
     # FORWARD PASS
     # ---------------
@@ -1250,7 +1385,7 @@ class TSICL:
         quantiles_levels : list[float]
             List of quantiles to fetch.
         
-        device : torch.device
+        device : torch.device or str
             Device to map the model to.
         
         denormalize : bool
@@ -1518,8 +1653,8 @@ class TSICL:
                 if isinstance(covariates, torch.Tensor):
                     covariates_ii = torch.cat([
                         covar_past,
-                        covar_horizon[...,ii*pred_len:(ii+1)*pred_len,:]
-                    ]) if covar_on_future else covar_past
+                        covar_horizon[...,start:start+pred_len,:]
+                    ], dim=-2) if covar_on_future else covar_past
 
                 yhat_ii = self._run_forward(
                     grid                 = grid,
@@ -1550,7 +1685,7 @@ class TSICL:
                 if isinstance(covariates_ii, torch.Tensor):
                     covar_past = torch.cat([
                         covar_past,
-                        covar_horizon[...,ii*pred_len:(ii+1)*pred_len,:]
+                        covar_horizon[...,start:start+pred_len,:]
                     ], dim = -2)
 
             

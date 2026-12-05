@@ -350,6 +350,50 @@ def test_forecast_raise_error(
     
     return
 
+# check the rollout of .forecast with known future covariates (horizon > max_target_length)
+@pytest.mark.parametrize("n_chunks, remainder", [(2, 0), (2, 5)])
+def test_forecast_rollout_future_covariates(n_chunks, remainder):
+    """Each rollout step gets the covariates of its own chunk of the horizon: the past part grows with the
+    previous chunks, and the last step sees the whole covariate window (exact multiple and shorter last chunk)."""
+
+    model = load_model()
+    context, pred_len = 20, (n_chunks - 1) * model.max_target_length + remainder
+    if remainder == 0:
+        pred_len = n_chunks * model.max_target_length
+
+    seen, window = [], []
+    run_forward, rollout = model._run_forward, model._rollout_f
+
+    def spy(*args, **kwargs):
+        seen.append((kwargs["series_c"].shape[-2], kwargs["prediction_length"], kwargs["covariates"].clone()))
+        return run_forward(*args, **kwargs)
+
+    def spy_rollout(*args, **kwargs):
+        window.append(kwargs["covariates"].clone())   # covariate window of the whole horizon, as the rollout gets it
+        return rollout(*args, **kwargs)
+
+    model._run_forward = spy  # type: ignore[method-assign]
+    model._rollout_f = spy_rollout  # type: ignore[method-assign]
+    _, q = model.forecast(
+        inputs            = torch.randn(1, context, 1),
+        covars            = torch.randn(1, context + pred_len, 2),
+        prediction_length = pred_len,
+        device            = CPU_DEVICE,
+        squeeze_output    = False,
+    )
+
+    assert q.shape[-2] == pred_len and not q.isnan().any()
+    assert sum(p for _, p, _ in seen) == pred_len and all(p > 0 for _, p, _ in seen)
+    for t_ctx, p, cov in seen:
+        assert cov.shape[-2] == t_ctx + p           # covariates span the context and this step's chunk
+    # every step reads its covariates from the same window, without gap or shift: the last step sees all of it
+    assert len(window) == 1
+    for _, _, cov in seen:
+        assert torch.equal(cov, window[0][..., :cov.shape[-2], :])
+    assert seen[-1][2].shape == window[0].shape
+
+    return
+
 # check .extract latent
 @pytest.mark.parametrize(
     "inputs, covars, setting",
