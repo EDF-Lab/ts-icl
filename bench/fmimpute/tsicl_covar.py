@@ -159,7 +159,11 @@ def run_tsicl_experiment(
         "Time (s)" : [t1 - t0]
     } )
     metrics.set_index("Model", inplace=True)
-    metrics.to_csv( Path(output_dir) / "gluonts_metrics.csv" )
+
+    # written at once: its presence marks the setting as done (resumable runs)
+    tmp = Path(output_dir) / "gluonts_metrics.csv.tmp"
+    metrics.to_csv( tmp )
+    os.replace( tmp, Path(output_dir) / "gluonts_metrics.csv" )
 
 
     return
@@ -202,8 +206,18 @@ def main(cfg: DictConfig):
     if use_sparse_covariates:
         use_covariates = True
 
-    # output path:
-    expe_path = Path( this_file_dir ) / "results" / "covariate"
+    # output path: one folder per variant (the three runs of run_fmimpute.sh would otherwise write the same files),
+    # summaries in results/covariate/
+    variant   = "sparse_covar" if use_sparse_covariates else "covar" if use_covariates else "no_covar"
+    summary   = Path( this_file_dir ) / "results" / "covariate" / {
+        "sparse_covar": "fmimpute_sparse_covar_tsicl.csv",
+        "covar"       : "fmimpute_covar_tsicl.csv",
+        "no_covar"    : "fmimpute_covar_no_covar_tsicl.csv",
+    }[variant]
+    expe_path = Path( this_file_dir ) / "results" / "covariate" / variant
+
+    # a (task, setting) whose gluonts_metrics.csv exists is skipped, unless ++overwrite=true
+    overwrite = bool(cfg.get("overwrite", False))
 
     # loop through datasets:
     for task in list_tasks:
@@ -214,6 +228,17 @@ def main(cfg: DictConfig):
 
         # loop through imputation settings:
         for imputation_task in list_imputation_tasks:
+
+            # get inference setting name:
+            setting_name = Path(imputation_task).stem
+
+            # prepare local output path:
+            path_inference_setting = expe_path / task["name"] / setting_name
+
+            print(f"{task['name']} / {setting_name}")
+            if (path_inference_setting / "gluonts_metrics.csv").exists() and not overwrite:
+                print("    done in a previous run, skipped (++overwrite=true to recompute)")
+                continue
 
             # 1/2 PREPARE DATA (LOAD, PREPROCESS, BUILD DATALOADERS)
 
@@ -226,8 +251,8 @@ def main(cfg: DictConfig):
             # get sampling freq:
             sampling_freq = task["freq"]
 
-            # get grid length:
-            max_context_length = cfg.context_length
+            # get grid length (`auto`: the windows are used whole, as with any int longer than them):
+            max_context_length = None if str(cfg.context_length).lower() == "auto" else int(cfg.context_length)
             
             # extract raw values:
             raw_values = load_ts_data( path_data = path_test ) # [N, T, c]
@@ -245,18 +270,13 @@ def main(cfg: DictConfig):
 
             # properly slice ground truth:
             assert isinstance(raw_gt, torch.Tensor)
-            if window_len >= raw_grid_len:
+            if window_len is not None and window_len >= raw_grid_len:
                 raw_gt = raw_gt[:,-window_len:]
             
             batch_size = 1 if sampling_freq == "5T" else cfg.batch_size
             
             # 2/2 INFERENCE LOOP
 
-            # get inference setting name:
-            setting_name = Path(imputation_task).stem
-
-            # prepare local output path:
-            path_inference_setting = expe_path / task["name"] / setting_name
             path_inference_setting.mkdir(parents=True, exist_ok=True)
             
             # inference:
@@ -280,9 +300,16 @@ def main(cfg: DictConfig):
                 list_settings    = "imputation",
                 metrics_filename = "gluonts_metrics.csv"
             )
-            filename = "fmimpute_sparse_covar_tsicl.csv" if use_sparse_covariates else "fmimpute_covar_tsicl.csv" if use_covariates else "fmimpute_covar_no_covar_tsicl.csv"
-            all_metrics.to_csv( expe_path / filename )
-    
+            all_metrics.to_csv( summary )
+
+    # summary also when every setting was done in a previous run:
+    if expe_path.exists():
+        make_table(
+            output_path      = expe_path,
+            list_settings    = "imputation",
+            metrics_filename = "gluonts_metrics.csv"
+        ).to_csv( summary )
+
     return
 
 if __name__ == "__main__":

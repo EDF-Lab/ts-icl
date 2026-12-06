@@ -1,0 +1,30 @@
+defaults:
+  - _self_
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+# datasets: the first `num_datasets` of config/<datasets_file> (null -> all), or an explicit list, e.g.
+# `++datasets=[Coffee,ECG200]`. datasets_file: datasets.yaml (the 112 equal-length datasets, as the technical report)
+# | datasets_128.yaml (all 128 univariate datasets, unequal lengths and missing values included)
+datasets_file: datasets.yaml
+num_datasets: null
+datasets: null
+
+# resamples per dataset: 1 -> the official train / test split only; 30 -> as the technical report (resample 0 is the
+# official split, resample i > 0 the stratified resample of tsml-eval with random_state=i)
+resamples: 1
+
+# classifiers fitted on the same features (TSICL.classify variants): last | combined | auto
+variants: [last, combined, auto]
+
+max_len: null               # longer series are average-pooled in time to this length; null -> the model's context limit
+random_state: 0             # seed of MiniRocket (auto)
+
+results_name: tsicl_v2      # results in bench/ucr/results/<results_name>/
+overwrite: false            # recompute the (dataset, resample) pairs already done
+prefetch_only: false        # download the datasets to UCR_REPO, no model run (for a login node with internet)

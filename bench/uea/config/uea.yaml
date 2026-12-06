@@ -1,0 +1,36 @@
+defaults:
+  - _self_
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+# datasets: the first `num_datasets` of config/datasets.yaml (null -> all 26), or an explicit list, e.g.
+# `++datasets=[BasicMotions,ERing]`
+num_datasets: null
+datasets: null
+
+# resamples per dataset: 1 -> the official train / test split only; 30 -> as the technical report (resample 0 is the
+# official split, resample i > 0 the stratified resample of tsml-eval with random_state=i)
+resamples: 1
+
+# classifiers fitted on the same features (TSICL.classify variants): last | combined | auto
+variants: [last, combined, auto]
+
+# multivariate features: cov -> each channel read with the other channels as covariates (at most max_cov, the most
+# correlated with it on the train series); ind -> each channel read alone
+multivariate: cov
+max_cov: 24
+
+max_len: null               # longer series are average-pooled in time to this length; null -> the model's context limit
+random_state: 0             # seed of MiniRocket (auto)
+stream_above_gb: 8          # features above this (estimate, GB): kernels built channel by channel instead, one
+                            # channel's features in memory at a time (DuckDuckGeese ~52 GB, PEMS-SF ~164 GB); null -> never
+max_memory_gb: null         # without streaming: skip a dataset whose features would take more (estimate); null -> no limit
+
+results_name: tsicl         # results in bench/uea/results/<results_name>/
+overwrite: false            # recompute the (dataset, resample) pairs already done
+prefetch_only: false        # download the datasets to UEA_REPO, no model run (for a login node with internet)
