@@ -9,6 +9,7 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
+from ..encoder.blocks.attention import sdpa
 from .rope import RotaryEmbedding
 
 
@@ -56,7 +57,9 @@ def sdpa_with_flattened_batch(
     v = v.reshape(-1, *v.shape[-3:])
     if attn_mask is not None:
         attn_mask = attn_mask.reshape(-1, *attn_mask.shape[-3:])
-    out = F.scaled_dot_product_attention(q, k, v, attn_mask, dropout_p)
+    # every leading batch dim is flattened into one, which can exceed the CUDA grid cap of the fused kernels:
+    # `sdpa` splits the batch when needed (see its comment)
+    out = sdpa(q, k, v, attn_mask, dropout_p)
 
     return out.view(q_shape)
 
