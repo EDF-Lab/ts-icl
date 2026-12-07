@@ -45,7 +45,9 @@ extensions = [
 
 templates_path = ["_templates"]
 # Exclude build outputs and docs/src/ copies (rendered via docs/pages/*.nblink)
-exclude_patterns = ["_build", "build", "src", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
+# and local working files that are not pages (the technical report sources, notes)
+exclude_patterns = ["_build", "build", "src", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints",
+                    "TS-ICL v1.5- Technical Report", "mps-support-plan.md"]
 
 # Pre-executed notebooks are committed with outputs; never re-execute in CI
 nbsphinx_execute = "never"
@@ -129,9 +131,12 @@ def prepare_readme_cut_for_main_page(content: str) -> str:
 
 
 def prepare_readme_cut_for_quickstart_page(content: str) -> str:
-    parts = content.split("**Paper:**", 1)
-    if len(parts) > 1:
-        content = "# Quickstart\n\n\n**Paper:**" + parts[1]
+    # the page starts at the papers line of the README (title, logo and badges are on the main page)
+    for marker in ("**Papers:", "**Paper:"):    # prefixes: the README may bold the whole line
+        parts = content.split(marker, 1)
+        if len(parts) > 1:
+            content = "# Quickstart\n\n\n" + marker + parts[1]
+            break
     content = replace_licence_by_abs_path(content)
     content = replace_nb_paths_by_abs_path(content)
     return content

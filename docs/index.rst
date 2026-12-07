@@ -156,8 +156,7 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
 
    <br>
 
-**Paper:** `TS-ICL: A Flexible Time-Indexed Foundation Model for Time
-Series via In-Context Learning <https://arxiv.org/abs/2606.05878>`__
+**Papers:** TS-ICL v1 → `NeurIPS paper <https://arxiv.org/abs/2606.05878>`__ - TS-ICL v2 → Technical report, *soon*
 
 .. only:: html
 
