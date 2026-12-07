@@ -25,7 +25,7 @@ Details: [TS-ICL paper](https://arxiv.org/abs/2606.05878).
 
 ### Installation
 
-Running the scripts requires additionnal dependencies gathered in the `bench` group.
+Running the scripts requires additional dependencies gathered in the `bench` group.
 Install, e.g. with:
 
 ```bash

@@ -87,7 +87,7 @@ A single checkpoint (`tsicl-v1.ckpt`) contains two specialised components — on
 
 ### Forecasting — `fev-bench`
 
-TS-ICL is highly competitive with the best forecasting foundation models, while being **fast** at inference. TS-ICL  **efficently leverages covariate** (when relevant) and is also **robust to sparse look-back windows**.
+TS-ICL is highly competitive with the best forecasting foundation models, while being **fast** at inference. TS-ICL  **efficiently leverages covariate** (when relevant) and is also **robust to sparse look-back windows**.
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fevbench.png" alt="fev-bench results" width="80%" />
