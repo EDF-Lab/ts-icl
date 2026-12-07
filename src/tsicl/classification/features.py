@@ -4,10 +4,10 @@ Each channel of each series goes through ``TSICL.impute`` (inside ``TSICL._featu
 token for a univariate imputation). Forward hooks on the 12 in-context-learning blocks and on the input of the output
 head ("final") pool the context tokens on the device as they are computed (the tokens are never stored):
 
-    G     context mean at 4 depths (blocks 3, 6, 9, final)                             4 x D
-    P     8 context segment means at the same 4 depths (where things happen)            4 x 8 x D
-    A     share of positive values (PPV) and max of the context tokens, 13 depths       13 x 2 x D
-    LAST  context mean of the last depth alone (the usual frozen-embedding baseline)    D
+- ``G``: context mean at 4 depths (blocks 3, 6, 9, final), ``4 x D``
+- ``P``: 8 context segment means at the same 4 depths (where things happen), ``4 x 8 x D``
+- ``A``: share of positive values (PPV) and max of the context tokens at 13 depths, ``13 x 2 x D``
+- ``LAST``: context mean of the last depth alone (the usual frozen-embedding baseline), ``D``
 
 (D = hidden size, 512 for the released checkpoints.) The hooks are attached for one extraction and removed after it,
 so the same ``TSICL`` instance imputes and forecasts as before.

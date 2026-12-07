@@ -78,7 +78,7 @@ def pad_min_length(X: np.ndarray, n: int = 9) -> np.ndarray:
 
 
 def covariate_channels(X: np.ndarray, c: int, max_cov: int) -> list[int]:
-    """The other channels of (n, C, T) X, or the max_cov most correlated with channel c (|Pearson| over all series
+    """The other channels of (n, C, T) X, or the max_cov most correlated with channel c (``|Pearson|`` over all series
     and steps of X; no label used)."""
     others = [k for k in range(X.shape[1]) if k != c]
     if len(others) <= max_cov:

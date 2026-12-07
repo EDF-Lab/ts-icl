@@ -5,18 +5,18 @@ The operations on the forecast are applied by `TSICL.forecast` and `TSICL.impute
 overriding the preset (`pipeline_options`). cat_encoding acts on dataframe columns before the model and is left to
 the caller (fev-bench, with `target_encode` and `target_mean`).
 
-  cat_encoding    a categorical covariate (dropped otherwise: the model only takes numbers) becomes the smoothed mean
-                  of the target at the context steps where each category is active,
-                      e(c) = (lam * mu + sum_{t in I_c} z_t) / (lam + |I_c|),   lam = 1,
-                  z_t = target at step t (mean over the target variates), mu = its mean over the context; a category
-                  unseen in the context (future of a known covariate) gets mu.
-  sign_flip       the forecast is averaged with the mapped-back forecast of the negated input (target and every
-                  covariate negated):  y_q = (F_q(x) - F_{1-q}(-x)) / 2.  The pipeline runs both in one batch (twice
-                  the rows) over the head's symmetric levels, so any requested levels work.
-  sort_quantiles  the head's quantiles of every step in ascending order (the pinball head can cross them), in each
-                  branch of the sign flip before the average.
-  clip_nonneg     max(0, q) for the series whose context (as the model reads it) has no negative value.
-  round_int       round(q) for the series whose context is integer-valued.
+- ``cat_encoding``: a categorical covariate (dropped otherwise: the model only takes numbers) becomes the smoothed mean
+  of the target at the context steps where each category is active,
+  ``e(c) = (lam * mu + sum_{t in I_c} z_t) / (lam + |I_c|)``, ``lam = 1``,
+  ``z_t`` = target at step ``t`` (mean over the target variates), ``mu`` = its mean over the context; a category
+  unseen in the context (future of a known covariate) gets ``mu``.
+- ``sign_flip``: the forecast is averaged with the mapped-back forecast of the negated input (target and every
+  covariate negated): ``y_q = (F_q(x) - F_{1-q}(-x)) / 2``. The pipeline runs both in one batch (twice
+  the rows) over the head's symmetric levels, so any requested levels work.
+- ``sort_quantiles``: the head's quantiles of every step in ascending order (the pinball head can cross them), in each
+  branch of the sign flip before the average.
+- ``clip_nonneg``: ``max(0, q)`` for the series whose context (as the model reads it) has no negative value.
+- ``round_int``: ``round(q)`` for the series whose context is integer-valued.
 
 Presets: none, all (the five above), lite (all but sign_flip: one forward pass).
 The pipeline default is lite.

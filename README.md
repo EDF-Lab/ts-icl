@@ -53,20 +53,29 @@ point, quantiles = model.impute(
     quantile_levels = [0.1, 0.5, 0.9],
     denormalize     = True
 )
+
+# Classification — frozen imputer representations + exact-LOO kernel ridge
+pred_labels = model.classify(
+    train_inputs = X_train,   # (N_train, T) array or list of variable-length 1-D series
+    train_labels = y_train,
+    test_inputs  = X_test,
+    variant      = "auto"     # "last" | "combined" | "auto"
+)
 ```
 
-Both methods return a `(point_prediction, quantile_predictions)` tuple. **NaN values are handled natively** — no preprocessing required.
+`forecast` and `impute` return a `(point_prediction, quantile_predictions)` tuple, while `classify` returns predicted class labels (and optional decision scores / leave-one-out diagnostics). **NaN values and variable lengths are handled natively** — no manual preprocessing required.
 
 ---
 
 ## Notebooks
 
-Step-by-step tutorials on synthetic Gaussian Processes:
+Step-by-step tutorials:
 
 | Notebook | Description |
 |---|---|
 | [get_started_imputation.ipynb](notebooks/get_started_imputation.ipynb) | Pointwise & block missingness, covariate-aware imputation, output format, batch processing |
 | [get_started_forecasting.ipynb](notebooks/get_started_forecasting.ipynb) | Univariate forecasting, partially observed look-back, covariate-aware forecasting, batch processing |
+| [get_started_classification.ipynb](notebooks/get_started_classification.ipynb) | Univariate UCR classification, multi-layer representations (`last`, `combined`, `auto`), variable-length & missing-value series, PCA/t-SNE geometry, feature caching |
 
 ---
 
