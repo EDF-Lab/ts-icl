@@ -1,0 +1,36 @@
+tsicl.classification.data
+=========================
+
+.. py:module:: tsicl.classification.data
+
+.. autoapi-nested-parse::
+
+   Input handling: univariate / multivariate collections, missing values, length limits.
+
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/classification/data/clean
+   /autoapi/tsicl/classification/data/covariate_channels
+   /autoapi/tsicl/classification/data/fixed_length
+   /autoapi/tsicl/classification/data/interpolate_nan
+   /autoapi/tsicl/classification/data/pad_min_length
+   /autoapi/tsicl/classification/data/pool_time
+   /autoapi/tsicl/classification/data/to_collection
+
+.. autoapisummary::
+
+   tsicl.classification.data.clean
+   tsicl.classification.data.covariate_channels
+   tsicl.classification.data.fixed_length
+   tsicl.classification.data.interpolate_nan
+   tsicl.classification.data.pad_min_length
+   tsicl.classification.data.pool_time
+   tsicl.classification.data.to_collection
+
+

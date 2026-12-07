@@ -1,7 +1,7 @@
 tsicl.utils.task_utils.prepare_context_tensors
 ==============================================
 
-.. py:function:: tsicl.utils.task_utils.prepare_context_tensors(grid: torch.Tensor, series_c: torch.Tensor, covariates: torch.Tensor | None = None) -> Dict[str, torch.Tensor]
+.. py:function:: tsicl.utils.task_utils.prepare_context_tensors(grid: torch.Tensor, series_c: torch.Tensor, covariates: torch.Tensor | None = None, fill_nans: bool = False) -> Dict[str, torch.Tensor]
 
    Prepare context tensors for forward pass.
 

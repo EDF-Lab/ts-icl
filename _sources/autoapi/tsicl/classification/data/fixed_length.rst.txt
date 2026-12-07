@@ -1,0 +1,7 @@
+tsicl.classification.data.fixed_length
+======================================
+
+.. py:function:: tsicl.classification.data.fixed_length(X: list, L: int | None = None) -> numpy.ndarray
+
+   Cleaned univariate series padded (edge value) or cut to one length: (n, L) float32, for MiniRocket.
+

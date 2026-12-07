@@ -1,0 +1,7 @@
+tsicl.classification.data.pad_min_length
+========================================
+
+.. py:function:: tsicl.classification.data.pad_min_length(X: numpy.ndarray, n: int = 9) -> numpy.ndarray
+
+   MiniRocket needs at least 9 steps: repeat the last value.
+

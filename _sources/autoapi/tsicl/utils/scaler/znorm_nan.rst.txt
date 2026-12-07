@@ -1,0 +1,7 @@
+tsicl.utils.scaler.znorm_nan
+============================
+
+.. py:function:: tsicl.utils.scaler.znorm_nan(x: torch.Tensor, min_std: float | None = None, eps: float = 1e-07) -> torch.Tensor
+
+   z-normalization of covariates `(bs, C, T, 1)` along time, ignoring NaN (unobserved values).
+

@@ -1,0 +1,10 @@
+tsicl.utils.data_adapter.check_dict_covariate_lengths
+=====================================================
+
+.. py:function:: tsicl.utils.data_adapter.check_dict_covariate_lengths(inputs, prediction_length: int) -> None
+
+   EDF-Lab/ts-icl issue #13: dictionary inputs whose past / future covariate lengths are wrong were accepted as
+   long as their sum matched context + horizon, turning declared future values into history. Every sample is now
+   checked on its own: each past covariate has the length of its target, each future covariate the horizon, and a
+   known-future covariate also has a history.
+

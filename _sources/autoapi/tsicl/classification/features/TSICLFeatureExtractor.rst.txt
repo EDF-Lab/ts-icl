@@ -1,0 +1,63 @@
+tsicl.classification.features.TSICLFeatureExtractor
+===================================================
+
+.. py:class:: tsicl.classification.features.TSICLFeatureExtractor(model: tsicl.pipeline.TSICL, device: str | torch.device | None = None, mode: str = 'cov', max_cov: int = 24, max_len: int | None = None, tokens: int = 1 << 19, cache: FeatureCache | None = None)
+
+   Frozen TS-ICL imputer as a feature extractor.
+
+   :param model: A loaded pipeline: its imputer reads the series.
+   :type model: TSICL
+   :param device:
+   :type device: "cuda", "cpu", "mps" or None (CUDA when available).
+   :param mode:
+   :type mode: "cov" or "ind", for multivariate series (see the module docstring).
+   :param max_cov:
+   :type max_cov: covariates per target channel in "cov" mode.
+   :param max_len: (``max_context_length``: 8192 steps for the TS-ICL v2 imputer).
+   :type max_len: longer series are average-pooled in time to at most max_len steps; None = the model's context limit
+   :param tokens:
+   :type tokens: tokens per forward batch (lower it if the GPU runs out of memory).
+   :param cache:
+   :type cache: a ``FeatureCache``: the features of the series it holds are not extracted again, the others are added.
+
+
+   .. py:method:: fit(X) -> TSICLFeatureExtractor
+
+      Choose the covariates of each channel ("cov" mode) on the training series. Nothing else is fitted.
+
+
+
+   .. py:method:: fit_transform(X) -> FeatureBlocks
+
+
+   .. py:method:: iter_channels(X) -> collections.abc.Iterator[tuple[int, dict]]
+
+      (channel, {block: (n, d) float32}) for each channel of X, one at a time: only one channel's features are in
+      memory (``classifier.block_kernels`` builds the kernels from it, for series with many channels). A univariate
+      collection is one channel.
+
+
+
+   .. py:method:: transform(X) -> FeatureBlocks
+
+      Feature blocks of X: a (n, T) array or a list of 1-D series (univariate, lengths may differ, NaN allowed),
+      or a (n, C, T) array (multivariate, equal lengths, NaN interpolated).
+
+
+
+   .. py:attribute:: cache
+      :value: None
+
+
+
+   .. py:attribute:: cov_channels_
+      :type:  list | None
+      :value: None
+
+
+
+   .. py:attribute:: device
+
+
+   .. py:attribute:: max_len_
+

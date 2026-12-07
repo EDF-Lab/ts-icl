@@ -1,0 +1,9 @@
+tsicl.utils.inference.cast_for_inference
+========================================
+
+.. py:function:: tsicl.utils.inference.cast_for_inference(model: torch.nn.Module, dtype: torch.dtype) -> None
+
+   Cast `model` in place as at training (`cast_model`), plus the output projection of the
+   head in fp32 with its input upcast: the quantiles (and `sinh` after them) leave the model in
+   fp32 instead of being rounded to bf16 -- same weights, only the last rounding is gone.
+

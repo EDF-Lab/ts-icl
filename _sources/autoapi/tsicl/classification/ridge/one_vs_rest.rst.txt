@@ -1,0 +1,4 @@
+tsicl.classification.ridge.one_vs_rest
+======================================
+
+.. py:function:: tsicl.classification.ridge.one_vs_rest(y: numpy.ndarray, classes: numpy.ndarray) -> numpy.ndarray

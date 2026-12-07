@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -8,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting Started with TS-ICL — Forecasting &#8212; TS-ICL 0.1.0 documentation</title>
+    <title>Getting Started with TS-ICL — Forecasting &#8212; TS-ICL 0.3.0 documentation</title>
   
   
   
@@ -27,31 +26,31 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/tabs.css?v=4c969af8" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/tabs.js?v=3ee01567"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -65,6 +64,7 @@
     <link rel="next" title="Getting Started with TS-ICL — Imputation" href="02_get_started_imputation.html" />
     <link rel="prev" title="Quickstart" href="../README_quickstart.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
   
@@ -114,7 +114,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -138,8 +138,8 @@
       
     
     
-    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.1.0 documentation - Home"/>
-    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.1.0 documentation - Home"/>
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.3.0 documentation - Home"/>
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -162,7 +162,7 @@
 
 
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Forecasting
   </a>
 </li>
@@ -171,6 +171,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="02_get_started_imputation.html">
     Imputation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="03_get_started_classification.html">
+    Classification
   </a>
 </li>
 
@@ -192,7 +199,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -203,15 +210,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -222,7 +229,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -231,7 +238,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -245,7 +252,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -269,7 +276,7 @@
 
 
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Forecasting
   </a>
 </li>
@@ -278,6 +285,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="02_get_started_imputation.html">
     Imputation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="03_get_started_classification.html">
+    Classification
   </a>
 </li>
 
@@ -301,15 +315,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -349,7 +363,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Getting Started with TS-ICL — Forecasting</span></li>
@@ -377,35 +391,36 @@
 <img alt="PyPI" src="https://img.shields.io/pypi/v/tsicl.svg" /></a>
 </a></p>
 <blockquote>
-<div><p><strong>TS-ICL</strong> is a probabilistic <strong>Time Series Foundation Model</strong> (TSFM) that unifies <strong>forecasting</strong> and <strong>imputation</strong> in a single zero-shot architecture, requiring no task-specific training.</p>
+<div><p><strong>TS-ICL v2</strong> is a continuous time-indexed <strong>Time Series Foundation Model</strong> (TSFM) that unifies <strong>forecasting</strong>, <strong>imputation</strong>, and <strong>representation-based classification</strong> in a single zero-shot architecture, requiring no task-specific training or fine-tuning.</p>
 </div></blockquote>
-<p>This notebook focuses on the <strong>forecasting</strong> use case: given a look-back window, TS-ICL predicts the next H timesteps with <strong>probabilistic outputs</strong>.</p>
+<p>This notebook focuses on the <strong>forecasting</strong> use case: given a look-back window, TS-ICL predicts the next <code class="docutils literal notranslate"><span class="pre">H</span></code> timesteps with calibrated <strong>probabilistic outputs</strong>.</p>
 <section id="What-you-will-learn">
 <h2>What you will learn<a class="headerlink" href="#What-you-will-learn" title="Link to this heading">#</a></h2>
 <ol class="arabic simple" start="0">
-<li><p><a class="reference internal" href="#Loading-the-Model"><span class="std std-ref">Load the TS-ICL checkpoint</span></a></p></li>
-<li><p>Run zero-shot univariate forecasting</p></li>
-<li><p>Run zero-shot univariate forecasting with partially observed look-back window</p></li>
-<li><p>Leverage exogenous covariates to sharpen forecasts</p></li>
-<li><p>Leverage past-only exogenous covariates to sharpen forecasts</p></li>
-<li><p>Interpret predictions — median, IQR bands, and empirical coverage</p></li>
-<li><p>Process multiple series efficiently via batch inference</p></li>
-<li><p>Tips &amp; best practices</p></li>
+<li><p><a class="reference internal" href="#Loading-the-Model"><span class="std std-ref">Load the TS-ICL v2 checkpoint</span></a></p></li>
+<li><p><a class="reference internal" href="#1.1-Univariate-Forecasting"><span class="std std-ref">Run zero-shot univariate forecasting</span></a></p></li>
+<li><p><a class="reference internal" href="#1.2-Forecasting-with-a-Partially-Observed-Look-back"><span class="std std-ref">Forecast from a partially observed look-back window</span></a></p></li>
+<li><p><a class="reference internal" href="#1.3-Forecasting-with-a-Known-Covariate"><span class="std std-ref">Leverage known future exogenous covariates to sharpen forecasts</span></a></p></li>
+<li><p><a class="reference internal" href="#1.4-Forecasting-with-a-Past-Only-Covariate"><span class="std std-ref">Leverage past-only exogenous covariates</span></a></p></li>
+<li><p><a class="reference internal" href="#Part-2:-Understanding-the-Output-Format"><span class="std std-ref">Interpret predictions — median, IQR bands, and empirical coverage</span></a></p></li>
+<li><p><a class="reference internal" href="#Part-3:-Batch-Processing"><span class="std std-ref">Process multiple series efficiently via batch inference</span></a></p></li>
+<li><p><a class="reference internal" href="#Part-4:-Tips-and-Best-Practices"><span class="std std-ref">Tips and best practices</span></a></p></li>
 </ol>
 </section>
 <section id="Performance-at-a-glance">
 <h2>Performance at a glance<a class="headerlink" href="#Performance-at-a-glance" title="Link to this heading">#</a></h2>
-<p>On the <code class="docutils literal notranslate"><span class="pre">fev-bench</span></code> benchmark (100 univariate tasks, ~235k windows):</p>
+<p>On <code class="docutils literal notranslate"><span class="pre">fev-bench</span></code> (100 tasks, 42 of them with covariates), with TS-ICL v2 (39M parameters):</p>
 <ul class="simple">
-<li><p><strong>Within ~6% MASE</strong> of Chronos-2 and <strong>~3% of TiRex</strong></p></li>
-<li><p><strong>~40× faster</strong> at inference than tabular foundation models — 15.4 ms per window on an H100 GPU</p></li>
-<li><p>Particularly <strong>robust to missing look-back data</strong></p></li>
+<li><p><strong>SQL skill score 0.485</strong> (MASE skill score: 0.363): <strong>9.5% lower SQL than TS-ICL v1</strong>, and <strong>11.6% lower</strong> on tasks with covariates</p></li>
+<li><p>Competitive with recent forecasting foundation models of similar or much larger parameter count</p></li>
+<li><p>Natively <strong>robust to missing look-back data</strong> without external pre-imputation</p></li>
 </ul>
-<div align="center"><p><a href="../_images/fevbench.png" data-lightbox="image-set">
-<img alt="TS-ICL architecture" class="no-scaled-link" src="../_images/fevbench.png" style="width: 75%;" /></a>
+<div align="center"><p><a href="../_images/fevbench-v2.png" data-lightbox="image-set">
+<img alt="fev-bench: SQL against parameter count" class="no-scaled-link" src="../_images/fevbench-v2.png" style="width: 70%;" /></a>
 </p>
-</div><section id="Installation">
-<h3>Installation<a class="headerlink" href="#Installation" title="Link to this heading">#</a></h3>
+</div></section>
+<section id="Installation">
+<h2>Installation<a class="headerlink" href="#Installation" title="Link to this heading">#</a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
 </pre></div>
@@ -417,18 +432,21 @@
 </div>
 </section>
 <section id="Imports">
-<h3>Imports<a class="headerlink" href="#Imports" title="Link to this heading">#</a></h3>
+<h2>Imports<a class="headerlink" href="#Imports" title="Link to this heading">#</a></h2>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[24]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"IProgress not found"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">(),</span> <span class="s2">&quot;../&quot;</span><span class="p">))</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">(),</span> <span class="s2">"../"</span><span class="p">))</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsicl.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSICL</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsicl.plot.forecasting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_sample_forecast</span>
@@ -437,8 +455,8 @@
 <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
-<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">&quot;cuda&quot;</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">&quot;cpu&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;PyTorch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">  |  device: </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PyTorch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">  |  device: </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -452,40 +470,47 @@ PyTorch 2.9.1  |  device: cpu
 </div>
 </section>
 <section id="Loading-the-Model">
-<h3>Loading the Model<a class="headerlink" href="#Loading-the-Model" title="Link to this heading">#</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">tsicl-v1.ckpt</span></code> file contains two specialised TS-ICL checkpoints that share the same architecture but were trained on different tasks: one for imputation and the other for forecasting. You can find the checkpoint in the <a class="reference external" href="https://huggingface.co/taharnbl/TS-ICL/tree/main">TS-ICL Hugging Face repository</a>.</p>
+<h2>Loading the Model<a class="headerlink" href="#Loading-the-Model" title="Link to this heading">#</a></h2>
+<p>We use the <strong>v2</strong> checkpoint, <code class="docutils literal notranslate"><span class="pre">tsicl-v2.ckpt</span></code>. It bundles two specialised TS-ICL networks that share the same continuous time-indexed architecture (39M parameters, up to 8 192 context steps and 720 horizon steps per pass) but were pre-trained on complementary masking regimes:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Checkpoint</p></th>
+<tr class="row-odd"><th class="head"><p>Network</p></th>
 <th class="head"><p>Training masking</p></th>
-<th class="head"><p>Use case</p></th>
+<th class="head"><p>Primary use case</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>``imputation``</strong></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">imputation</span></code></p></td>
 <td><p>Random pointwise + block masking, bidirectional context</p></td>
-<td><p>Reconstruct missing values anywhere in the window</p></td>
+<td><p>Reconstruct missing values anywhere in the window (and extract frozen features for <code class="docutils literal notranslate"><span class="pre">classify</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``forecasting``</strong></p></td>
-<td><p>Causal right-side masking only</p></td>
-<td><p>Predict future values from a clean look-back</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">forecasting</span></code></p></td>
+<td><p>Causal right-side masking</p></td>
+<td><p>Predict future values over a forecast horizon from a past look-back window</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Set <code class="docutils literal notranslate"><span class="pre">MODEL_PATH</span></code> to your downloaded checkpoint, or enable <code class="docutils literal notranslate"><span class="pre">allow_auto_download=True</span></code> for automatic fetching.</p>
+<p>Checkpoints are hosted on the <a class="reference external" href="https://huggingface.co/taharnbl/TS-ICL/tree/main">TS-ICL Hugging Face repository</a>. Calling <code class="docutils literal notranslate"><span class="pre">TSICL()</span></code> with no <code class="docutils literal notranslate"><span class="pre">model_path</span></code> downloads and caches <code class="docutils literal notranslate"><span class="pre">checkpoint_version=&quot;tsicl-v2.ckpt&quot;</span></code> automatically, or you can point <code class="docutils literal notranslate"><span class="pre">MODEL_PATH</span></code> to a local checkpoint file as below.</p>
+<p>Inference presets (<code class="docutils literal notranslate"><span class="pre">inference=</span></code>) and test-time adaptation (<code class="docutils literal notranslate"><span class="pre">tta=</span></code>) are detailed in <a class="reference internal" href="#Part-4:-Tips-and-Best-Practices"><span class="std std-ref">Part 4: Tips and Best Practices</span></a>.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[26]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Update this path to your local checkpoint ─────────────────────────────</span>
-<span class="n">MODEL_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;../checkpoints/tsicl-v1.ckpt&quot;</span><span class="p">)</span>
+<span class="n">MODEL_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../checkpoints/tsicl-v2.ckpt"</span><span class="p">)</span>
 
 <span class="n">model</span> <span class="o">=</span> <span class="n">TSICL</span><span class="p">(</span>
     <span class="n">model_path</span>          <span class="o">=</span> <span class="n">MODEL_PATH</span><span class="p">,</span>
-    <span class="n">allow_auto_download</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">allow_auto_download</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">inference</span>           <span class="o">=</span> <span class="s2">"fast"</span><span class="p">,</span>       <span class="c1"># the default: bf16 on GPU / fp32 on CPU, batches sized by a token budget</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✅  Model loaded&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅  Model loaded"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Inference options: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">inference_options</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Max context: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">max_context_length</span><span class="si">}</span><span class="s2">  |  max horizon per pass: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">max_target_length</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># test-time adaptation used by every forecast below</span>
+<span class="n">TTA</span> <span class="o">=</span> <span class="s2">"lite"</span>    <span class="c1"># sort_quantiles + clip_nonnegative + integer_round</span>
 </pre></div>
 </div>
 </div>
@@ -495,30 +520,34 @@ PyTorch 2.9.1  |  device: cpu
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ✅  Model loaded
+Inference options: {&#39;precision&#39;: &#39;fp32&#39;, &#39;compile&#39;: False, &#39;token_budget&#39;: &#39;auto&#39;, &#39;group_ragged&#39;: True, &#39;nan_fill&#39;: &#39;duplicates&#39;, &#39;cov_repair&#39;: False}
+Max context: 8192  |  max horizon per pass: 720
 </pre></div></div>
 </div>
 </section>
-<hr class="docutils" />
-<section id="Part-1-—-Univariate-and-Covariate-Aware-Forecasting">
-<h3>Part 1 — Univariate and Covariate-Aware Forecasting<a class="headerlink" href="#Part-1-—-Univariate-and-Covariate-Aware-Forecasting" title="Link to this heading">#</a></h3>
+<section id="Part-1:-Univariate-and-Covariate-Aware-Forecasting">
+<h2>Part 1: Univariate and Covariate-Aware Forecasting<a class="headerlink" href="#Part-1:-Univariate-and-Covariate-Aware-Forecasting" title="Link to this heading">#</a></h2>
 <details><summary><p>Architecture in brief ▸</p>
-</summary><p>TS-ICL processes each time series through four successive modules:</p>
-<ol class="arabic simple">
-<li><p><strong>Time Series Encoder</strong> <code class="docutils literal notranslate"><span class="pre">𝒮</span></code> — a Perceiver-style architecture that compresses the observed (timestamp, value) pairs into M = 32 learnable latent tokens via cross-attention. It accepts inputs of arbitrary length without any preprocessing.</p></li>
-<li><p><strong>Channel Mixer</strong> <code class="docutils literal notranslate"><span class="pre">𝓜</span></code> — aggregates information across channels via cross-attention. In the univariate case this is a simple self attention operation; when covariates are present, it selectively integrates their latent representations into the target’s representation.</p></li>
-<li><p><strong>Temporal Context Query Module</strong> <code class="docutils literal notranslate"><span class="pre">𝓅</span></code> — maps any query timestamp to a context-aware embedding using Fourier (NeRF-style) positional encoding + cross-attention. Querying at arbitrary timestamps is what makes the model naturally handle irregular grids.</p></li>
-<li><p><strong>In-Context Regressor</strong> <code class="docutils literal notranslate"><span class="pre">𝒫</span></code> — a causal Transformer that reads the observed (representation, value) pairs as “in-context training examples” and predicts quantiles at the future positions using causal self-attention.</p></li>
+</summary><p>TS-ICL v2 formulates forecasting as an <strong>in-context regression</strong> problem, in two stages:</p>
+<ol class="arabic">
+<li><p><strong>Time series encoder</strong> <code class="docutils literal notranslate"><span class="pre">𝓔</span></code>, shared independently across all channels: each channel (the target or a covariate) is encoded on its own by a Perceiver, where <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">=</span> <span class="pre">32</span></code> learnable latent tokens cross-attend only to its observed <code class="docutils literal notranslate"><span class="pre">(timestamp,</span> <span class="pre">value)</span></code> pairs, whatever their count or spacing. Any timestamp <code class="docutils literal notranslate"><span class="pre">t</span></code> is then queried from these latents via a Fourier (NeRF-style) temporal encoding, producing a local representation <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> of the channel at <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></li>
+<li><p><strong>In-context regressor</strong> <code class="docutils literal notranslate"><span class="pre">𝓡</span></code> (12 blocks): a 2-D table of tokens with one row per channel and one column per timestamp (context and horizon). Context tokens hold <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> plus the observed value; on the horizon, target query tokens hold <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> only, while covariates known on the horizon keep their future values. Every block alternates:</p>
+<ul class="simple">
+<li><p><strong>time attention</strong>, within each row: tokens attend to the observed context of their channel (horizon queries never attend to each other), using rotary position embeddings (RoPE) computed from continuous time lags;</p></li>
+<li><p><strong>variate attention</strong>, within each column: the target and covariates exchange information at each timestamp.</p></li>
+</ul>
+<p>A linear quantile head reads the target’s horizon tokens and predicts <strong>99 quantiles</strong> (<code class="docutils literal notranslate"><span class="pre">0.01</span></code> to <code class="docutils literal notranslate"><span class="pre">0.99</span></code>) across the entire horizon in one forward pass.</p>
+</li>
 </ol>
-<div align="center"><p><a href="../_images/TS-ICL-v1.png" data-lightbox="image-set">
-<img alt="TS-ICL architecture" class="no-scaled-link" src="../_images/TS-ICL-v1.png" style="width: 70%;" /></a>
+<p>Unlike TS-ICL v1, there is <strong>no separate Channel Mixer</strong> inside the encoder: covariates interact with the target throughout all 12 regressor blocks, whether they are known over the full window, over the look-back context only, or at sparse timestamps.</p>
+<div align="center"><p><a href="../_images/TS-ICL-v2.png" data-lightbox="image-set">
+<img alt="TS-ICL v2 architecture" class="no-scaled-link" src="../_images/TS-ICL-v2.png" style="width: 80%;" /></a>
 </p>
-</div></details></section>
-</section>
-<section id="Key-input-convention">
-<h2>Key input convention<a class="headerlink" href="#Key-input-convention" title="Link to this heading">#</a></h2>
-<p>TS-ICL is designed to be highly flexible, supporting various time series structures and alignment conditions.</p>
-<p><strong>(i) Supported Formats &amp; Shapes</strong></p>
-<p>We natively accept inputs as <strong>NumPy arrays</strong> or <strong>Tensors</strong> (e.g., PyTorch).</p>
+</div></details><section id="Key-input-convention">
+<h3>Key input convention<a class="headerlink" href="#Key-input-convention" title="Link to this heading">#</a></h3>
+<p>TS-ICL supports flexible array, tensor, list, and dictionary structures:</p>
+<p><strong>(i) Supported Formats and Shapes</strong></p>
+<p>Inputs can be passed as <strong>NumPy arrays</strong> or <strong>PyTorch Tensors</strong> (as well as lists of variable-length series or <code class="docutils literal notranslate"><span class="pre">fev-bench</span></code>-style dictionaries):</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Input Type</p></th>
@@ -527,32 +556,32 @@ PyTorch 2.9.1  |  device: cpu
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>Context (``inputs``)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L,</span> <span class="pre">1]</span></code></p></td>
-<td><p><strong>L</strong>: Context length (look-back), <strong>N</strong>: Batch size.</p></td>
+<tr class="row-even"><td><p><strong>Context</strong> (<code class="docutils literal notranslate"><span class="pre">inputs</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L,</span> <span class="pre">C]</span></code></p></td>
+<td><p><strong>L</strong>: Context length (look-back), <strong>N</strong>: Batch size, <strong>C</strong>: Number of target variates (<code class="docutils literal notranslate"><span class="pre">1</span></code> for univariate).</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Covariates (``covars``)</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[L</span> <span class="pre">+</span> <span class="pre">H]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H,</span> <span class="pre">K]</span></code></p></td>
-<td><p><strong>H</strong>: Forecast horizon, <strong>K</strong>: Number of covariate features. Should cover context <strong>and</strong> horizon for full benefit.</p></td>
+<tr class="row-odd"><td><p><strong>Covariates</strong> (<code class="docutils literal notranslate"><span class="pre">covars</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[L</span> <span class="pre">+</span> <span class="pre">H]</span></code> or <code class="docutils literal notranslate"><span class="pre">[L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H]</span></code> or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L]</span></code> <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H,</span> <span class="pre">K]</span></code> or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L,</span> <span class="pre">K]</span></code></p></td>
+<td><p><strong>H</strong>: Forecast horizon, <strong>K</strong>: Number of exogenous covariates. Span <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">+</span> <span class="pre">H</span></code> when known in advance, or <code class="docutils literal notranslate"><span class="pre">L</span></code> when past-only.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>(ii) Missing Data in the Look-back</strong></p>
+<p><strong>(ii) Missing Data in Look-back and Covariates</strong></p>
 <ul class="simple">
-<li><p><strong>Partially Observed Context:</strong> The context does <strong>not</strong> need to be fully observed — <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values are handled natively by the encoder.</p></li>
+<li><p><strong>Partially Observed Context:</strong> The look-back window does <strong>not</strong> need to be contiguous or fully observed — <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values are ignored natively by the Perceiver encoder.</p></li>
+<li><p><strong>Flexible Covariate Coverage:</strong> For covariates known only during the look-back, either pass an array of length <code class="docutils literal notranslate"><span class="pre">L</span></code> directly or pass length <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">+</span> <span class="pre">H</span></code> with <code class="docutils literal notranslate"><span class="pre">NaN</span></code> at unobserved positions.</p></li>
 </ul>
-<blockquote>
-<div><p>⚠️ <strong>Note:</strong> For covariates known only during the context (unknown during the horizon), pass <code class="docutils literal notranslate"><span class="pre">NaN</span></code> for unobserved covariate positions.</p>
-</div></blockquote>
-<p>We generate a 1 000-point signal using two <strong>Gaussian Process</strong> draws:</p>
+<section id="Use-Case-—-Synthetic-Dataset">
+<h4>Use Case — Synthetic Dataset<a class="headerlink" href="#Use-Case-—-Synthetic-Dataset" title="Link to this heading">#</a></h4>
+<p>We generate a 1 000-point hourly signal from two <strong>Gaussian Process</strong> draws:</p>
 <ul class="simple">
-<li><p><strong>``daily_pattern``</strong> — periodic at 24 h with a slow-varying envelope (ExpSineSquared × Matérn)</p></li>
-<li><p><strong>``weekly_pattern``</strong> — periodic at 168 h with a slow-varying envelope (ExpSineSquared × Matérn)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">daily_pattern</span></code> — periodic at 24 h with a slow-varying amplitude envelope (<code class="docutils literal notranslate"><span class="pre">ExpSineSquared</span> <span class="pre">×</span> <span class="pre">Matérn</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code> — periodic at 168 h with a slow-varying amplitude envelope (<code class="docutils literal notranslate"><span class="pre">ExpSineSquared</span> <span class="pre">×</span> <span class="pre">Matérn</span></code>)</p></li>
 </ul>
-<p>The two components are added to form the target <code class="docutils literal notranslate"><span class="pre">signal</span></code>. Keeping them separate lets us later use <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code> as a covariate — a clean analogue of real-world scenarios where a low-frequency exogenous driver (temperature, irradiance) is continuously observed.</p>
+<p>The two components sum to form the target <code class="docutils literal notranslate"><span class="pre">signal</span></code>. Keeping them separate lets us supply <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code> as an exogenous covariate in Sections 1.3 and 1.4 — mirroring energy-forecasting applications where a low-frequency meteorological driver (temperature, wind speed, solar irradiance) accompanies the target load or generation curve.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[27]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.gaussian_process</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianProcessRegressor</span>
@@ -580,12 +609,12 @@ PyTorch 2.9.1  |  device: cpu
 <span class="n">t</span>      <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">daily_pattern</span><span class="p">,</span> <span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;daily pattern&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">weekly_pattern</span><span class="p">,</span> <span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;weekly pattern&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">signal</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;signal = daily + weekly&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Timestep (h)&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Value&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.10</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">daily_pattern</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"daily pattern"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">weekly_pattern</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"weekly pattern"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">signal</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"signal = daily + weekly"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Timestep (h)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper center"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.10</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
@@ -601,11 +630,12 @@ PyTorch 2.9.1  |  device: cpu
 </div>
 </div>
 </section>
+</section>
 <section id="1.1-Univariate-Forecasting">
-<h2>1.1 Univariate Forecasting<a class="headerlink" href="#1.1-Univariate-Forecasting" title="Link to this heading">#</a></h2>
+<h3>1.1 Univariate Forecasting<a class="headerlink" href="#1.1-Univariate-Forecasting" title="Link to this heading">#</a></h3>
 <p>We use the first 900 timesteps as the look-back context and ask the model to predict the next 100 — a ~4-day horizon for an hourly signal.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[28]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">context</span> <span class="o">=</span> <span class="mi">900</span>
@@ -620,16 +650,17 @@ PyTorch 2.9.1  |  device: cpu
     <span class="n">batch_size</span>        <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">device</span>            <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
     <span class="n">quantile_levels</span>   <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
-    <span class="n">point_estimator</span>   <span class="o">=</span> <span class="s2">&quot;median&quot;</span><span class="p">,</span>            <span class="c1"># &#39;mean&#39; is also available</span>
-    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">point_estimator</span>   <span class="o">=</span> <span class="s2">"median"</span><span class="p">,</span>            <span class="c1"># 'mean' is also available</span>
+    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">tta</span>               <span class="o">=</span> <span class="n">TTA</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="c1"># batch_p: [horizon]</span>
 <span class="c1"># batch_q: [horizon, Quantiles]</span>
 <span class="n">pred_pointwise</span> <span class="o">=</span> <span class="n">batch_p</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
 <span class="n">pred_quantiles</span> <span class="o">=</span> <span class="n">batch_q</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Point prediction shape   : </span><span class="si">{</span><span class="n">pred_pointwise</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Quantile prediction shape: </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Point prediction shape   : </span><span class="si">{</span><span class="n">pred_pointwise</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Quantile prediction shape: </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -642,15 +673,15 @@ Point prediction shape   : (100,)
 Quantile prediction shape: (100, 13)
 </pre></div></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">model.forecast()</span></code> returns two tensors covering only the <strong>forecast horizon</strong> (not the context):</p>
+<p><code class="docutils literal notranslate"><span class="pre">model.forecast()</span></code> returns two tensors covering only the <strong>forecast horizon</strong> (not the look-back context):</p>
 <ul class="simple">
-<li><p><strong>``batch_p``</strong> — point estimate, shape <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">1]</span></code> (use <code class="docutils literal notranslate"><span class="pre">point_estimator='median'</span></code> or <code class="docutils literal notranslate"><span class="pre">'mean'</span></code>)</p></li>
-<li><p><strong>``batch_q``</strong> — quantile predictions, shape <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">Q]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_p</span></code> — pointwise forecast (selected via <code class="docutils literal notranslate"><span class="pre">point_estimator='median'</span></code> or <code class="docutils literal notranslate"><span class="pre">'mean'</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">batch_q</span></code> — probabilistic quantile forecasts across the requested <code class="docutils literal notranslate"><span class="pre">quantile_levels</span></code></p></li>
 </ul>
-<p>where <code class="docutils literal notranslate"><span class="pre">N</span></code> = batch size, <code class="docutils literal notranslate"><span class="pre">C</span></code> = number of channels (1 for univariate), <code class="docutils literal notranslate"><span class="pre">H</span></code> = <code class="docutils literal notranslate"><span class="pre">prediction_length</span></code>, <code class="docutils literal notranslate"><span class="pre">Q</span></code> = number of quantile levels.</p>
-<p><code class="docutils literal notranslate"><span class="pre">plot_sample_forecast</span></code> is included in the TS-ICL package. It displays the context window, the ground truth horizon, the median prediction, and the requested IQR bands.</p>
+<p>By default (<code class="docutils literal notranslate"><span class="pre">squeeze_output=True</span></code>), unit dimensions of size <code class="docutils literal notranslate"><span class="pre">1</span></code> are squeezed out, yielding shapes <code class="docutils literal notranslate"><span class="pre">[H]</span></code> and <code class="docutils literal notranslate"><span class="pre">[H,</span> <span class="pre">Q]</span></code> (<code class="docutils literal notranslate"><span class="pre">(100,)</span></code> and <code class="docutils literal notranslate"><span class="pre">(100,</span> <span class="pre">13)</span></code> above) for a single univariate series, or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">H]</span></code> and <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">H,</span> <span class="pre">Q]</span></code> for a univariate batch of <code class="docutils literal notranslate"><span class="pre">N</span></code> series. Setting <code class="docutils literal notranslate"><span class="pre">squeeze_output=False</span></code> keeps the full 4-D shapes <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">1]</span></code> and <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">Q]</span></code>, where <code class="docutils literal notranslate"><span class="pre">C</span></code> is the number of target variates and <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">=</span> <span class="pre">len(quantile_levels)</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">plot_sample_forecast</span></code> is included in <code class="docutils literal notranslate"><span class="pre">tsicl.plot.forecasting</span></code>: it displays the context window, the ground-truth horizon, the median forecast, and the requested interquartile / prediction bands.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[29]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_sample_forecast</span><span class="p">(</span>
@@ -659,7 +690,7 @@ Quantile prediction shape: (100, 13)
     <span class="n">y_ctx</span>           <span class="o">=</span> <span class="n">signal</span><span class="p">[:</span><span class="n">context</span><span class="p">],</span>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">plot_iqr</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">&quot;TS-ICL&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">"TS-ICL"</span><span class="p">,</span>
     <span class="n">iqr_bands</span>       <span class="o">=</span> <span class="p">((</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">))</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -678,11 +709,11 @@ Quantile prediction shape: (100, 13)
 </div>
 </section>
 <section id="1.2-Forecasting-with-a-Partially-Observed-Look-back">
-<h2>1.2 Forecasting with a Partially Observed Look-back<a class="headerlink" href="#1.2-Forecasting-with-a-Partially-Observed-Look-back" title="Link to this heading">#</a></h2>
-<p>Patch-based foundation models divide the context into fixed-size windows and cannot handle <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values natively. TS-ICL’s time-indexed encoder processes only the observed (timestamp, value) pairs, making it inherently robust to missing history — a common occurrence due to sensor outages, transmission failures, or irregular sampling.</p>
-<p>Here we randomly drop 30% of the look-back observations and show that forecasting quality degrades only marginally.</p>
+<h3>1.2 Forecasting with a Partially Observed Look-back<a class="headerlink" href="#1.2-Forecasting-with-a-Partially-Observed-Look-back" title="Link to this heading">#</a></h3>
+<p>Patch-based foundation models divide the look-back into fixed-length tokens and cannot ingest <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values without an initial imputation heuristic. Because TS-ICL’s Perceiver encoder cross-attends exclusively to observed <code class="docutils literal notranslate"><span class="pre">(timestamp,</span> <span class="pre">value)</span></code> pairs, it is inherently resilient to missing history caused by sensor dropouts, telemetry gaps, or irregular sampling.</p>
+<p>Here we randomly mask 30% of the look-back observations and run the exact same <code class="docutils literal notranslate"><span class="pre">.forecast()</span></code> call.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[30]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Create partially observed look-back ───────────────────────────────</span>
@@ -690,7 +721,7 @@ Quantile prediction shape: (100, 13)
 <span class="n">ctx_partial</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[:</span><span class="n">context</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">mask_ctx</span>    <span class="o">=</span> <span class="n">rng_partial</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.30</span>
 <span class="n">ctx_partial</span><span class="p">[</span><span class="n">mask_ctx</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing in look-back: </span><span class="si">{</span><span class="n">mask_ctx</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mask_ctx</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">%)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing in look-back: </span><span class="si">{</span><span class="n">mask_ctx</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mask_ctx</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">%)"</span><span class="p">)</span>
 
 <span class="n">_</span><span class="p">,</span> <span class="n">batch_q_partial</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span>
     <span class="n">inputs</span>            <span class="o">=</span> <span class="n">ctx_partial</span><span class="p">,</span>
@@ -699,7 +730,8 @@ Quantile prediction shape: (100, 13)
     <span class="n">batch_size</span>        <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">device</span>            <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
     <span class="n">quantile_levels</span>   <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
-    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">tta</span>               <span class="o">=</span> <span class="n">TTA</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">pred_partial_ctx</span> <span class="o">=</span> <span class="n">batch_q_partial</span><span class="o">.</span><span class="n">squeeze</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>   <span class="c1"># [horizon, Q]</span>
 
@@ -709,7 +741,7 @@ Quantile prediction shape: (100, 13)
     <span class="n">y_ctx</span>           <span class="o">=</span> <span class="n">ctx_partial</span><span class="p">,</span>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">plot_iqr</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">&quot;TS-ICL (30% missing context)&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">"TS-ICL (30% missing context)"</span><span class="p">,</span>
     <span class="n">iqr_bands</span>       <span class="o">=</span> <span class="p">((</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">))</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -736,11 +768,12 @@ Missing in look-back: 275 / 900  (31%)
 </div>
 <p>TS-ICL’s time-indexed design is robust to history degradation. Patch-based models require contiguous, fully-observed context windows and would need imputation as a pre-processing step — introducing an additional source of error.</p>
 </section>
-<hr class="docutils" />
 <section id="1.3-Forecasting-with-a-Known-Covariate">
-<h2>1.3 Forecasting with a Known Covariate<a class="headerlink" href="#1.3-Forecasting-with-a-Known-Covariate" title="Link to this heading">#</a></h2>
-<p>Many real-world time series are driven by an exogenous process that can be observed or forecast independently. TS-ICL integrates any number of such <strong>covariates</strong> without retraining, using cross-attention in the Channel Mixer to selectively incorporate their information.</p>
-<p>Examples evaluated in the paper (French transmission-system operator data):</p>
+<h3>1.3 Forecasting with a Known Covariate<a class="headerlink" href="#1.3-Forecasting-with-a-Known-Covariate" title="Link to this heading">#</a></h3>
+<section id="Why-covariates-matter">
+<h4>Why covariates matter<a class="headerlink" href="#Why-covariates-matter" title="Link to this heading">#</a></h4>
+<p>Many operational time series are driven by exogenous physical or calendar signals that are either known ahead of time or forecast by numerical weather prediction models. TS-ICL v2 integrates an arbitrary number of <strong>covariates</strong> zero-shot: every block of the 12-layer In-Context Regressor alternates temporal attention within each series and <strong>variate attention</strong> across channels at each timestamp.</p>
+<p>Examples evaluated in the technical report (French electricity transmission-system data):</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Target</p></th>
@@ -751,23 +784,26 @@ Missing in look-back: 275 / 900  (31%)
 <tbody>
 <tr class="row-even"><td><p>Wind-farm power output</p></td>
 <td><p>Wind speed</p></td>
-<td><p>Power ∝ wind³</p></td>
+<td><p>Power <span class="math notranslate nohighlight">\(\propto \text{wind}^3\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>Solar PV production</p></td>
+<tr class="row-odd"><td><p>Solar photovoltaic production</p></td>
 <td><p>Surface solar irradiance</p></td>
-<td><p>Power ∝ irradiance</p></td>
+<td><p>Power <span class="math notranslate nohighlight">\(\propto \text{irradiance}\)</span></p></td>
 </tr>
 <tr class="row-even"><td><p>National electricity load</p></td>
 <td><p>Mean outdoor temperature</p></td>
-<td><p>Temperature significantly impacts electricity demand levels</p></td>
+<td><p>Strong thermo-sensitivity of heating and cooling demand</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>In each case the covariate is <strong>known over the forecast horizon</strong> — wind and irradiance forecasts are available days ahead, temperature is closely tied to calendar season.</p>
-<p>Our <code class="docutils literal notranslate"><span class="pre">signal</span></code> is the sum of <code class="docutils literal notranslate"><span class="pre">daily_pattern</span></code> and <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code>. When forecasting a 100-point horizon, the model must extrapolate the weekly phase beyond what it has seen in the context. Supplying <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code> as a <strong>fully-observed covariate</strong> — over the full 1 000 timesteps including the horizon — gives the model an exact anchor for the low-frequency component, so it can focus on predicting the daily fluctuations.</p>
+<p>In these settings, meteorological forecasts provide covariate trajectories <strong>over the forecast horizon</strong> days ahead.</p>
+</section>
+<section id="Our-example">
+<h4>Our example<a class="headerlink" href="#Our-example" title="Link to this heading">#</a></h4>
+<p>Our <code class="docutils literal notranslate"><span class="pre">signal</span></code> is the sum of <code class="docutils literal notranslate"><span class="pre">daily_pattern</span></code> and <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code>. Over a 100-hour horizon, a univariate model must extrapolate the 168-hour weekly cycle from context alone. Passing <code class="docutils literal notranslate"><span class="pre">weekly_pattern</span></code> as a <strong>known future covariate</strong> across all 1 000 timesteps (<code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">+</span> <span class="pre">H</span></code>) anchors the low-frequency phase on the horizon, allowing TS-ICL to focus its uncertainty on the 24-hour oscillations.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[31]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Inference WITH covariate ───────────────────────────────────────────────</span>
@@ -782,6 +818,7 @@ Missing in look-back: 275 / 900  (31%)
     <span class="n">device</span>            <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
     <span class="n">quantile_levels</span>   <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">tta</span>               <span class="o">=</span> <span class="n">TTA</span><span class="p">,</span>
 
 <span class="p">)</span>
 <span class="n">pred_covar</span> <span class="o">=</span> <span class="n">batch_q_covar</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>   <span class="c1"># [horizon, Q]</span>
@@ -792,7 +829,7 @@ Missing in look-back: 275 / 900  (31%)
     <span class="n">y_ctx</span>           <span class="o">=</span> <span class="n">signal</span><span class="p">[:</span><span class="n">context</span><span class="p">],</span>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">plot_iqr</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">&quot;TS-ICL (with known covariate)&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">"TS-ICL (with known covariate)"</span><span class="p">,</span>
     <span class="n">iqr_bands</span>       <span class="o">=</span> <span class="p">((</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">))</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -809,9 +846,17 @@ Missing in look-back: 275 / 900  (31%)
 </a>
 </div>
 </div>
-<hr class="docutils" />
+</section>
+</section>
+<section id="1.4-Forecasting-with-a-Past-Only-Covariate">
+<h3>1.4 Forecasting with a Past-Only Covariate<a class="headerlink" href="#1.4-Forecasting-with-a-Past-Only-Covariate" title="Link to this heading">#</a></h3>
+<p>In some applications, an exogenous sensor is recorded alongside the target up to forecast time <code class="docutils literal notranslate"><span class="pre">L</span></code>, but no external forecast of that covariate is available over <code class="docutils literal notranslate"><span class="pre">[L,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H)</span></code>. You can pass a past-only covariate of shape <code class="docutils literal notranslate"><span class="pre">[L]</span></code> directly:</p>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">allow_covar_forecast=False</span></code> <em>(default)</em>, TS-ICL v2 treats the covariate’s future values as unobserved (<code class="docutils literal notranslate"><span class="pre">NaN</span></code>) and still leverages its historical trajectory via variate attention on the context.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">allow_covar_forecast=True</span></code> <em>(shown below)</em>, TS-ICL first forecasts the past-only covariate over the horizon <code class="docutils literal notranslate"><span class="pre">H</span></code> and uses those predicted future values as extended covariate context for the target series.</p></li>
+</ul>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[32]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Inference WITH past-only covariate ───────────────────────────────────────────────</span>
@@ -826,6 +871,7 @@ Missing in look-back: 275 / 900  (31%)
     <span class="n">quantile_levels</span>      <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">allow_covar_forecast</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>                       <span class="c1"># allow covariate forecast</span>
     <span class="n">denormalize</span>          <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">tta</span>                  <span class="o">=</span> <span class="n">TTA</span><span class="p">,</span>
 
 <span class="p">)</span>
 <span class="n">pred_covar_past</span> <span class="o">=</span> <span class="n">batch_q_covar</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>   <span class="c1"># [horizon, Q]</span>
@@ -836,7 +882,7 @@ Missing in look-back: 275 / 900  (31%)
     <span class="n">y_ctx</span>           <span class="o">=</span> <span class="n">signal</span><span class="p">[:</span><span class="n">context</span><span class="p">],</span>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">plot_iqr</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">&quot;TS-ICL (with past-only covariate)&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">"TS-ICL (with past-only covariate)"</span><span class="p">,</span>
     <span class="n">iqr_bands</span>       <span class="o">=</span> <span class="p">((</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">))</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -855,14 +901,14 @@ Missing in look-back: 275 / 900  (31%)
 </div>
 </section>
 <section id="Quantitative-comparison">
-<h2>Quantitative comparison<a class="headerlink" href="#Quantitative-comparison" title="Link to this heading">#</a></h2>
-<p>The table below evaluates predictions <strong>at the horizon positions</strong> and measures two things:</p>
+<h3>Quantitative comparison<a class="headerlink" href="#Quantitative-comparison" title="Link to this heading">#</a></h3>
+<p>The table below evaluates all three forecasts <strong>over the 100-step horizon</strong> using two complementary metrics:</p>
 <ul class="simple">
-<li><p><strong>MAE</strong> (↓) — accuracy of the median forecast</p></li>
-<li><p><strong>Mean WQL</strong> (↓) — Weighted Quantile Loss across all quantile levels, assessing both calibration and sharpness</p></li>
+<li><p><strong>MAE</strong> (<span class="math notranslate nohighlight">\(\downarrow\)</span>) — Mean Absolute Error of the median forecast (<code class="docutils literal notranslate"><span class="pre">0.5</span></code> quantile)</p></li>
+<li><p><strong>Mean WQL</strong> (<span class="math notranslate nohighlight">\(\downarrow\)</span>) — Mean Weighted Quantile Loss averaged across all 13 quantile levels, measuring probabilistic calibration and sharpness</p></li>
 </ul>
 <div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[33]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">q_idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">q</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">quantile_levels</span><span class="p">)}</span>
@@ -873,11 +919,11 @@ Missing in look-back: 275 / 900  (31%)
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">y_true_missing</span> <span class="o">-</span> <span class="n">preds</span><span class="p">[:,</span> <span class="n">q_idx</span><span class="p">[</span><span class="mf">0.5</span><span class="p">]]))</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">horizon_wql</span><span class="p">(</span><span class="n">preds</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Computes the Mean Weighted Quantile Loss (WQL) across all quantile levels.</span>
 <span class="sd">    This version is normalized by the absolute sum of y_true (GluonTS/Amazon Forecast standard).</span>
 <span class="sd">    At quantile 0.5, it is mathematically equivalent to WAPE.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">wql_per_quantile</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">sum_y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">y_true_missing</span><span class="p">))</span>
 
@@ -898,7 +944,7 @@ Missing in look-back: 275 / 900  (31%)
 </div>
 </div>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[34]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mae_no</span>      <span class="o">=</span> <span class="n">horizon_mae</span><span class="p">(</span><span class="n">pred_quantiles</span><span class="p">)</span>
@@ -911,19 +957,19 @@ Missing in look-back: 275 / 900  (31%)
 
 <span class="n">col1_w</span><span class="p">,</span> <span class="n">col2_w</span><span class="p">,</span> <span class="n">col3_w</span><span class="p">,</span> <span class="n">col4_w</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">22</span>
 
-<span class="n">header</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;Metric&#39;</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;No covariate&#39;</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;With covariate&#39;</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;   With past-only covariate   &#39;</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}}</span><span class="s2">&quot;</span>
+<span class="n">header</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Metric'</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'No covariate'</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'With covariate'</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'   With past-only covariate   '</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}}</span><span class="s2">"</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;─&quot;</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="o">+</span> <span class="mi">12</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"─"</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="o">+</span> <span class="mi">12</span><span class="p">))</span>
 
 <span class="c1"># MAE</span>
-<span class="n">check_co</span> <span class="o">=</span> <span class="s1">&#39;✅&#39;</span> <span class="k">if</span> <span class="n">mae_co</span> <span class="o">&lt;</span> <span class="n">mae_no</span> <span class="k">else</span> <span class="s1">&#39;⚠️&#39;</span>
-<span class="n">check_past</span> <span class="o">=</span> <span class="s1">&#39;✅&#39;</span> <span class="k">if</span> <span class="n">mae_co_past</span> <span class="o">&lt;</span> <span class="n">mae_no</span> <span class="k">else</span> <span class="s1">&#39;⚠️&#39;</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;MAE (↓)&#39;</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_no</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_co</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_co</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_co_past</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_past</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">check_co</span> <span class="o">=</span> <span class="s1">'✅'</span> <span class="k">if</span> <span class="n">mae_co</span> <span class="o">&lt;</span> <span class="n">mae_no</span> <span class="k">else</span> <span class="s1">'⚠️'</span>
+<span class="n">check_past</span> <span class="o">=</span> <span class="s1">'✅'</span> <span class="k">if</span> <span class="n">mae_co_past</span> <span class="o">&lt;</span> <span class="n">mae_no</span> <span class="k">else</span> <span class="s1">'⚠️'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'MAE (↓)'</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_no</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_co</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_co</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae_co_past</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_past</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Mean WQL</span>
-<span class="n">check_wql_co</span> <span class="o">=</span> <span class="s1">&#39;✅&#39;</span> <span class="k">if</span> <span class="n">wql_co</span> <span class="o">&lt;</span> <span class="n">wql_no</span> <span class="k">else</span> <span class="s1">&#39;⚠️&#39;</span>
-<span class="n">check_wql_past</span> <span class="o">=</span> <span class="s1">&#39;✅&#39;</span> <span class="k">if</span> <span class="n">wql_co_past</span> <span class="o">&lt;</span> <span class="n">wql_no</span> <span class="k">else</span> <span class="s1">&#39;⚠️&#39;</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;Mean WQL (↓)&#39;</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_no</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_co</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_wql_co</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_co_past</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_wql_past</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">check_wql_co</span> <span class="o">=</span> <span class="s1">'✅'</span> <span class="k">if</span> <span class="n">wql_co</span> <span class="o">&lt;</span> <span class="n">wql_no</span> <span class="k">else</span> <span class="s1">'⚠️'</span>
+<span class="n">check_wql_past</span> <span class="o">=</span> <span class="s1">'✅'</span> <span class="k">if</span> <span class="n">wql_co_past</span> <span class="o">&lt;</span> <span class="n">wql_no</span> <span class="k">else</span> <span class="s1">'⚠️'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Mean WQL (↓)'</span><span class="si">:</span><span class="s2">&lt;</span><span class="si">{</span><span class="n">col1_w</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_no</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col2_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_co</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col3_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_wql_co</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">wql_co_past</span><span class="si">:</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">col4_w</span><span class="si">}</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">check_wql_past</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -934,41 +980,50 @@ Missing in look-back: 275 / 900  (31%)
 <div class="highlight"><pre>
 Metric                   No covariate     With covariate    With past-only covariate
 ───────────────────────────────────────────────────────────────────────────────────────────────────
-MAE (↓)                        3.0551             2.7468 ✅                 2.8529 ✅
-Mean WQL (↓)                   0.2516             0.1950 ✅                 0.2518 ⚠️
+MAE (↓)                        3.2309             2.6415 ✅                 2.8277 ✅
+Mean WQL (↓)                   0.2547             0.1937 ✅                 0.2275 ✅
 </pre></div></div>
 </div>
-<p>The results demonstrate how the model adjusts to covariate availability:</p>
+<section id="What-the-numbers-show">
+<h4>What the numbers show<a class="headerlink" href="#What-the-numbers-show" title="Link to this heading">#</a></h4>
+<p>The metrics illustrate how TS-ICL v2 adapts to covariate availability:</p>
 <ul class="simple">
-<li><p><strong>Full-horizon (``With known covariate``):</strong> Knowing the weekly phase across both past and future yields the best results, significantly dropping both <strong>MAE</strong> and <strong>Mean WQL</strong> by removing long-range uncertainty.</p></li>
-<li><p><strong>Past-only (``With past-only covar``):</strong> Providing covariate historical context only is still beneficial—it sharpens the median trajectory (<strong>lower MAE</strong>), though the lack of future visibility leaves the uncertainty boundaries (<strong>Mean WQL</strong>) on par with TS-ICL without covariate.</p></li>
+<li><p><strong>Full-horizon</strong> (<code class="docutils literal notranslate"><span class="pre">With</span> <span class="pre">covariate</span></code>): Knowing the weekly component across both past and future delivers the strongest accuracy, lowering <strong>MAE</strong> from <code class="docutils literal notranslate"><span class="pre">3.2309</span></code> to <code class="docutils literal notranslate"><span class="pre">2.6415</span></code> (-18.2%) and <strong>Mean WQL</strong> from <code class="docutils literal notranslate"><span class="pre">0.2547</span></code> to <code class="docutils literal notranslate"><span class="pre">0.1937</span></code> (-23.9%) by removing low-frequency phase drift.</p></li>
+<li><p><strong>Past-only</strong> (<code class="docutils literal notranslate"><span class="pre">With</span> <span class="pre">past-only</span> <span class="pre">covariate</span></code>): Supplying the covariate on the 900-step look-back alone (with <code class="docutils literal notranslate"><span class="pre">allow_covar_forecast=True</span></code>) still improves both the median trajectory (<strong>MAE</strong> <code class="docutils literal notranslate"><span class="pre">2.8277</span></code>, -12.5%) and the predictive distribution (<strong>Mean WQL</strong> <code class="docutils literal notranslate"><span class="pre">0.2275</span></code>, -10.7%) over the univariate baseline.</p></li>
 </ul>
-<p>TS-ICL accommodates flexible covariate patterns. The <code class="docutils literal notranslate"><span class="pre">covars</span></code> tensor can span:</p>
+</section>
+<section id="A-note-on-covariate-availability">
+<h4>A note on covariate availability<a class="headerlink" href="#A-note-on-covariate-availability" title="Link to this heading">#</a></h4>
+<p>The <code class="docutils literal notranslate"><span class="pre">covars</span></code> argument supports three coverage regimes:</p>
 <ul class="simple">
-<li><p><strong>The full window</strong> (context + horizon) — The most informative case, yielding optimal metrics.</p></li>
-<li><p><strong>Context only</strong> (covariate unknown during the horizon) — Useful for anchoring the historical look-back.</p></li>
-<li><p><strong>A subset of timesteps</strong> — Pass <code class="docutils literal notranslate"><span class="pre">NaN</span></code> for unobserved positions; the model handles them.</p></li>
+<li><p><strong>Full window</strong> (<code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">+</span> <span class="pre">H</span></code>) — Known-future covariates (calendar features, weather forecasts), giving maximum accuracy gains.</p></li>
+<li><p><strong>Context only</strong> (<code class="docutils literal notranslate"><span class="pre">L</span></code>) — Past-only covariates; optionally forecasted over the horizon via <code class="docutils literal notranslate"><span class="pre">allow_covar_forecast=True</span></code>.</p></li>
+<li><p><strong>Arbitrary sparse timestamps</strong> — Pass <code class="docutils literal notranslate"><span class="pre">NaN</span></code> at unobserved covariate positions (or enable <code class="docutils literal notranslate"><span class="pre">allow_auto_complete=True</span></code> / <code class="docutils literal notranslate"><span class="pre">TSICL(...,</span> <span class="pre">cov_repair=True)</span></code> for dictionary inputs).</p></li>
 </ul>
-<p>To pass <strong>multiple covariates</strong>, stack them along the last dimension:</p>
-<p>```python # Two covariates: shape [T, 2] covar_2 = np.random.randn(T) covars = np.stack([weekly_pattern, covar_2], axis=-1)</p>
-<hr class="docutils" />
-<section id="Part-2-—-Understanding-the-Output-Format">
-<h3>Part 2 — Understanding the Output Format<a class="headerlink" href="#Part-2-—-Understanding-the-Output-Format" title="Link to this heading">#</a></h3>
-<p>Unlike imputation, which returns predictions at all T timesteps, <strong>forecasting returns predictions only at the ``prediction_length`` future positions</strong>. The context is not re-predicted.</p>
+<p>To pass <strong>multiple covariates</strong>, stack them along the last axis (<code class="docutils literal notranslate"><span class="pre">[L</span> <span class="pre">+</span> <span class="pre">H,</span> <span class="pre">K]</span></code> for a single series, or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">H,</span> <span class="pre">K]</span></code> for a batch):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Two covariates for a single series: shape [T, 2] where T = L + H</span>
+<span class="n">covar_2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+<span class="n">covars</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">weekly_pattern</span><span class="p">,</span> <span class="n">covar_2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
+</section>
+<section id="Part-2:-Understanding-the-Output-Format">
+<h2>Part 2: Understanding the Output Format<a class="headerlink" href="#Part-2:-Understanding-the-Output-Format" title="Link to this heading">#</a></h2>
+<p>Unlike imputation, which returns reconstructions across all <code class="docutils literal notranslate"><span class="pre">T</span></code> window timesteps, <strong>forecasting returns predictions only at the</strong> <code class="docutils literal notranslate"><span class="pre">prediction_length</span></code> <strong>future positions</strong>. The historical context is not re-predicted.</p>
 <section id="Quantile-indexing-and-calibration-check">
-<h2>Quantile indexing and calibration check<a class="headerlink" href="#Quantile-indexing-and-calibration-check" title="Link to this heading">#</a></h2>
+<h3>Quantile indexing and calibration check<a class="headerlink" href="#Quantile-indexing-and-calibration-check" title="Link to this heading">#</a></h3>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[35]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Inspect output from section 1.1 ───────────────────────────────────────────</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Shape: </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  →  </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> timesteps × </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> quantiles&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Shape: </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  →  </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> timesteps × </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> quantiles"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Quantile levels and column indices:&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Quantile levels and column indices:"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">q_idx</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">idx</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">]  Q</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">  →  first forecast step (t=</span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="n">idx</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">]  Q</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">  →  first forecast step (t=</span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">pred_quantiles</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -980,23 +1035,23 @@ Mean WQL (↓)                   0.2516             0.1950 ✅                 0
 Shape: (100, 13)  →  100 timesteps × 13 quantiles
 
 Quantile levels and column indices:
-  [ 0]  Q01  →  first forecast step (t=900): -12.585
-  [ 1]  Q05  →  first forecast step (t=900): -12.359
-  [ 2]  Q10  →  first forecast step (t=900): -11.923
-  [ 3]  Q20  →  first forecast step (t=900): -11.440
-  [ 4]  Q25  →  first forecast step (t=900): -11.270
-  [ 5]  Q30  →  first forecast step (t=900): -11.191
-  [ 6]  Q50  →  first forecast step (t=900): -10.704
-  [ 7]  Q70  →  first forecast step (t=900): -10.366
-  [ 8]  Q75  →  first forecast step (t=900): -10.247
-  [ 9]  Q80  →  first forecast step (t=900): -10.060
-  [10]  Q90  →  first forecast step (t=900): -9.516
-  [11]  Q95  →  first forecast step (t=900): -9.238
-  [12]  Q99  →  first forecast step (t=900): -8.021
+  [ 0]  Q01  →  first forecast step (t=900): -11.767
+  [ 1]  Q05  →  first forecast step (t=900): -11.509
+  [ 2]  Q10  →  first forecast step (t=900): -11.306
+  [ 3]  Q20  →  first forecast step (t=900): -10.920
+  [ 4]  Q25  →  first forecast step (t=900): -10.790
+  [ 5]  Q30  →  first forecast step (t=900): -10.635
+  [ 6]  Q50  →  first forecast step (t=900): -10.112
+  [ 7]  Q70  →  first forecast step (t=900): -9.654
+  [ 8]  Q75  →  first forecast step (t=900): -9.565
+  [ 9]  Q80  →  first forecast step (t=900): -9.453
+  [10]  Q90  →  first forecast step (t=900): -9.041
+  [11]  Q95  →  first forecast step (t=900): -8.940
+  [12]  Q99  →  first forecast step (t=900): -7.898
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[36]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Calibration check at the forecast horizon ──────────────────────────────────</span>
@@ -1014,11 +1069,11 @@ Quantile levels and column indices:
     <span class="p">(</span><span class="n">y_true</span> <span class="o">&lt;=</span> <span class="n">pred_quantiles</span><span class="p">[:,</span> <span class="n">q_idx</span><span class="p">[</span><span class="mf">0.75</span><span class="p">]])</span>
 <span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;MAE at forecast horizon   : </span><span class="si">{</span><span class="n">mae</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;80% interval coverage     : </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cov_80</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%   (nominal: 80%)&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;50% interval coverage     : </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cov_50</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%   (nominal: 50%)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MAE at forecast horizon   : </span><span class="si">{</span><span class="n">mae</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"80% interval coverage     : </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cov_80</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%   (nominal: 80%)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"50% interval coverage     : </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cov_50</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%   (nominal: 50%)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Coverage close to the nominal level indicates well-calibrated predictions.&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Coverage close to the nominal level indicates well-calibrated predictions."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1027,22 +1082,23 @@ Quantile levels and column indices:
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-MAE at forecast horizon   : 3.0551
+MAE at forecast horizon   : 3.2309
 80% interval coverage     : 89.0%   (nominal: 80%)
-50% interval coverage     : 59.0%   (nominal: 50%)
+50% interval coverage     : 57.0%   (nominal: 50%)
 
 Coverage close to the nominal level indicates well-calibrated predictions.
 </pre></div></div>
 </div>
-<hr class="docutils" />
-<section id="Part-3-—-Batch-Processing">
-<h3>Part 3 — Batch Processing<a class="headerlink" href="#Part-3-—-Batch-Processing" title="Link to this heading">#</a></h3>
-<p>Stack multiple time series into a single <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">C,</span> <span class="pre">1]</span></code> tensor to forecast them in one call. The <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> argument controls how many series pass through the model per forward pass — reduce it if you run out of GPU memory.</p>
+</section>
+</section>
+<section id="Part-3:-Batch-Processing">
+<h2>Part 3: Batch Processing<a class="headerlink" href="#Part-3:-Batch-Processing" title="Link to this heading">#</a></h2>
+<p>Stack multiple equal-length series into a <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L]</span></code> or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">L,</span> <span class="pre">1]</span></code> tensor (where <code class="docutils literal notranslate"><span class="pre">N</span></code> is the number of series and <code class="docutils literal notranslate"><span class="pre">L</span></code> is the look-back length) to forecast them in a single call. With <code class="docutils literal notranslate"><span class="pre">inference=&quot;fast&quot;</span></code> <em>(default)</em>, mini-batches are automatically sized by a device token budget (halved dynamically if a CUDA out-of-memory error occurs); with <code class="docutils literal notranslate"><span class="pre">inference=&quot;legacy&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> directly sets how many series run per forward pass.</p>
 <blockquote>
-<div><p><strong>Variable-length series:</strong> if your series have different context lengths, pass a <em>list</em> of <code class="docutils literal notranslate"><span class="pre">[C_i,</span> <span class="pre">1]</span></code> tensors instead of a stacked tensor. The model handles variable lengths natively.</p>
+<div><p><strong>Variable-length series:</strong> if your series have different look-back lengths <code class="docutils literal notranslate"><span class="pre">L_i</span></code>, pass a Python <em>list</em> of 1-D <code class="docutils literal notranslate"><span class="pre">[L_i]</span></code> (or 2-D <code class="docutils literal notranslate"><span class="pre">[L_i,</span> <span class="pre">C]</span></code>) arrays/tensors. With <code class="docutils literal notranslate"><span class="pre">inference=&quot;fast&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">group_ragged=True</span></code>), series of identical effective length are grouped automatically while guaranteeing batch-invariant forecasts.</p>
 </div></blockquote>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[37]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">N</span>         <span class="o">=</span> <span class="mi">8</span>
@@ -1063,13 +1119,14 @@ Coverage close to the nominal level indicates well-calibrated predictions.
     <span class="n">inputs</span>            <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">batch_ctx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>  <span class="c1"># [N, context, 1]</span>
     <span class="n">prediction_length</span> <span class="o">=</span> <span class="n">horizon</span><span class="p">,</span>
     <span class="n">context_length</span>    <span class="o">=</span> <span class="n">context</span><span class="p">,</span>
-    <span class="n">batch_size</span>        <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>           <span class="c1"># process up to 8 series per forward pass</span>
+    <span class="n">batch_size</span>        <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>           <span class="c1"># series per forward pass with inference="legacy" ("fast" sizes the batches itself)</span>
     <span class="n">device</span>            <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
     <span class="n">quantile_levels</span>   <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
-    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">denormalize</span>       <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">tta</span>               <span class="o">=</span> <span class="n">TTA</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">preds_all_q</span> <span class="o">=</span> <span class="n">batch_q_all</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>   <span class="c1"># [N, horizon, Q]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Batch output shape: </span><span class="si">{</span><span class="n">preds_all_q</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  →  </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2"> series × </span><span class="si">{</span><span class="n">horizon</span><span class="si">}</span><span class="s2"> timesteps × </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">quantile_levels</span><span class="p">)</span><span class="si">}</span><span class="s2"> quantiles&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Batch output shape: </span><span class="si">{</span><span class="n">preds_all_q</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  →  </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2"> series × </span><span class="si">{</span><span class="n">horizon</span><span class="si">}</span><span class="s2"> timesteps × </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">quantile_levels</span><span class="p">)</span><span class="si">}</span><span class="s2"> quantiles"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1082,7 +1139,7 @@ Batch output shape: (8, 100, 13)  →  8 series × 100 timesteps × 13 quantiles
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[38]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Plot the first series in the batch ─────────────────────────────────────────</span>
@@ -1093,7 +1150,7 @@ Batch output shape: (8, 100, 13)  →  8 series × 100 timesteps × 13 quantiles
     <span class="n">y_ctx</span>           <span class="o">=</span> <span class="n">batch_signals</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="p">:</span><span class="n">context</span><span class="p">],</span>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="n">quantile_levels</span><span class="p">,</span>
     <span class="n">plot_iqr</span>        <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">&quot;TS-ICL&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span>      <span class="o">=</span> <span class="s2">"TS-ICL"</span><span class="p">,</span>
     <span class="n">iqr_bands</span>       <span class="o">=</span> <span class="p">((</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">))</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -1110,28 +1167,12 @@ Batch output shape: (8, 100, 13)  →  8 series × 100 timesteps × 13 quantiles
 </a>
 </div>
 </div>
-<div class="pst-scrollable-table-container"><table class="table">
-<tbody>
-<tr class="row-odd"><td><p>## Part 4 - Tips &amp; Best
-Practices</p></td>
-</tr>
-<tr class="row-even"><td><p>### Details on
-<code class="docutils literal notranslate"><span class="pre">.forecast</span></code> method’s
-arguments</p></td>
-</tr>
-<tr class="row-odd"><td><p>The <code class="docutils literal notranslate"><span class="pre">.forecast</span></code> method
-predicts future values
-from a look-back window.
-Below is the structured
-breakdown of its
-configuration
-parameters, input data
-structures, and expected
-outputs.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+</section>
+<section id="Part-4:-Tips-and-Best-Practices">
+<h2>Part 4: Tips and Best Practices<a class="headerlink" href="#Part-4:-Tips-and-Best-Practices" title="Link to this heading">#</a></h2>
+<section id="Details-on-.forecast-method-arguments">
+<h3>Details on <code class="docutils literal notranslate"><span class="pre">.forecast</span></code> method arguments<a class="headerlink" href="#Details-on-.forecast-method-arguments" title="Link to this heading">#</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">model.forecast()</span></code> method predicts future horizons from observed or partially observed histories. Below is the reference summary of its arguments, input structures, and return shapes in TS-ICL v2.</p>
 <section id="Configuration-Parameters">
 <h4>Configuration Parameters<a class="headerlink" href="#Configuration-Parameters" title="Link to this heading">#</a></h4>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1143,128 +1184,148 @@ outputs.</p></td>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>``prediction_length``</strong></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prediction_length</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>required</p></td>
-<td><p>Number of future timesteps to forecast.</p></td>
+<td><p><em>required</em></p></td>
+<td><p>Number of future timesteps <code class="docutils literal notranslate"><span class="pre">H</span></code> to forecast (<code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">0</span></code>). Horizons above <code class="docutils literal notranslate"><span class="pre">720</span></code> are rolled out automatically.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``context_length``</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">context_length</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">\|</span> <span class="pre">None</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Length of the look-back window. Inferred from input shape if not provided.</p></td>
+<td><p>Maximum look-back window length kept at inference. Defaults to <code class="docutils literal notranslate"><span class="pre">model.max_context_length</span></code> (<code class="docutils literal notranslate"><span class="pre">8 192</span></code> in v2).</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>``batch_size``</strong></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">64</span></code></p></td>
-<td><p>The batch size used during the inference run.</p></td>
+<td><p>Series per forward pass when <code class="docutils literal notranslate"><span class="pre">token_budget=None</span></code> (<code class="docutils literal notranslate"><span class="pre">inference=&quot;legacy&quot;</span></code>). Overridden by the token budget in
+<code class="docutils literal notranslate"><span class="pre">inference=&quot;fast&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``quantile_levels``</strong></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quantile_levels</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">List[float]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[0.1,</span> <span class="pre">...,</span> <span class="pre">0.9]</span></code></p></td>
-<td><p>Quantile levels to compute. Must be a subset of <code class="docutils literal notranslate"><span class="pre">[0.01,</span> <span class="pre">0.02,</span> <span class="pre">...,</span> <span class="pre">0.99]</span></code>.</p></td>
+<td><p>Quantile levels to extract, chosen from <code class="docutils literal notranslate"><span class="pre">[0.01,</span> <span class="pre">0.02,</span> <span class="pre">...,</span> <span class="pre">0.99]</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>``device``</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch.device</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cpu</span></code></p></td>
-<td><p>Target device for execution (e.g., <code class="docutils literal notranslate"><span class="pre">'cuda'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cpu'</span></code>).</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.device</span> <span class="pre">\|</span> <span class="pre">str</span> <span class="pre">\|</span> <span class="pre">None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p>Execution device. Defaults to <code class="docutils literal notranslate"><span class="pre">'cuda'</span></code> when a CUDA GPU is available, else <code class="docutils literal notranslate"><span class="pre">'cpu'</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``denormalize``</strong></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">denormalize</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
-<td><p>Whether to return values denormalized in original data space.</p></td>
+<td><p>Return forecasts in the original data scale (<code class="docutils literal notranslate"><span class="pre">True</span></code>) or z-normalized (<code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>``point_estimator``</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Literal['mean',</span> <span class="pre">'median']</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">point_estimator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'mean'</span> <span class="pre">\|</span> <span class="pre">'median'</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">'mean'</span></code></p></td>
-<td><p>Sets the pointwise estimator either as the average of all quantiles (<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>) or as the 0.5 quantile (<code class="docutils literal notranslate"><span class="pre">'median'</span></code>).</p></td>
+<td><p>Pointwise estimator computed from the model’s 99-quantile head regardless of <code class="docutils literal notranslate"><span class="pre">quantile_levels</span></code>: average of the 9 deciles
+<code class="docutils literal notranslate"><span class="pre">0.1..0.9</span></code> (<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>) or the <code class="docutils literal notranslate"><span class="pre">0.5</span></code> quantile (<code class="docutils literal notranslate"><span class="pre">'median'</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``squeeze_output``</strong></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">squeeze_output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p>Squeeze unit dimensions (<code class="docutils literal notranslate"><span class="pre">1</span></code>) from the returned output tensors. Set <code class="docutils literal notranslate"><span class="pre">False</span></code> to always keep 4-D <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">...)</span></code>
+shapes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allow_auto_complete</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, removes all unit dimensions (<code class="docutils literal notranslate"><span class="pre">1</span></code>) from the final output tensors.</p></td>
+<td><p>Impute missing <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values in the look-back window and/or covariates via <code class="docutils literal notranslate"><span class="pre">model.impute()</span></code> before forecasting.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>``allow_auto_complete``</strong></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">allow_covar_forecast</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>Allow imputation of both the lookback window and/or the missing covariates, if any, and use the reconstructed values as
-extended context for the target time series.</p></td>
+<td><p>Forecast past-only covariates over the horizon first and use those forecasts as future covariates.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>``allow_covar_forecast``</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>Allow forecasting of past-only covariates and use forecasted values as extended context for the target time series.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tta</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'none'</span> <span class="pre">\|</span> <span class="pre">'lite'</span> <span class="pre">\|</span> <span class="pre">'all'</span> <span class="pre">\|</span> <span class="pre">None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'lite'</span></code></p></td>
+<td><p>Model-free test-time adaptation preset (<code class="docutils literal notranslate"><span class="pre">'lite'</span></code> = <code class="docutils literal notranslate"><span class="pre">sort_quantiles</span></code> + <code class="docutils literal notranslate"><span class="pre">clip_nonnegative</span></code> + <code class="docutils literal notranslate"><span class="pre">integer_round</span></code>;
+<code class="docutils literal notranslate"><span class="pre">'all'</span></code> adds <code class="docutils literal notranslate"><span class="pre">sign_flip</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sort_quantiles</span></code>, <code class="docutils literal notranslate"><span class="pre">clip_nonnegative</span></code>, <code class="docutils literal notranslate"><span class="pre">integer_round</span></code>, <code class="docutils literal notranslate"><span class="pre">sign_flip</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">\|</span> <span class="pre">None</span></code></p></td>
+<td><p>from <code class="docutils literal notranslate"><span class="pre">tta</span></code></p></td>
+<td><p>Individual TTA flags; when explicitly set, override the <code class="docutils literal notranslate"><span class="pre">tta</span></code> preset.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<hr class="docutils" />
 <section id="Input-Data-Structures">
 <h4>Input Data Structures<a class="headerlink" href="#Input-Data-Structures" title="Link to this heading">#</a></h4>
-</section>
-<section id="inputs">
-<h4><code class="docutils literal notranslate"><span class="pre">inputs</span></code><a class="headerlink" href="#inputs" title="Link to this heading">#</a></h4>
-<p>The look-back context from which to forecast. <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values within the context are handled natively — no prior imputation pre-processing is required. Accepts the following formats and shapes:</p>
+<p><strong>1. Target series</strong> (<code class="docutils literal notranslate"><span class="pre">inputs</span></code>)</p>
+<p>The look-back context from which to forecast (<code class="docutils literal notranslate"><span class="pre">NaN</span></code> values handled natively):</p>
 <ul class="simple">
-<li><p><strong>Multi-dimensional array-like (``torch.Tensor`` or ``np.ndarray``):</strong></p>
+<li><p><strong>Multi-dimensional array-like</strong> (<code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> or <code class="docutils literal notranslate"><span class="pre">np.ndarray</span></code>):</p>
 <ul>
 <li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(context_length,)</span></code></p></li>
 <li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">context_length)</span></code></p></li>
 <li><p><strong>3D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">context_length,</span> <span class="pre">num_variates)</span></code> where <code class="docutils literal notranslate"><span class="pre">num_variates</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>.</p></li>
 </ul>
 </li>
-<li><p><strong>List of array-likes (``List[Tensor | ndarray]``):</strong> Each element can be 1D or 2D.</p>
+<li><p><strong>List of array-likes</strong> (<code class="docutils literal notranslate"><span class="pre">List[Tensor</span> <span class="pre">|</span> <span class="pre">ndarray]</span></code>):</p>
 <ul>
-<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(context_length,)</span></code></p></li>
-<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(context_length,</span> <span class="pre">num_variates)</span></code></p></li>
-<li><p><em>Note: ``context_length`` can vary across list elements, but ``num_variates`` must remain identical.</em></p></li>
+<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(context_length_i,)</span></code></p></li>
+<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(context_length_i,</span> <span class="pre">num_variates)</span></code> (<code class="docutils literal notranslate"><span class="pre">context_length_i</span></code> may vary across elements; <code class="docutils literal notranslate"><span class="pre">num_variates</span></code> must match).</p></li>
 </ul>
 </li>
-<li><p><strong>pandas DataFrame (``pd.DataFrame``):</strong> Must be 2-dimensional with shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">context_length)</span></code>.</p></li>
+<li><p><strong>List of dictionaries</strong> (<code class="docutils literal notranslate"><span class="pre">List[dict]</span></code>): Each dictionary holds <code class="docutils literal notranslate"><span class="pre">'target'</span></code> (<code class="docutils literal notranslate"><span class="pre">1D</span></code> or <code class="docutils literal notranslate"><span class="pre">2D</span></code>), plus optional <code class="docutils literal notranslate"><span class="pre">'past_covariates'</span></code> (dict of 1-D arrays of length <code class="docutils literal notranslate"><span class="pre">context_length_i</span></code>) and <code class="docutils literal notranslate"><span class="pre">'future_covariates'</span></code> (dict of 1-D arrays of length <code class="docutils literal notranslate"><span class="pre">prediction_length</span></code>).</p></li>
+<li><p><strong>pandas DataFrame</strong> (<code class="docutils literal notranslate"><span class="pre">pd.DataFrame</span></code>): 2-D table of shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">context_length)</span></code>.</p></li>
 </ul>
-</section>
-<hr class="docutils" />
-<section id="covars-(Optional)">
-<h4><code class="docutils literal notranslate"><span class="pre">covars</span></code> <em>(Optional)</em><a class="headerlink" href="#covars-(Optional)" title="Link to this heading">#</a></h4>
-<p>Exogenous features to sharpen the forecast. For maximum benefit, covariates should ideally <strong>extend over both the context and the forecast horizon</strong>. However, full coverage is not mandatory; you can provide past-only covariates as well as sparse covariates containing <code class="docutils literal notranslate"><span class="pre">NaN</span></code>s.</p>
-<p>The expected <code class="docutils literal notranslate"><span class="pre">covars_length</span></code> can be equal to <code class="docutils literal notranslate"><span class="pre">context_length</span> <span class="pre">+</span> <span class="pre">prediction_length</span></code>, <code class="docutils literal notranslate"><span class="pre">context_length</span></code> only, or <code class="docutils literal notranslate"><span class="pre">context_length</span></code> filled with <code class="docutils literal notranslate"><span class="pre">NaN</span></code>s for the future horizon.</p>
+<p><strong>2. Exogenous covariates</strong> (<code class="docutils literal notranslate"><span class="pre">covars</span></code>, <em>optional</em>)</p>
+<p>Exogenous drivers of length <code class="docutils literal notranslate"><span class="pre">covars_length</span> <span class="pre">=</span> <span class="pre">context_length</span> <span class="pre">+</span> <span class="pre">prediction_length</span></code> (known future) or <code class="docutils literal notranslate"><span class="pre">covars_length</span> <span class="pre">=</span> <span class="pre">context_length</span></code> (past-only), optionally containing <code class="docutils literal notranslate"><span class="pre">NaN</span></code>s (ignored if dictionary inputs already define <code class="docutils literal notranslate"><span class="pre">'past_covariates'</span></code> / <code class="docutils literal notranslate"><span class="pre">'future_covariates'</span></code>):</p>
 <ul class="simple">
-<li><p><strong>Multi-dimensional array-like (``torch.Tensor`` or ``np.ndarray``):</strong></p>
+<li><p><strong>Multi-dimensional array-like</strong> (<code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> or <code class="docutils literal notranslate"><span class="pre">np.ndarray</span></code>):</p>
 <ul>
-<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length,)</span></code> <em>(Single covariate)</em></p></li>
-<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">covars_length)</span></code> <em>(Single covariate)</em></p></li>
-<li><p><strong>3D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">covars_length,</span> <span class="pre">num_covariates)</span></code> where <code class="docutils literal notranslate"><span class="pre">num_covariates</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>.</p></li>
+<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length,)</span></code> <em>(single covariate)</em></p></li>
+<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">covars_length)</span></code> <em>(single covariate)</em></p></li>
+<li><p><strong>3D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">covars_length,</span> <span class="pre">num_covariates)</span></code> where <code class="docutils literal notranslate"><span class="pre">num_covariates</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code></p></li>
 <li><p><strong>4D:</strong> <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">num_covariates,</span> <span class="pre">covars_length,</span> <span class="pre">1)</span></code></p></li>
 </ul>
 </li>
-<li><p><strong>List of array-likes (``List[Tensor | ndarray]``):</strong> Each element can be multi-dimensional:</p>
+<li><p><strong>List of array-likes</strong> (<code class="docutils literal notranslate"><span class="pre">List[Tensor</span> <span class="pre">|</span> <span class="pre">ndarray]</span></code>):</p>
 <ul>
-<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length,)</span></code> <em>(Single covariate)</em></p></li>
-<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length,</span> <span class="pre">num_covariates)</span></code> where <code class="docutils literal notranslate"><span class="pre">num_covariates</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>.</p></li>
-<li><p><strong>3D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length,</span> <span class="pre">num_covariates,</span> <span class="pre">1)</span></code></p></li>
+<li><p><strong>1D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length_i,)</span></code> <em>(single covariate)</em></p></li>
+<li><p><strong>2D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length_i,</span> <span class="pre">num_covariates)</span></code></p></li>
+<li><p><strong>3D:</strong> <code class="docutils literal notranslate"><span class="pre">(covars_length_i,</span> <span class="pre">num_covariates,</span> <span class="pre">1)</span></code></p></li>
 </ul>
 </li>
 </ul>
 </section>
 <section id="Returns">
 <h4>Returns<a class="headerlink" href="#Returns" title="Link to this heading">#</a></h4>
-<p>The method returns a tuple <code class="docutils literal notranslate"><span class="pre">(point_predictions,</span> <span class="pre">quantile_predictions)</span></code>. Both cover only the <strong>forecast horizon</strong>, not the context:</p>
+<p><code class="docutils literal notranslate"><span class="pre">model.forecast()</span></code> returns <code class="docutils literal notranslate"><span class="pre">(point_predictions,</span> <span class="pre">quantile_predictions)</span></code> over the <strong>forecast horizon</strong> only:</p>
 <ol class="arabic simple">
-<li><p><strong>``point_predictions``</strong> — Shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">1)</span></code></p></li>
-<li><p><strong>``quantile_predictions``</strong> — Shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">len(quantile_levels))</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">point_predictions</span></code> — Un-squeezed shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">1)</span></code> for stacked inputs, or a list of <code class="docutils literal notranslate"><span class="pre">(num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">1)</span></code> tensors for ragged inputs. With <code class="docutils literal notranslate"><span class="pre">squeeze_output=True</span></code> <em>(default)</em>, unit dimensions of size <code class="docutils literal notranslate"><span class="pre">1</span></code> are removed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quantile_predictions</span></code> — Un-squeezed shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">len(quantile_levels))</span></code>, or a list of <code class="docutils literal notranslate"><span class="pre">(num_variates,</span> <span class="pre">prediction_length,</span> <span class="pre">len(quantile_levels))</span></code> tensors (unit dimensions removed when <code class="docutils literal notranslate"><span class="pre">squeeze_output=True</span></code>).</p></li>
 </ol>
 </section>
 </section>
-</section>
-<section id="Memory-&amp;-throughput">
-<h2>Memory &amp; throughput<a class="headerlink" href="#Memory-&-throughput" title="Link to this heading">#</a></h2>
+<section id="Inference-options">
+<h3>Inference options<a class="headerlink" href="#Inference-options" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong>``batch_size``:</strong> reduce to 1–4 if you run out of GPU memory.</p></li>
-<li><p><strong>Maximum context:</strong> the forecasting checkpoint supports up to <strong>T = 4 096</strong> context timesteps.</p></li>
-<li><p><strong>Inference speed:</strong> ~15.4 ms per window on an H100 GPU.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TSICL(inference=&quot;fast&quot;)</span></code> <em>(default)</em>: <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> on CUDA GPUs (<code class="docutils literal notranslate"><span class="pre">float32</span></code> on CPU), dynamic token-budget batching (<code class="docutils literal notranslate"><span class="pre">token_budget=&quot;auto&quot;</span></code>), batch-invariant ragged grouping (<code class="docutils literal notranslate"><span class="pre">group_ragged=True</span></code>), and within-series <code class="docutils literal notranslate"><span class="pre">NaN</span></code> completion (<code class="docutils literal notranslate"><span class="pre">nan_fill=&quot;duplicates&quot;</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TSICL(inference=&quot;legacy&quot;)</span></code>: <code class="docutils literal notranslate"><span class="pre">float32</span></code> precision with fixed batches of <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> series (<code class="docutils literal notranslate"><span class="pre">token_budget=None</span></code>, <code class="docutils literal notranslate"><span class="pre">group_ragged=False</span></code>, <code class="docutils literal notranslate"><span class="pre">nan_fill=&quot;batch&quot;</span></code>).</p></li>
+<li><p>Individual options can be overridden at initialization, e.g. <code class="docutils literal notranslate"><span class="pre">TSICL(...,</span> <span class="pre">precision=&quot;fp32&quot;,</span> <span class="pre">cov_repair=True)</span></code>; inspect active settings via <code class="docutils literal notranslate"><span class="pre">model.inference_options</span></code>.</p></li>
 </ul>
-<hr class="docutils" />
-<p>This notebook only scratches the surface — TS-ICL’s forecasting capabilities go well beyond what’s shown here. The best way to discover them is to read the <a class="reference external" href="https://edf-lab.github.io/ts-icl/autoapi/tsicl/pipeline/index.html">documentation</a> and experiment with your own data!</p>
+</section>
+<section id="Test-time-adaptation">
+<h3>Test-time adaptation<a class="headerlink" href="#Test-time-adaptation" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tta=&quot;lite&quot;</span></code> (<em>default in</em> <code class="docutils literal notranslate"><span class="pre">forecast</span></code>): enforces monotone quantiles (<code class="docutils literal notranslate"><span class="pre">sort_quantiles</span></code>), clips forecasts at <code class="docutils literal notranslate"><span class="pre">0</span></code> when the observed history is non-negative (<code class="docutils literal notranslate"><span class="pre">clip_nonnegative</span></code>), and rounds forecasts when the observed history is integer-valued (<code class="docutils literal notranslate"><span class="pre">integer_round</span></code>) — negligible overhead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tta=&quot;all&quot;</span></code>: adds <code class="docutils literal notranslate"><span class="pre">sign_flip</span></code>, averaging the forecast with the mapped-back forecast of the negated series <span class="math notranslate nohighlight">\(y_q = (F_q(x) - F_{1-q}(-x)) / 2\)</span> (2× compute).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tta=&quot;none&quot;</span></code>: disables all post-processing adjustments.</p></li>
+</ul>
+</section>
+<section id="Memory-and-throughput">
+<h3>Memory and throughput<a class="headerlink" href="#Memory-and-throughput" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>GPU memory safety:</strong> with <code class="docutils literal notranslate"><span class="pre">inference=&quot;fast&quot;</span></code>, CUDA out-of-memory errors automatically halve the active token budget and retry; with <code class="docutils literal notranslate"><span class="pre">inference=&quot;legacy&quot;</span></code>, lower <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> to <code class="docutils literal notranslate"><span class="pre">1–4</span></code> for very long windows or many covariates.</p></li>
+<li><p><strong>Context and horizon limits:</strong> <code class="docutils literal notranslate"><span class="pre">tsicl-v2.ckpt</span></code> natively supports up to <strong>L = 8 192</strong> context timesteps and <strong>H = 720</strong> target steps in a single forward pass (longer horizons use autoregressive block rollout automatically).</p></li>
+</ul>
+<p>This notebook only scratches the surface — TS-ICL’s forecasting capabilities go well beyond what’s shown here. The best way to discover them is to read the <a class="reference external" href="https://edf-lab.github.io/ts-icl/autoapi/tsicl/pipeline/index.html">API Reference</a> and experiment with your own data!</p>
+</section>
 </section>
 </section>
 
@@ -1303,7 +1364,7 @@ extended context for the target time series.</p></td>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1316,33 +1377,47 @@ extended context for the target time series.</p></td>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#What-you-will-learn">What you will learn</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Performance-at-a-glance">Performance at a glance</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Installation">Installation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Imports">Imports</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Loading-the-Model">Loading the Model</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-1-—-Univariate-and-Covariate-Aware-Forecasting">Part 1 — Univariate and Covariate-Aware Forecasting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Performance-at-a-glance">Performance at a glance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Imports">Imports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Loading-the-Model">Loading the Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-1:-Univariate-and-Covariate-Aware-Forecasting">Part 1: Univariate and Covariate-Aware Forecasting</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Key-input-convention">Key input convention</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Use-Case-—-Synthetic-Dataset">Use Case — Synthetic Dataset</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Key-input-convention">Key input convention</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#1.1-Univariate-Forecasting">1.1 Univariate Forecasting</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#1.2-Forecasting-with-a-Partially-Observed-Look-back">1.2 Forecasting with a Partially Observed Look-back</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#1.3-Forecasting-with-a-Known-Covariate">1.3 Forecasting with a Known Covariate</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Quantitative-comparison">Quantitative comparison</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-2-—-Understanding-the-Output-Format">Part 2 — Understanding the Output Format</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#1.1-Univariate-Forecasting">1.1 Univariate Forecasting</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#1.2-Forecasting-with-a-Partially-Observed-Look-back">1.2 Forecasting with a Partially Observed Look-back</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#1.3-Forecasting-with-a-Known-Covariate">1.3 Forecasting with a Known Covariate</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Why-covariates-matter">Why covariates matter</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Our-example">Our example</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Quantile-indexing-and-calibration-check">Quantile indexing and calibration check</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-3-—-Batch-Processing">Part 3 — Batch Processing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#1.4-Forecasting-with-a-Past-Only-Covariate">1.4 Forecasting with a Past-Only Covariate</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Quantitative-comparison">Quantitative comparison</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#What-the-numbers-show">What the numbers show</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#A-note-on-covariate-availability">A note on covariate availability</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-2:-Understanding-the-Output-Format">Part 2: Understanding the Output Format</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Quantile-indexing-and-calibration-check">Quantile indexing and calibration check</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-3:-Batch-Processing">Part 3: Batch Processing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-4:-Tips-and-Best-Practices">Part 4: Tips and Best Practices</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Details-on-.forecast-method-arguments">Details on <code class="docutils literal notranslate"><span class="pre">.forecast</span></code> method arguments</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Configuration-Parameters">Configuration Parameters</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Input-Data-Structures">Input Data Structures</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#inputs"><code class="docutils literal notranslate"><span class="pre">inputs</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#covars-(Optional)"><code class="docutils literal notranslate"><span class="pre">covars</span></code> <em>(Optional)</em></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#Returns">Returns</a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Inference-options">Inference options</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Test-time-adaptation">Test-time adaptation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Memory-and-throughput">Memory and throughput</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Memory-&amp;-throughput">Memory &amp; throughput</a></li>
 </ul>
   </nav></div>
 
@@ -1359,8 +1434,8 @@ extended context for the target time series.</p></td>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1380,8 +1455,7 @@ extended context for the target time series.</p></td>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1394,7 +1468,7 @@ extended context for the target time series.</p></td>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.20.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

@@ -1,13 +1,16 @@
 tsicl.utils.data_adapter.validate_covar_inputs
 ==============================================
 
-.. py:function:: tsicl.utils.data_adapter.validate_covar_inputs(covars: list | torch.Tensor | numpy.ndarray | None) -> Tuple[bool, list | torch.Tensor | None]
+.. py:function:: tsicl.utils.data_adapter.validate_covar_inputs(covars: list | torch.Tensor | numpy.ndarray | None, keep_past_only: bool = False) -> Tuple[bool, list | torch.Tensor | None]
 
    Check dims and standardize all covariate tensor shapes.
 
    :param covars: Covariates of shape `(T, C)` or `(C, T, 1)`
                   (possibly with an extra batch dimension)
    :type covars: list | torch.Tensor | np.ndarray | None
+   :param keep_past_only: Keep the past-only covariates (`past_covariates` without `future_covariates`), with NaN
+                          on the horizon, instead of dropping them (for models with `cov_mode="rows"`).
+   :type keep_past_only: bool
 
    :returns: * **is_cov_tensor** (*bool*) -- True if returned covariate is a batch Tensor.
              * **covar** (*torch.Tensor or List[torch.Tensor] or None*) -- Tensor of covariates of shape `(bs, C, T, 1)` if all aligned,

@@ -1,0 +1,7 @@
+tsicl.classification.data.interpolate_nan
+=========================================
+
+.. py:function:: tsicl.classification.data.interpolate_nan(X: numpy.ndarray) -> numpy.ndarray
+
+   (n, C, T) with NaN -> linear interpolation along time per (series, channel); an empty channel becomes 0.
+

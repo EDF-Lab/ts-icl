@@ -1,0 +1,8 @@
+tsicl.utils.tta.read
+====================
+
+.. py:function:: tsicl.utils.tta.read(get: Callable[[str, object], object]) -> dict
+
+   Options from a config reader `get(key, default)`: `tta` = none | all | lite (preset, lite when absent), then
+   `tta_<key>` = true / false override the preset one by one.
+

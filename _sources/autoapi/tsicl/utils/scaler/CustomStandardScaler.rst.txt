@@ -1,7 +1,7 @@
 tsicl.utils.scaler.CustomStandardScaler
 =======================================
 
-.. py:class:: tsicl.utils.scaler.CustomStandardScaler(dim: Union[int, tuple] = 1, epsilon: float = 1e-05)
+.. py:class:: tsicl.utils.scaler.CustomStandardScaler(dim: Union[int, tuple] = 1, epsilon: float = 1e-05, min_std: float | None = None)
 
 
 
@@ -34,6 +34,11 @@ tsicl.utils.scaler.CustomStandardScaler
 
 
    .. py:attribute:: mean
+
+
+   .. py:attribute:: min_std
+      :value: None
+
 
 
    .. py:attribute:: std

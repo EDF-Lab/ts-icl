@@ -1,0 +1,8 @@
+tsicl.utils.inference.cpu_token_budget
+======================================
+
+.. py:function:: tsicl.utils.inference.cpu_token_budget(ram_fraction: float = 0.5) -> int
+
+   Tokens per batch that fit in `ram_fraction` of the RAM of the machine (`token_budget="auto"` on CPU: only CUDA
+   out-of-memory errors are caught, on CPU the OS kills the process).
+

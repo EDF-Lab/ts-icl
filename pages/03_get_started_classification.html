@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Getting Started with TS-ICL — Classification &#8212; TS-ICL 0.3.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/tabs.css?v=4c969af8" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=8d9ca4e1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/tabs.js?v=3ee01567"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
+    <script>lightbox.option({"alwaysShowNavOnTouchDevices": false, "albumLabel": "Image %1 of %2", "disableScrolling": false, "fadeDuration": 600, "fitImagesInViewport": true, "imageFadeDuration": 600, "positionFromTop": 50, "resizeDuration": 700, "showImageNumberLabel": true, "wrapAround": true})</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'pages/03_get_started_classification';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/logo-tsicl.jpeg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="API Reference" href="../autoapi/index.html" />
+    <link rel="prev" title="Getting Started with TS-ICL — Imputation" href="02_get_started_imputation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.3.0 documentation - Home"/>
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.3.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README_quickstart.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="01_get_started_forecasting.html">
+    Forecasting
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="02_get_started_imputation.html">
+    Imputation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../autoapi/index.html">
+    API Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README_quickstart.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="01_get_started_forecasting.html">
+    Forecasting
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="02_get_started_imputation.html">
+    Imputation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../autoapi/index.html">
+    API Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Getting Started with TS-ICL — Classification</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="Getting-Started-with-TS-ICL-—-Classification">
+<h1>Getting Started with TS-ICL — Classification<a class="headerlink" href="#Getting-Started-with-TS-ICL-—-Classification" title="Link to this heading">#</a></h1>
+<p><a class="reference external" href="https://arxiv.org/abs/2606.05878"><a href="https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg" data-lightbox="image-set">
+<img alt="arXiv" src="https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg" /></a>
+</a> <a class="reference external" href="https://pypi.org/project/tsicl"><a href="https://img.shields.io/pypi/v/tsicl.svg" data-lightbox="image-set">
+<img alt="PyPI" src="https://img.shields.io/pypi/v/tsicl.svg" /></a>
+</a></p>
+<blockquote>
+<div><p><strong>TS-ICL v2</strong> is a continuous time-indexed <strong>Time Series Foundation Model</strong> (TSFM) that unifies <strong>forecasting</strong>, <strong>imputation</strong>, and <strong>representation-based classification</strong> in a single architecture, requiring no task-specific training or fine-tuning of the network.</p>
+</div></blockquote>
+<p>This notebook focuses on <strong>univariate time series classification</strong> on real datasets from the <strong>UCR Time Series Classification Archive</strong>: given a set of labelled training series, TS-ICL extracts rich multi-layer representations from its frozen imputer and fits an exact leave-one-out <strong>Kernel Ridge</strong> classifier in seconds.</p>
+<section id="What-you-will-learn">
+<h2>What you will learn<a class="headerlink" href="#What-you-will-learn" title="Link to this heading">#</a></h2>
+<ol class="arabic simple" start="0">
+<li><p><a class="reference internal" href="#Loading-the-Model"><span class="std std-ref">Load the TS-ICL checkpoint</span></a></p></li>
+<li><p><a class="reference internal" href="#Electric-Load-Classification-on-ItalyPowerDemand"><span class="std std-ref">Run one-line classification on electric load curves (ItalyPowerDemand)</span></a></p></li>
+<li><p><a class="reference internal" href="#Robustness-to-Missing-Observations"><span class="std std-ref">Classify incomplete series with missing sensor readings (NaN) natively</span></a></p></li>
+<li><p><a class="reference internal" href="#Variable-Length-Series-on-PickupGestureWiimoteZ"><span class="std std-ref">Handle variable-length gesture series without manual padding (PickupGestureWiimoteZ)</span></a></p></li>
+<li><p><a class="reference internal" href="#Extracting-Representations-and-Class-Geometry"><span class="std std-ref">Extract frozen representations and visualize class geometry via PCA and t-SNE</span></a></p></li>
+<li><p><a class="reference internal" href="#Estimator-API-and-Feature-Caching"><span class="std std-ref">Use the TSICLClassifier estimator API and FeatureCache across resamples</span></a></p></li>
+<li><p><a class="reference internal" href="#Tips-and-Best-Practices"><span class="std std-ref">Tips and best practices</span></a></p></li>
+</ol>
+</section>
+<section id="Performance-at-a-glance">
+<h2>Performance at a glance<a class="headerlink" href="#Performance-at-a-glance" title="Link to this heading">#</a></h2>
+<p>On the <strong>UCR Time Series Classification Archive</strong> (112 equal-length datasets across 30 <code class="docutils literal notranslate"><span class="pre">tsml-eval</span></code> resamples):</p>
+<ul class="simple">
+<li><p><strong>Best mean rank (7.77 among 32 classifiers)</strong> with <strong>89.30% mean accuracy</strong> on the 112 UCR benchmark (<strong>88.57%</strong> across all 128 datasets)</p></li>
+<li><p><strong>First frozen TSFM pipeline to significantly outperform HIVE-COTE 2</strong> (<code class="docutils literal notranslate"><span class="pre">0.8930</span></code> vs. <code class="docutils literal notranslate"><span class="pre">0.8914</span></code>, 61 wins / 12 ties / 39 losses, Holm-corrected <span class="math notranslate nohighlight">\(p = 0.02\)</span>) while running <strong>~270× faster</strong> (21 minutes for all 112 datasets on one H100 GPU vs. ~95 hours for <code class="docutils literal notranslate"><span class="pre">HIVE-COTE</span> <span class="pre">2</span></code>)</p></li>
+<li><p><strong>+3.8 percentage points over MantisV2</strong> (<code class="docutils literal notranslate"><span class="pre">0.874</span></code> vs. <code class="docutils literal notranslate"><span class="pre">0.836</span></code>, 100 wins / 13 losses) on the official UCR split</p></li>
+</ul>
+<p align="center"><p><a href="../_images/cls-acc-vs-time.png" data-lightbox="image-set">
+<img alt="UCR 112: error vs total compute time" class="no-scaled-link" src="../_images/cls-acc-vs-time.png" style="width: 46%;" /></a>
+ <a href="../_images/cls-tsfm-recipe.png" data-lightbox="image-set">
+<img alt="Accuracy vs mean rank of 6 frozen TSFMs under representations (a), (b), (c)" class="no-scaled-link" src="../_images/cls-tsfm-recipe.png" style="width: 52%;" /></a>
+</p>
+</p><p align="center"><p>Left: error vs compute on UCR (112 datasets, one H100 GPU). Right: six frozen TSFMs with the representations (a), (b), (c) of the pipeline below (UCR, 128 datasets).</p>
+</p></section>
+<section id="Installation">
+<h2>Installation<a class="headerlink" href="#Installation" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">&quot;last&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;combined&quot;</span></code> representation modes work out of the box with <code class="docutils literal notranslate"><span class="pre">tsicl</span></code>. Installing the optional <code class="docutils literal notranslate"><span class="pre">[classification]</span></code> extra adds <code class="docutils literal notranslate"><span class="pre">aeon</span></code> and <code class="docutils literal notranslate"><span class="pre">numba</span></code>, enabling the default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> mode (which complements TS-ICL features with <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions) as well as convenient UCR dataset loaders.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install TS-ICL with optional classification dependencies (skip if already installed)</span>
+<span class="c1"># !pip install "tsicl[classification]" -q</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Imports">
+<h2>Imports<a class="headerlink" href="#Imports" title="Link to this heading">#</a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"IProgress not found"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aeon.benchmarking.resampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">stratified_resample_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aeon.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_classification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.manifold</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSNE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfusionMatrixDisplay</span><span class="p">,</span> <span class="n">confusion_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
+
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">(),</span> <span class="s2">"../"</span><span class="p">))</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsicl</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSICL</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsicl.classification</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSICLClassifier</span>
+
+<span class="c1"># Reproducibility</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PyTorch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">  |  device: </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+PyTorch 2.9.1  |  device: cpu
+</pre></div></div>
+</div>
+</section>
+<section id="Loading-the-Model">
+<h2>Loading the Model<a class="headerlink" href="#Loading-the-Model" title="Link to this heading">#</a></h2>
+<p>TS-ICL checkpoints bundle two networks sharing the same continuous time-indexed backbone: <code class="docutils literal notranslate"><span class="pre">forecaster</span></code> (causal masking) and <code class="docutils literal notranslate"><span class="pre">imputer</span></code> (bidirectional masking). For <strong>classification</strong>, TSICL uses the <strong>frozen</strong> <code class="docutils literal notranslate"><span class="pre">imputer</span></code> <strong>network</strong>.</p>
+<p>This notebook uses the v2 checkpoint, hosted on the <a class="reference external" href="https://huggingface.co/taharnbl/TS-ICL/tree/main">TS-ICL Hugging Face repository</a>. Calling <code class="docutils literal notranslate"><span class="pre">TSICL()</span></code> with no <code class="docutils literal notranslate"><span class="pre">model_path</span></code> downloads and caches <code class="docutils literal notranslate"><span class="pre">checkpoint_version=&quot;tsicl-v2.ckpt&quot;</span></code> automatically, or you can point <code class="docutils literal notranslate"><span class="pre">MODEL_PATH</span></code> to a local checkpoint file as below.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Update this path to your local checkpoint ─────────────────────────────</span>
+<span class="n">MODEL_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../checkpoints/tsicl-v2.ckpt"</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">TSICL</span><span class="p">(</span>
+    <span class="n">model_path</span>          <span class="o">=</span> <span class="n">MODEL_PATH</span><span class="p">,</span>
+    <span class="n">allow_auto_download</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">inference</span>           <span class="o">=</span> <span class="s2">"fast"</span><span class="p">,</span>       <span class="c1"># the default: bf16 on GPU / fp32 on CPU, batches sized by a token budget</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅  Model loaded"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Inference options: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">inference_options</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># TS-ICL v2 reads up to 8192 steps per series (v1: 4096); classification uses the full context by default</span>
+<span class="c1"># (`max_len=None` = `model.max_context_length`; longer series are average-pooled in time)</span>
+<span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">max_context_length</span> <span class="o">==</span> <span class="mi">8192</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"expected a TS-ICL v2 checkpoint, got a </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">max_context_length</span><span class="si">}</span><span class="s2">-step context"</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Max context length: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">max_context_length</span><span class="si">}</span><span class="s2"> timesteps"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+✅  Model loaded
+Inference options: {&#39;precision&#39;: &#39;fp32&#39;, &#39;compile&#39;: False, &#39;token_budget&#39;: &#39;auto&#39;, &#39;group_ragged&#39;: True, &#39;nan_fill&#39;: &#39;duplicates&#39;, &#39;cov_repair&#39;: False}
+Max context length: 8192 timesteps
+</pre></div></div>
+</div>
+</section>
+<section id="Part-1-—-Univariate-Time-Series-Classification-on-UCR">
+<h2>Part 1 — Univariate Time Series Classification on UCR<a class="headerlink" href="#Part-1-—-Univariate-Time-Series-Classification-on-UCR" title="Link to this heading">#</a></h2>
+<details><summary><p>Classification pipeline in brief ▸</p>
+</summary><p>The network is neither trained nor fine-tuned: the <strong>frozen TS-ICL imputer</strong> is a feature extractor, followed by a <strong>kernel ridge</strong> classifier.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>series ──► frozen TS-ICL imputer ──► hidden states (13 depths) ──► G, P, A blocks ──┐
+   │                                                                               ├──► kernel ridge ──► label
+   └──────────────────────► MiniRocket (raw series, `auto` only) ──────────────────┘
+</pre></div>
+</div>
+<ol class="arabic">
+<li><p><strong>Encode.</strong> Each series goes once through the imputer, nothing masked. Forward hooks pool the hidden states of its context tokens, at the 12 in-context blocks and the input of the output head (<span class="math notranslate nohighlight">\(D = 512\)</span>), into feature blocks:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Block</p></th>
+<th class="head"><p>Pooling</p></th>
+<th class="head"><p>Dimension</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LAST</span></code></p></td>
+<td><p>mean over time, last depth</p></td>
+<td><p><span class="math notranslate nohighlight">\(D\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G</span></code></p></td>
+<td><p>mean over time at depths 3, 6, 9 and final</p></td>
+<td><p><span class="math notranslate nohighlight">\(4D\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">P</span></code></p></td>
+<td><p>8 segment means at the same depths: <em>where</em> patterns occur</p></td>
+<td><p><span class="math notranslate nohighlight">\(32D\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
+<td><p>share of positive values (PPV) and max at all 13 depths, as in MiniRocket</p></td>
+<td><p><span class="math notranslate nohighlight">\(26D\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li><p><strong>Combine.</strong> Each block is standardized on the training set and scaled so that its linear kernel has a unit diagonal. <code class="docutils literal notranslate"><span class="pre">variant</span></code> picks the representation of the report:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;last&quot;</span></code> <strong>(a)</strong>: <code class="docutils literal notranslate"><span class="pre">LAST</span></code> alone, the usual frozen-embedding baseline;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;combined&quot;</span></code> <strong>(b)</strong>: <span class="math notranslate nohighlight">\(K_{\text{TS}}\)</span>, the mean of the <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">P</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code> kernels weighted by dimension (<code class="docutils literal notranslate"><span class="pre">A</span></code> doubled);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> <strong>(c)</strong>, default: <span class="math notranslate nohighlight">\(\tfrac{1}{2}(K_{\text{TS}} + K_{\text{MiniRocket}})\)</span>. MiniRocket sees the level, scale and fine local shapes that the model’s input normalization removes. A single kernel replaces the mix only if its leave-one-out accuracy is higher by <span class="math notranslate nohighlight">\(\max(3, 5\%)\)</span> of the training series.</p></li>
+</ul>
+</li>
+<li><p><strong>Classify.</strong> A one-vs-rest kernel ridge, whose regularization is chosen by <strong>exact leave-one-out</strong> from a single eigendecomposition of the training kernel. <strong>The test series are never used for any choice.</strong></p></li>
+</ol>
+<p>Multivariate series (<code class="docutils literal notranslate"><span class="pre">multivariate=&quot;cov&quot;</span></code>): each channel is read with its most correlated channels as covariates, and each block’s kernel is averaged over the channels.</p>
+<div align="center"><p><a href="../_images/cls-features.png" data-lightbox="image-set">
+<img alt="The three representations: (a) last layer, (b) combined layers, (c) combined layers + MiniRocket" class="no-scaled-link" src="../_images/cls-features.png" style="width: 90%;" /></a>
+</p>
+</div></details><section id="Key-input-convention">
+<h3>Key input convention<a class="headerlink" href="#Key-input-convention" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">model.classify(train_inputs,</span> <span class="pre">train_labels,</span> <span class="pre">test_inputs,</span> <span class="pre">...)</span></code> accepts flexible univariate formats:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Supported formats</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>train_inputs / test_inputs</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">np.ndarray</span></code> of shape <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">T]</span></code> or <code class="docutils literal notranslate"><span class="pre">[N,</span> <span class="pre">1,</span> <span class="pre">T]</span></code> <em>or</em> <code class="docutils literal notranslate"><span class="pre">list</span></code> of 1-D arrays <code class="docutils literal notranslate"><span class="pre">[T_i]</span></code></p></td>
+<td><p>Lengths <code class="docutils literal notranslate"><span class="pre">T_i</span></code> may differ across series; <code class="docutils literal notranslate"><span class="pre">NaN</span></code> values are handled automatically.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">train_labels</span></code></p></td>
+<td><p>1-D array-like of shape <code class="docutils literal notranslate"><span class="pre">[N_train]</span></code></p></td>
+<td><p>Strings or integers, with at least 2 classes.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="Electric-Load-Classification-on-ItalyPowerDemand">
+<h3>Electric Load Classification on ItalyPowerDemand<a class="headerlink" href="#Electric-Load-Classification-on-ItalyPowerDemand" title="Link to this heading">#</a></h3>
+<p>We start with <code class="docutils literal notranslate"><span class="pre">ItalyPowerDemand</span></code>, a classic energy dataset from the UCR archive bundled directly with <code class="docutils literal notranslate"><span class="pre">aeon</span></code> (no external download required):</p>
+<ul class="simple">
+<li><p><strong>Task:</strong> distinguish 24-hour household/grid electricity demand profiles recorded in <strong>Autumn/Winter (Oct–Mar, Class ‘1’)</strong> from <strong>Spring/Summer (Apr–Sep, Class ‘2’)</strong>.</p></li>
+<li><p><strong>Split:</strong> only <strong>67 training days</strong> (<span class="math notranslate nohighlight">\(T = 24\)</span> hourly steps) vs. <strong>1,029 test days</strong>.</p></li>
+</ul>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">load_ucr_univariate</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">equal_length</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Load a univariate UCR dataset via aeon as (N, T) float32 arrays or ragged lists."""</span>
+    <span class="n">X_tr</span><span class="p">,</span> <span class="n">y_tr</span> <span class="o">=</span> <span class="n">load_classification</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">load_equal_length</span><span class="o">=</span><span class="n">equal_length</span><span class="p">)</span>
+    <span class="n">X_te</span><span class="p">,</span> <span class="n">y_te</span> <span class="o">=</span> <span class="n">load_classification</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">load_equal_length</span><span class="o">=</span><span class="n">equal_length</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_squeeze</span><span class="p">(</span><span class="n">X</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="n">X</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="nb">object</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">X</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">_squeeze</span><span class="p">(</span><span class="n">X_tr</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_tr</span><span class="p">),</span> <span class="n">_squeeze</span><span class="p">(</span><span class="n">X_te</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_te</span><span class="p">)</span>
+
+
+<span class="n">X_tr_it</span><span class="p">,</span> <span class="n">y_tr_it</span><span class="p">,</span> <span class="n">X_te_it</span><span class="p">,</span> <span class="n">y_te_it</span> <span class="o">=</span> <span class="n">load_ucr_univariate</span><span class="p">(</span><span class="s2">"ItalyPowerDemand"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ItalyPowerDemand  |  Train: </span><span class="si">{</span><span class="n">X_tr_it</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  |  Test: </span><span class="si">{</span><span class="n">X_te_it</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  |  Classes: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_tr_it</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+ItalyPowerDemand  |  Train: (67, 24)  |  Test: (1029, 24)  |  Classes: [&#39;1&#39; &#39;2&#39;]
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Visualize seasonal 24-hour electricity demand profiles on the training set ──</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">class_meta</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Class '1' — Oct–Mar (Winter)"</span><span class="p">,</span> <span class="s2">"tab:blue"</span><span class="p">),</span>
+    <span class="s2">"2"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Class '2' — Apr–Sep (Summer)"</span><span class="p">,</span> <span class="s2">"tab:orange"</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">color</span><span class="p">))</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">class_meta</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="n">curves</span> <span class="o">=</span> <span class="n">X_tr_it</span><span class="p">[</span><span class="n">y_tr_it</span> <span class="o">==</span> <span class="bp">cls</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">curves</span><span class="p">[:</span><span class="mi">15</span><span class="p">]:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.18</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">med</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">curves</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">q10</span><span class="p">,</span> <span class="n">q25</span><span class="p">,</span> <span class="n">q75</span><span class="p">,</span> <span class="n">q90</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">curves</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">90</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">q10</span><span class="p">,</span> <span class="n">q90</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"10–90% band"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">q25</span><span class="p">,</span> <span class="n">q75</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.32</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"25–75% IQR"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">med</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Class median"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> (n=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">curves</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Hour of day"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"z-normalized power demand"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<a href="../_images/pages_03_get_started_classification_10_0.png" data-lightbox="image-set">
+<img alt="../_images/pages_03_get_started_classification_10_0.png" src="../_images/pages_03_get_started_classification_10_0.png" />
+</a>
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── One-line zero-shot classification with decision scores and LOO diagnostics ──</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">pred_it</span><span class="p">,</span> <span class="n">scores_it</span><span class="p">,</span> <span class="n">info_it</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span>
+    <span class="n">train_inputs</span>  <span class="o">=</span> <span class="n">X_tr_it</span><span class="p">,</span>
+    <span class="n">train_labels</span>  <span class="o">=</span> <span class="n">y_tr_it</span><span class="p">,</span>
+    <span class="n">test_inputs</span>   <span class="o">=</span> <span class="n">X_te_it</span><span class="p">,</span>
+    <span class="n">variant</span>       <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">return_scores</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">return_info</span>   <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">device</span>        <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">elapsed_it</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="n">acc_it</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">pred_it</span> <span class="o">==</span> <span class="n">y_te_it</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Test accuracy: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">acc_it</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% (</span><span class="si">{</span><span class="nb">int</span><span class="p">((</span><span class="n">pred_it</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y_te_it</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">y_te_it</span><span class="p">)</span><span class="si">}</span><span class="s2"> days)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected kernel (`pick`): </span><span class="si">{</span><span class="n">info_it</span><span class="p">[</span><span class="s1">'pick'</span><span class="p">]</span><span class="si">}</span><span class="s2">  |  Wall time: </span><span class="si">{</span><span class="n">elapsed_it</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s on </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Test accuracy: 96.11% (989/1029 days)
+Selected kernel (`pick`): C  |  Wall time: 4.87s on cpu
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Confusion matrix &amp; signed Kernel Ridge decision margins ──────────────────</span>
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_cm</span><span class="p">,</span> <span class="n">ax_sc</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">))</span>
+
+<span class="n">cm</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_te_it</span><span class="p">,</span> <span class="n">pred_it</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">])</span>
+<span class="n">disp</span> <span class="o">=</span> <span class="n">ConfusionMatrixDisplay</span><span class="p">(</span><span class="n">confusion_matrix</span><span class="o">=</span><span class="n">cm</span><span class="p">,</span> <span class="n">display_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"Oct–Mar ('1')"</span><span class="p">,</span> <span class="s2">"Apr–Sep ('2')"</span><span class="p">])</span>
+<span class="n">disp</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax_cm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">,</span> <span class="n">colorbar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">values_format</span><span class="o">=</span><span class="s2">"d"</span><span class="p">)</span>
+<span class="n">ax_cm</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Confusion Matrix — Test Acc: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">acc_it</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+
+<span class="c1"># Signed margin: score(class '2') - score(class '1'); &gt; 0 predicts '2', &lt; 0 predicts '1'</span>
+<span class="n">margin</span> <span class="o">=</span> <span class="n">scores_it</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">scores_it</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">margin</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">margin</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">margin</span><span class="p">[</span><span class="n">y_te_it</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"True Oct–Mar ('1')"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">margin</span><span class="p">[</span><span class="n">y_te_it</span> <span class="o">==</span> <span class="s2">"2"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:orange"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"True Apr–Sep ('2')"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Decision boundary (0)"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Ridge margin: score('2') − score('1')"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Number of test days"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Test Decision Margin Distribution"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">ax_sc</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mf">9.5</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<a href="../_images/pages_03_get_started_classification_12_0.png" data-lightbox="image-set">
+<img alt="../_images/pages_03_get_started_classification_12_0.png" src="../_images/pages_03_get_started_classification_12_0.png" />
+</a>
+</div>
+</div>
+</section>
+<section id="Robustness-to-Missing-Observations">
+<h3>Robustness to Missing Observations<a class="headerlink" href="#Robustness-to-Missing-Observations" title="Link to this heading">#</a></h3>
+<p>Smart-meter and industrial telemetry streams frequently suffer from packet drops or sensor outages (<code class="docutils literal notranslate"><span class="pre">NaN</span></code>). <code class="docutils literal notranslate"><span class="pre">TSICL.classify</span></code> handles missing values automatically (trimming leading/trailing <code class="docutils literal notranslate"><span class="pre">NaN</span></code>s and linearly interpolating interior gaps before contextual encoding) — no external preprocessing pipeline is needed.</p>
+<p>Below we corrupt <strong>20%</strong> and <strong>40%</strong> of the hourly test readings in <code class="docutils literal notranslate"><span class="pre">ItalyPowerDemand</span></code> uniformly at random and classify them against the clean training set.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">missing_rows</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">rate</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">):</span>
+    <span class="n">X_te_corrupted</span> <span class="o">=</span> <span class="n">X_te_it</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">rate</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">X_te_corrupted</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">rate</span>
+        <span class="c1"># Keep at least 2 observed hours per day</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X_te_corrupted</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">X_te_corrupted</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+    <span class="n">preds_nan</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">X_tr_it</span><span class="p">,</span> <span class="n">y_tr_it</span><span class="p">,</span> <span class="n">X_te_corrupted</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="s2">"combined"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">missing_rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"Missing rate in test"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rate</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span>
+        <span class="s2">"Variant"</span><span class="p">:</span> <span class="s2">"combined (TS-ICL only)"</span><span class="p">,</span>
+        <span class="s2">"Test accuracy"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">float</span><span class="p">((</span><span class="n">preds_nan</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y_te_it</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span>
+    <span class="p">})</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">clear_feature_cache</span><span class="p">()</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">missing_rows</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Missing rate in test</th>
+      <th>Variant</th>
+      <th>Test accuracy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0%</td>
+      <td>combined (TS-ICL only)</td>
+      <td>96.02%</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>20%</td>
+      <td>combined (TS-ICL only)</td>
+      <td>92.52%</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>40%</td>
+      <td>combined (TS-ICL only)</td>
+      <td>84.45%</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+<section id="Variable-Length-Series-on-PickupGestureWiimoteZ">
+<h3>Variable-Length Series on PickupGestureWiimoteZ<a class="headerlink" href="#Variable-Length-Series-on-PickupGestureWiimoteZ" title="Link to this heading">#</a></h3>
+<p>Real-world gesture, event, and medical recordings rarely share a fixed duration. Because TS-ICL’s Perceiver encoder cross-attends to arbitrary <code class="docutils literal notranslate"><span class="pre">(timestamp,</span> <span class="pre">value)</span></code> sets, you can pass a <strong>Python list of variable-length 1-D arrays</strong> directly to <code class="docutils literal notranslate"><span class="pre">model.classify(...)</span></code> without manual padding or resampling.</p>
+<p>We load <code class="docutils literal notranslate"><span class="pre">PickupGestureWiimoteZ</span></code> with <code class="docutils literal notranslate"><span class="pre">load_equal_length=False</span></code> (<strong>50 training gestures</strong>, <strong>50 test gestures</strong>, <strong>10 classes</strong>, with series lengths varying by more than <strong>12×</strong> from <strong>29 to 361 timesteps</strong>).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">X_tr_pg</span><span class="p">,</span> <span class="n">y_tr_pg</span><span class="p">,</span> <span class="n">X_te_pg</span><span class="p">,</span> <span class="n">y_te_pg</span> <span class="o">=</span> <span class="n">load_ucr_univariate</span><span class="p">(</span><span class="s2">"PickupGestureWiimoteZ"</span><span class="p">,</span> <span class="n">equal_length</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">lengths_pg</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">X_tr_pg</span> <span class="o">+</span> <span class="n">X_te_pg</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PickupGestureWiimoteZ  |  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_tr_pg</span><span class="p">)</span><span class="si">}</span><span class="s2"> train / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_te_pg</span><span class="p">)</span><span class="si">}</span><span class="s2"> test ragged series"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Length range: min=</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">lengths_pg</span><span class="p">)</span><span class="si">}</span><span class="s2">, median=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">lengths_pg</span><span class="p">))</span><span class="si">}</span><span class="s2">, max=</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">lengths_pg</span><span class="p">)</span><span class="si">}</span><span class="s2"> timesteps  |  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_tr_pg</span><span class="p">))</span><span class="si">}</span><span class="s2"> classes"</span><span class="p">)</span>
+
+<span class="n">res_pg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span>
+    <span class="n">train_inputs</span> <span class="o">=</span> <span class="n">X_tr_pg</span><span class="p">,</span>
+    <span class="n">train_labels</span> <span class="o">=</span> <span class="n">y_tr_pg</span><span class="p">,</span>
+    <span class="n">test_inputs</span>  <span class="o">=</span> <span class="n">X_te_pg</span><span class="p">,</span>
+    <span class="n">variant</span>      <span class="o">=</span> <span class="p">[</span><span class="s2">"last"</span><span class="p">,</span> <span class="s2">"combined"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">],</span>
+    <span class="n">return_info</span>  <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">device</span>       <span class="o">=</span> <span class="n">device</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">clear_feature_cache</span><span class="p">()</span>
+
+<span class="n">rows_pg</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"last"</span><span class="p">,</span> <span class="s2">"combined"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">):</span>
+    <span class="n">preds_v</span><span class="p">,</span> <span class="n">info_v</span> <span class="o">=</span> <span class="n">res_pg</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+    <span class="n">rows_pg</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"Variant"</span><span class="p">:</span> <span class="n">v</span><span class="p">,</span>
+        <span class="s2">"Selected kernel (pick)"</span><span class="p">:</span> <span class="n">info_v</span><span class="p">[</span><span class="s2">"pick"</span><span class="p">],</span>
+        <span class="s2">"Test accuracy (10 classes)"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">float</span><span class="p">((</span><span class="n">preds_v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y_te_pg</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span>
+    <span class="p">})</span>
+<span class="n">loo_pg</span> <span class="o">=</span> <span class="n">res_pg</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">"loo_accuracies"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LOO train accuracy — TS-ICL `G`: </span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">loo_pg</span><span class="p">[</span><span class="s1">'G'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%, `TS`: </span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">loo_pg</span><span class="p">[</span><span class="s1">'TS'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% vs. padded MiniRocket `M`: </span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">loo_pg</span><span class="p">[</span><span class="s1">'M'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows_pg</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+PickupGestureWiimoteZ  |  50 train / 50 test ragged series
+Length range: min=29, median=131, max=361 timesteps  |  10 classes
+LOO train accuracy — TS-ICL `G`: 70.0%, `TS`: 80.0% vs. padded MiniRocket `M`: 62.0%
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Variant</th>
+      <th>Selected kernel (pick)</th>
+      <th>Test accuracy (10 classes)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>last</td>
+      <td>LAST</td>
+      <td>62.0%</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>combined</td>
+      <td>TS</td>
+      <td>78.0%</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>auto</td>
+      <td>C</td>
+      <td>84.0%</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+</section>
+<section id="Extracting-Representations-and-Class-Geometry">
+<h2>Extracting Representations and Class Geometry<a class="headerlink" href="#Extracting-Representations-and-Class-Geometry" title="Link to this heading">#</a></h2>
+<p>When you want to use TS-ICL as a standalone <strong>general-purpose feature extractor</strong> (for clustering, visualization, anomaly detection, or custom downstream heads), call <code class="docutils literal notranslate"><span class="pre">model.extract_features(inputs)</span></code>.</p>
+<p>Across complex gesture datasets in the UCR archive (such as <code class="docutils literal notranslate"><span class="pre">GesturePebbleZ1</span></code> and <code class="docutils literal notranslate"><span class="pre">ShakeGestureWiimoteZ</span></code> shown below from the technical report), pooling multi-layer TS-ICL features (<code class="docutils literal notranslate"><span class="pre">variant=&quot;combined&quot;</span></code>, representation <strong>(b)</strong>) untangles overlapping raw trajectories and sharpens 2-D <code class="docutils literal notranslate"><span class="pre">t-SNE</span></code> 5-nearest-neighbour class separation from <code class="docutils literal notranslate"><span class="pre">0.52–0.61</span></code> up to <code class="docutils literal notranslate"><span class="pre">0.90–0.96</span></code>:</p>
+<div align="center"><p><a href="../_images/cls-tsne.png" data-lightbox="image-set">
+<img alt="t-SNE class separation on GesturePebbleZ1 and ShakeGestureWiimoteZ: raw series vs MiniRocket vs TS-ICL v2 (b)" class="no-scaled-link" src="../_images/cls-tsne.png" style="width: 86%;" /></a>
+</p>
+</div><p>Let’s inspect the returned <code class="docutils literal notranslate"><span class="pre">FeatureBlocks</span></code> container (whose <code class="docutils literal notranslate"><span class="pre">.blocks</span></code> dictionary holds float32 arrays of shape <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">C,</span> <span class="pre">d)</span></code>, with <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">=</span> <span class="pre">1</span></code> for univariate series) and reproduce this 2-D <code class="docutils literal notranslate"><span class="pre">t-SNE</span></code> geometry live on <code class="docutils literal notranslate"><span class="pre">ArrowHead</span></code>, a 3-class UCR shape dataset (<strong>36 training</strong> and <strong>175 test</strong> series of length <span class="math notranslate nohighlight">\(T = 251\)</span>: archaeological projectile-point outlines, <em>Avonlea</em>, <em>Clovis</em> and <em>Mix</em>), also used in the next sections:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">X_tr_ah</span><span class="p">,</span> <span class="n">y_tr_ah</span><span class="p">,</span> <span class="n">X_te_ah</span><span class="p">,</span> <span class="n">y_te_ah</span> <span class="o">=</span> <span class="n">load_ucr_univariate</span><span class="p">(</span><span class="s2">"ArrowHead"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ArrowHead  |  Train: </span><span class="si">{</span><span class="n">X_tr_ah</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  |  Test: </span><span class="si">{</span><span class="n">X_te_ah</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  |  Classes: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_tr_ah</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">X_all_ah</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">X_tr_ah</span><span class="p">,</span> <span class="n">X_te_ah</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">y_all_ah</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">y_tr_ah</span><span class="p">,</span> <span class="n">y_te_ah</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="n">feat_blocks</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">extract_features</span><span class="p">(</span><span class="n">X_all_ah</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">blk_name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="n">feat_blocks</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Block </span><span class="si">{</span><span class="n">blk_name</span><span class="si">:</span><span class="s2">4s</span><span class="si">}</span><span class="s2">  -&gt;  shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  (dtype=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+ArrowHead  |  Train: (36, 251)  |  Test: (175, 251)  |  Classes: [&#39;0&#39; &#39;1&#39; &#39;2&#39;]
+  Block G     -&gt;  shape (211, 1, 2048)  (dtype=float32)
+  Block P     -&gt;  shape (211, 1, 16384)  (dtype=float32)
+  Block A     -&gt;  shape (211, 1, 13312)  (dtype=float32)
+  Block LAST  -&gt;  shape (211, 1, 512)  (dtype=float32)
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── Compare 2D t-SNE class separation: Raw series vs. LAST (512-d) vs. Combined TS-ICL (31,744-d) ──</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">standardize_block</span><span class="p">(</span><span class="n">V</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="n">V</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">V</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">((</span><span class="n">V</span> <span class="o">-</span> <span class="n">V</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">sd</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Z</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">V</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">weight</span>
+
+
+<span class="n">Z_raw</span> <span class="o">=</span> <span class="n">standardize_block</span><span class="p">(</span><span class="n">X_all_ah</span><span class="p">)</span>
+<span class="n">Z_last</span> <span class="o">=</span> <span class="n">standardize_block</span><span class="p">(</span><span class="n">feat_blocks</span><span class="o">.</span><span class="n">blocks</span><span class="p">[</span><span class="s2">"LAST"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">Z_comb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
+    <span class="n">standardize_block</span><span class="p">(</span><span class="n">feat_blocks</span><span class="o">.</span><span class="n">blocks</span><span class="p">[</span><span class="s2">"G"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="n">standardize_block</span><span class="p">(</span><span class="n">feat_blocks</span><span class="o">.</span><span class="n">blocks</span><span class="p">[</span><span class="s2">"P"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="n">standardize_block</span><span class="p">(</span><span class="n">feat_blocks</span><span class="o">.</span><span class="n">blocks</span><span class="p">[</span><span class="s2">"A"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)),</span>
+<span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">13.5</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">))</span>
+<span class="n">representations</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"Raw z-normalized series (251-d)"</span><span class="p">,</span> <span class="n">Z_raw</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"TS-ICL `last` layer (512-d)"</span><span class="p">,</span> <span class="n">Z_last</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"TS-ICL `combined` layers (31,744-d)"</span><span class="p">,</span> <span class="n">Z_comb</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="n">palette_ah</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"0"</span><span class="p">:</span> <span class="s2">"tab:blue"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">:</span> <span class="s2">"tab:green"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">:</span> <span class="s2">"tab:red"</span><span class="p">}</span>
+<span class="n">names_ah</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"0"</span><span class="p">:</span> <span class="s2">"Avonlea"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">:</span> <span class="s2">"Clovis"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">:</span> <span class="s2">"Mix"</span><span class="p">}</span>
+
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">Z_mat</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">representations</span><span class="p">):</span>
+    <span class="n">n_comp</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">Z_mat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">Z_mat</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">Z_pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="n">n_comp</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">Z_mat</span><span class="p">)</span>
+    <span class="n">Z_2d</span> <span class="o">=</span> <span class="n">TSNE</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">perplexity</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="s2">"pca"</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">Z_pca</span><span class="p">)</span>
+
+    <span class="n">knn_acc</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span> <span class="n">Z_2d</span><span class="p">,</span> <span class="n">y_all_ah</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">for</span> <span class="bp">cls</span><span class="p">,</span> <span class="n">mk</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"0"</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"s"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2"</span><span class="p">,</span> <span class="s2">"^"</span><span class="p">)):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">y_all_ah</span> <span class="o">==</span> <span class="bp">cls</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">Z_2d</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">Z_2d</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">palette_ah</span><span class="p">[</span><span class="bp">cls</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="n">mk</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">34</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.82</span><span class="p">,</span>
+                   <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">names_ah</span><span class="p">[</span><span class="bp">cls</span><span class="p">])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">2D 5-NN separation: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">knn_acc</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">10.5</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">8.5</span><span class="p">,</span> <span class="n">framealpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<a href="../_images/pages_03_get_started_classification_19_0.png" data-lightbox="image-set">
+<img alt="../_images/pages_03_get_started_classification_19_0.png" src="../_images/pages_03_get_started_classification_19_0.png" />
+</a>
+</div>
+</div>
+</section>
+<section id="Estimator-API-and-Feature-Caching">
+<h2>Estimator API and Feature Caching<a class="headerlink" href="#Estimator-API-and-Feature-Caching" title="Link to this heading">#</a></h2>
+<section id="Scikit-learn-compatible-TSICLClassifier">
+<h3>Scikit-learn-compatible <code class="docutils literal notranslate"><span class="pre">TSICLClassifier</span></code><a class="headerlink" href="#Scikit-learn-compatible-TSICLClassifier" title="Link to this heading">#</a></h3>
+<p>If you prefer an object-oriented <code class="docutils literal notranslate"><span class="pre">fit</span></code> / <code class="docutils literal notranslate"><span class="pre">predict</span></code> / <code class="docutils literal notranslate"><span class="pre">decision_function</span></code> / <code class="docutils literal notranslate"><span class="pre">score</span></code> workflow, instantiate <code class="docutils literal notranslate"><span class="pre">TSICLClassifier</span></code> directly with a loaded <code class="docutils literal notranslate"><span class="pre">TSICL</span></code> model:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">clf</span> <span class="o">=</span> <span class="n">TSICLClassifier</span><span class="p">(</span><span class="n">variant</span><span class="o">=</span><span class="s2">"combined"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_tr_ah</span><span class="p">,</span> <span class="n">y_tr_ah</span><span class="p">)</span>
+
+<span class="n">test_acc</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_te_ah</span><span class="p">,</span> <span class="n">y_te_ah</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TSICLClassifier(variant='combined')  |  chosen alpha: </span><span class="si">{</span><span class="n">clf</span><span class="o">.</span><span class="n">ridge_</span><span class="o">.</span><span class="n">alpha</span><span class="si">:</span><span class="s2">.2g</span><span class="si">}</span><span class="s2">  |  "</span>
+      <span class="sa">f</span><span class="s2">"LOO train acc: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">clf</span><span class="o">.</span><span class="n">ridge_</span><span class="o">.</span><span class="n">loo_accuracy</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%  |  test acc: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">test_acc</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+TSICLClassifier(variant=&#39;combined&#39;)  |  chosen alpha: 3.2e-06  |  LOO train acc: 94.4%  |  test acc: 90.29%
+</pre></div></div>
+</div>
+</section>
+<section id="Built-in-FeatureCache-across-stratified-resamples">
+<h3>Built-in <code class="docutils literal notranslate"><span class="pre">FeatureCache</span></code> across stratified resamples<a class="headerlink" href="#Built-in-FeatureCache-across-stratified-resamples" title="Link to this heading">#</a></h3>
+<p>Benchmarking on the UCR archive typically evaluates <strong>30 stratified train/test resamples</strong> (<code class="docutils literal notranslate"><span class="pre">tsml-eval</span></code> protocol). Because a univariate series’ frozen TS-ICL representation depends only on the series itself (never on the labels or split), <code class="docutils literal notranslate"><span class="pre">model.classify(...)</span></code> caches extracted features in bounded host memory (<code class="docutils literal notranslate"><span class="pre">cache_gb=4.0</span></code> by default), keyed by SHA-1 input hash:</p>
+<ul class="simple">
+<li><p><strong>Resample 0</strong> runs the neural forward pass (<code class="docutils literal notranslate"><span class="pre">cached</span> <span class="pre">=</span> <span class="pre">0%</span></code>).</p></li>
+<li><p><strong>Subsequent resamples</strong> retrieve 100% of features from RAM and only solve the lightweight Kernel Ridge eigensystem!</p></li>
+</ul>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">clear_feature_cache</span><span class="p">()</span>
+<span class="n">X_pool</span><span class="p">,</span> <span class="n">y_pool</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">X_tr_ah</span><span class="p">,</span> <span class="n">X_te_ah</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">y_tr_ah</span><span class="p">,</span> <span class="n">y_te_ah</span><span class="p">])</span>
+<span class="n">n_tr</span><span class="p">,</span> <span class="n">n_te</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_tr_ah</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_te_ah</span><span class="p">)</span>
+
+<span class="n">resample_rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">itr</span><span class="p">,</span> <span class="n">ite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_tr</span><span class="p">),</span> <span class="n">n_tr</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_te</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">itr_2d</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">ite_2d</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">stratified_resample_data</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_tr</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">y_tr_ah</span><span class="p">,</span> <span class="n">n_tr</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_te</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">y_te_ah</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">r</span>
+        <span class="p">)</span>
+        <span class="n">itr</span><span class="p">,</span> <span class="n">ite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">itr_2d</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ite_2d</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">preds_r</span><span class="p">,</span> <span class="n">info_r</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span>
+        <span class="n">X_pool</span><span class="p">[</span><span class="n">itr</span><span class="p">],</span> <span class="n">y_pool</span><span class="p">[</span><span class="n">itr</span><span class="p">],</span> <span class="n">X_pool</span><span class="p">[</span><span class="n">ite</span><span class="p">],</span>
+        <span class="n">variant</span><span class="o">=</span><span class="s2">"combined"</span><span class="p">,</span> <span class="n">return_info</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">cache_gb</span><span class="o">=</span><span class="mf">4.0</span>
+    <span class="p">)</span>
+    <span class="n">dt_r</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+    <span class="n">resample_rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"Resample"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Resample </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="s2">" (official split)"</span> <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="s2">"Features from cache"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">info_r</span><span class="p">[</span><span class="s1">'cached'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span>
+        <span class="s2">"Wall time (s)"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dt_r</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s"</span><span class="p">,</span>
+        <span class="s2">"Test accuracy"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">float</span><span class="p">((</span><span class="n">preds_r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y_pool</span><span class="p">[</span><span class="n">ite</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span>
+    <span class="p">})</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">clear_feature_cache</span><span class="p">()</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">resample_rows</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Resample</th>
+      <th>Features from cache</th>
+      <th>Wall time (s)</th>
+      <th>Test accuracy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Resample 0 (official split)</td>
+      <td>0%</td>
+      <td>4.542s</td>
+      <td>90.29%</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Resample 1</td>
+      <td>100%</td>
+      <td>0.141s</td>
+      <td>86.86%</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Resample 2</td>
+      <td>100%</td>
+      <td>0.141s</td>
+      <td>90.86%</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Resample 3</td>
+      <td>100%</td>
+      <td>0.139s</td>
+      <td>89.14%</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Resample 4</td>
+      <td>100%</td>
+      <td>0.140s</td>
+      <td>91.43%</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+</section>
+<section id="Tips-and-Best-Practices">
+<h2>Tips and Best Practices<a class="headerlink" href="#Tips-and-Best-Practices" title="Link to this heading">#</a></h2>
+<section id="Details-on-model.classify-arguments">
+<h3>Details on <code class="docutils literal notranslate"><span class="pre">model.classify</span></code> arguments<a class="headerlink" href="#Details-on-model.classify-arguments" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>train_inputs / test_inputs</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ndarray</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Univariate <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">T)</span></code> / <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">1,</span> <span class="pre">T)</span></code> array or <code class="docutils literal notranslate"><span class="pre">list</span></code> of variable-length 1-D series (<code class="docutils literal notranslate"><span class="pre">NaN</span></code> allowed); or multivariate
+<code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">C,</span> <span class="pre">T)</span></code> array.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">train_labels</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">array-like</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Training class labels of shape <code class="docutils literal notranslate"><span class="pre">(N_train,)</span></code> with at least two distinct classes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">variant</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'auto'</span></code>, <code class="docutils literal notranslate"><span class="pre">'combined'</span></code>, <code class="docutils literal notranslate"><span class="pre">'last'</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'auto'</span></code></p></td>
+<td><p>Representation strategy. Pass a list <code class="docutils literal notranslate"><span class="pre">['last',</span> <span class="pre">'combined',</span> <span class="pre">'auto']</span></code> to evaluate multiple modes from a single shared
+extraction.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">return_scores</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td><p>Also return continuous Kernel Ridge decision scores of shape <code class="docutils literal notranslate"><span class="pre">(N_test,</span> <span class="pre">N_classes)</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">return_info</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td><p>Also return diagnostics dict (<code class="docutils literal notranslate"><span class="pre">pick</span></code>, <code class="docutils literal notranslate"><span class="pre">loo_accuracies</span></code>, <code class="docutils literal notranslate"><span class="pre">cached</span></code>, <code class="docutils literal notranslate"><span class="pre">streamed</span></code>, <code class="docutils literal notranslate"><span class="pre">cov_channels</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_len</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p>Average-pool series longer than <code class="docutils literal notranslate"><span class="pre">max_len</span></code> steps (defaults to <code class="docutils literal notranslate"><span class="pre">model.max_context_length</span></code>, up to <code class="docutils literal notranslate"><span class="pre">8192</span></code> in v2).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.device</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p>Inference device (<code class="docutils literal notranslate"><span class="pre">'cuda'</span></code> automatically when a GPU is available, else <code class="docutils literal notranslate"><span class="pre">'cpu'</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache_gb</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p>Host RAM budget (GiB) for the SHA-1 feature cache across resamples/variants. Call <code class="docutils literal notranslate"><span class="pre">model.clear_feature_cache()</span></code> when
+switching datasets.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multivariate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'cov'</span> <span class="pre">\|</span> <span class="pre">'ind'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'cov'</span></code></p></td>
+<td><p>For multivariate <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">C,</span> <span class="pre">T)</span></code> series: encode each target channel conditioned on up to <code class="docutils literal notranslate"><span class="pre">max_cov=24</span></code> most correlated
+channels as covariates (<code class="docutils literal notranslate"><span class="pre">'cov'</span></code>) or independently (<code class="docutils literal notranslate"><span class="pre">'ind'</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stream_above_gb</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8.0</span></code></p></td>
+<td><p>For high-channel multivariate datasets (e.g. <code class="docutils literal notranslate"><span class="pre">PEMS-SF</span></code>, <code class="docutils literal notranslate"><span class="pre">DuckDuckGeese</span></code>), stream channels one by one to accumulate
+kernels in bounded RAM.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="Practical-recommendations">
+<h3>Practical recommendations<a class="headerlink" href="#Practical-recommendations" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Which variant should I pick?</strong> Use <code class="docutils literal notranslate"><span class="pre">variant=&quot;auto&quot;</span></code> (with <code class="docutils literal notranslate"><span class="pre">aeon</span></code> installed) for peak accuracy across diverse domains: it automatically arbitrates via exact training LOO between TS-ICL’s multi-depth features, <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions, and their kernel average. When <code class="docutils literal notranslate"><span class="pre">aeon</span></code> is not installed or when series have irregular lengths/missingness where pure time-indexed representations are desired, <code class="docutils literal notranslate"><span class="pre">variant=&quot;combined&quot;</span></code> already outperforms <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> on 90 of 128 UCR datasets.</p></li>
+<li><p><strong>Zero data leakage guarantee:</strong> all standardization scalers, <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> quantile biases, ridge regularization <span class="math notranslate nohighlight">\(\alpha\)</span>, and <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> kernel choices are fitted strictly on <code class="docutils literal notranslate"><span class="pre">train_inputs</span></code> / <code class="docutils literal notranslate"><span class="pre">train_labels</span></code>.</p></li>
+<li><p><strong>Memory hygiene across many datasets:</strong> when looping over dozens of datasets (see <code class="docutils literal notranslate"><span class="pre">bench/ucr/tsicl_ucr.py</span></code>), call <code class="docutils literal notranslate"><span class="pre">model.clear_feature_cache()</span></code> after finishing all resamples of a dataset so RAM stays minimal.</p></li>
+</ul>
+<hr class="docutils" />
+<p>This notebook covered univariate classification with TS-ICL on real UCR datasets — from one-line zero-shot classification to missing-value robustness, variable-length gestures, multi-layer representation geometry, and cached multi-resample evaluation. Explore the <a class="reference external" href="https://edf-lab.github.io/ts-icl/autoapi/tsicl/classification/index.html">API Reference</a> and <code class="docutils literal notranslate"><span class="pre">bench/ucr/tsicl_ucr.py</span></code> to benchmark on the UCR archive (112 datasets in <code class="docutils literal notranslate"><span class="pre">bench/ucr/config/datasets.yaml</span></code>).</p>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="02_get_started_imputation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Getting Started with TS-ICL — Imputation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../autoapi/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">API Reference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#What-you-will-learn">What you will learn</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Performance-at-a-glance">Performance at a glance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Imports">Imports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Loading-the-Model">Loading the Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Part-1-—-Univariate-Time-Series-Classification-on-UCR">Part 1 — Univariate Time Series Classification on UCR</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Key-input-convention">Key input convention</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Electric-Load-Classification-on-ItalyPowerDemand">Electric Load Classification on ItalyPowerDemand</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Robustness-to-Missing-Observations">Robustness to Missing Observations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Variable-Length-Series-on-PickupGestureWiimoteZ">Variable-Length Series on PickupGestureWiimoteZ</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Extracting-Representations-and-Class-Geometry">Extracting Representations and Class Geometry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Estimator-API-and-Feature-Caching">Estimator API and Feature Caching</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Scikit-learn-compatible-TSICLClassifier">Scikit-learn-compatible <code class="docutils literal notranslate"><span class="pre">TSICLClassifier</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Built-in-FeatureCache-across-stratified-resamples">Built-in <code class="docutils literal notranslate"><span class="pre">FeatureCache</span></code> across stratified resamples</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Tips-and-Best-Practices">Tips and Best Practices</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Details-on-model.classify-arguments">Details on <code class="docutils literal notranslate"><span class="pre">model.classify</span></code> arguments</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#Practical-recommendations">Practical recommendations</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, EDF.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

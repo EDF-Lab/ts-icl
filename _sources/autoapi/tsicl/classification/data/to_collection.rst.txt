@@ -1,0 +1,11 @@
+tsicl.classification.data.to_collection
+=======================================
+
+.. py:function:: tsicl.classification.data.to_collection(X)
+
+   Normalize the input of the classifier.
+
+   Returns ("uni", list of 1-D float arrays) for a univariate collection: a (n, T) array, a (n, 1, T) array, or a list of
+   1-D series (lengths may differ). Returns ("multi", (n, C, T) float32 array) for a multivariate collection of
+   equal-length series: a (n, C, T) array with C > 1, or a list of (C, T) arrays.
+

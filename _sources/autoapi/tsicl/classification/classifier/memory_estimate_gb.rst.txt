@@ -1,0 +1,8 @@
+tsicl.classification.classifier.memory_estimate_gb
+==================================================
+
+.. py:function:: tsicl.classification.classifier.memory_estimate_gb(n_series: int, n_channels: int, hidden: int = 512) -> float
+
+   Host memory of the features of `n_series` series (float32) and of a classifier's standardized copy (float64):
+   a rough estimate, to decide between features and kernels built channel by channel.
+

@@ -1,0 +1,7 @@
+tsicl.utils.tta.pipeline_options
+================================
+
+.. py:function:: tsicl.utils.tta.pipeline_options(tta: str | None, *options: bool | None) -> list[bool]
+
+   `(clip_nonnegative, integer_round, sign_flip, sort_quantiles)`: each option given, else the preset's.
+

@@ -1,0 +1,23 @@
+tsicl.classification
+====================
+
+.. py:module:: tsicl.classification
+
+.. autoapi-nested-parse::
+
+   Time series classification with the frozen TS-ICL imputer (no training or fine-tuning of the network).
+
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/tsicl/classification/classifier/index
+   /autoapi/tsicl/classification/data/index
+   /autoapi/tsicl/classification/features/index
+   /autoapi/tsicl/classification/ridge/index
+
+

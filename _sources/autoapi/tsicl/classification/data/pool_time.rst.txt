@@ -1,0 +1,7 @@
+tsicl.classification.data.pool_time
+===================================
+
+.. py:function:: tsicl.classification.data.pool_time(X: numpy.ndarray, max_len: int) -> numpy.ndarray
+
+   Average-pool the last (time) axis so that its length is at most max_len (the context limit of the model).
+

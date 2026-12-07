@@ -1,0 +1,7 @@
+tsicl.classification.data.clean
+===============================
+
+.. py:function:: tsicl.classification.data.clean(x) -> numpy.ndarray
+
+   1-D series without NaN: leading / trailing NaN removed, interior NaN linearly interpolated.
+

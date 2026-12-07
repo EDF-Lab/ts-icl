@@ -1,0 +1,9 @@
+tsicl.classification.classifier.block_kernels
+=============================================
+
+.. py:function:: tsicl.classification.classifier.block_kernels(extractor: tsicl.classification.features.TSICLFeatureExtractor, X, train_idx, test_idx, blocks=('G', 'P', 'A', 'LAST')) -> BlockKernels
+
+   The kernels of `_Block` for the series X[train_idx] (train) and X[test_idx] (test), built channel by channel
+   (``extractor.iter_channels``): only one channel's features are in memory. The extractor must be fitted on the
+   training series. The features of the other series of X are not extracted.
+

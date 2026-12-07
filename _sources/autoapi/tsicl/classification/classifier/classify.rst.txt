@@ -1,0 +1,8 @@
+tsicl.classification.classifier.classify
+========================================
+
+.. py:function:: tsicl.classification.classifier.classify(model: tsicl.pipeline.TSICL, train_inputs, train_labels, test_inputs, variant='auto', multivariate: str = 'cov', max_cov: int = 24, max_len: int | None = None, device: torch.device | str | None = None, random_state: int = 0, cache_gb: float | None = 4.0, stream_above_gb: float | None = 8.0) -> dict
+
+   `TSICL.classify`: {variant: (labels, scores, info)} for each variant of `variant` (a name or a list of names),
+   from one feature extraction (or one set of kernels) shared by all of them.
+

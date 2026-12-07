@@ -1,0 +1,47 @@
+tsicl.utils.scaler.LinearDetrender
+==================================
+
+.. py:class:: tsicl.utils.scaler.LinearDetrender(threshold: float = 0.5)
+
+   Least-squares linear trend fitted on the context, removed only where it dominates.
+
+   Follows the linear detrending of TimesFM-3 (`use_linear_detrending`): a line is fitted
+   on the observed context of each series, and it is removed from that series when the
+   residual std falls below `threshold` x the original std, i.e. when the trend explains
+   more than `1 - threshold**2` of the context variance (75% at the default 0.5). The
+   model then forecasts the residual, and the extrapolated line is added back.
+
+   The line is fitted against the time coordinates rather than the sample index, so
+   irregular / sparse contexts are handled as they are. Only the slope is removed: the
+   level is left to the z-normalization that follows.
+
+
+   .. py:method:: fit(X: torch.Tensor, coords: torch.Tensor) -> None
+
+      X, coords : torch.Tensor
+          Context values and their time coordinates, shape `(bs, T, 1)`. NaNs are ignored.
+
+
+
+   .. py:method:: inv_transform(X: torch.Tensor, coords: torch.Tensor) -> torch.Tensor
+
+      X can carry several values per time step (e.g. quantiles), shape `(bs, T, Q)`.
+
+
+
+   .. py:method:: transform(X: torch.Tensor, coords: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: applied
+
+
+   .. py:attribute:: slope
+
+
+   .. py:attribute:: t_mean
+
+
+   .. py:attribute:: threshold
+      :value: 0.5
+
+

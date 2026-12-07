@@ -1,0 +1,35 @@
+tsicl.classification.features.FeatureCache
+==========================================
+
+.. py:class:: tsicl.classification.features.FeatureCache(max_gb: float = 4.0)
+
+   Features of single series (one channel and its covariates), keyed by a hash of the model's inputs, bounded in
+   host memory: the oldest entries are dropped beyond `max_gb`.
+
+
+   .. py:method:: __len__() -> int
+
+
+   .. py:method:: clear() -> None
+
+
+   .. py:method:: get(key: tuple) -> dict | None
+
+
+   .. py:method:: key(prefix: tuple, target: numpy.ndarray, cov: numpy.ndarray | None) -> tuple
+      :staticmethod:
+
+
+
+   .. py:method:: put(key: tuple, features: dict) -> None
+
+
+   .. py:attribute:: max_bytes
+      :value: 0
+
+
+
+   .. py:attribute:: nbytes
+      :value: 0
+
+

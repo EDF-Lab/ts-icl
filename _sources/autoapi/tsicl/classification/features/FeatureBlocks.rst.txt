@@ -1,0 +1,19 @@
+tsicl.classification.features.FeatureBlocks
+===========================================
+
+.. py:class:: tsicl.classification.features.FeatureBlocks
+
+   Feature blocks of a collection: blocks[name] is a (n, C, d) float32 array (C = 1 for univariate series).
+
+
+   .. py:method:: __getitem__(idx) -> FeatureBlocks
+
+
+   .. py:attribute:: blocks
+      :type:  dict
+
+
+   .. py:property:: n
+      :type: int
+
+

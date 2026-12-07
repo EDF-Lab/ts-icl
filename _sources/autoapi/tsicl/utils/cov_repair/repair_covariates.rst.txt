@@ -1,0 +1,7 @@
+tsicl.utils.cov_repair.repair_covariates
+========================================
+
+.. py:function:: tsicl.utils.cov_repair.repair_covariates(item: dict[str, Any], context_length: int, min_span: int) -> dict[str, Any]
+
+   One input dict (`target`, `past_covariates`, `future_covariates`), repaired as described above.
+

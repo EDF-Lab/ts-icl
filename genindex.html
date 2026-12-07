@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -7,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Index &#8212; TS-ICL 0.1.0 documentation</title>
+    <title>Index &#8212; TS-ICL 0.3.0 documentation</title>
   
   
   
@@ -26,32 +25,31 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="_static/tabs.css?v=4c969af8" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=01f34227"></script>
+    <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/tabs.js?v=3ee01567"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
     <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
 
 
@@ -60,173 +58,11 @@
 
 const initStyles = () => {
     const defaultStyle = document.createElement('style');
-    defaultStyle.textContent = `pre.mermaid {
-    /* Same as .mermaid-container > pre */
-    display: block;
-    width: 100%;
-}
-
-pre.mermaid > svg {
-    /* Same as .mermaid-container > pre > svg */
-    height: 500px;
-    width: 100%;
-    max-width: 100% !important;
-}`;
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
     document.head.appendChild(defaultStyle);
 
     const fullscreenStyle = document.createElement('style');
-    fullscreenStyle.textContent = `.mermaid-container {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-}
-
-.mermaid-container > pre {
-    display: block;
-    width: 100%;
-}
-
-.mermaid-container > pre > svg {
-    height: 500px;
-    width: 100%;
-    max-width: 100% !important;
-}
-
-.mermaid-fullscreen-btn {
-    width: 28px;
-    height: 28px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.3);
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    font-size: 14px;
-    line-height: 1;
-    padding: 0;
-    color: #333;
-}
-
-.mermaid-fullscreen-btn:hover {
-    opacity: 100% !important;
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    transform: scale(1.1);
-}
-
-.mermaid-fullscreen-btn.dark-theme {
-    background: rgba(50, 50, 50, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: #e0e0e0;
-}
-
-.mermaid-fullscreen-btn.dark-theme:hover {
-    background: rgba(60, 60, 60, 1);
-    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);
-}
-
-.mermaid-fullscreen-modal {
-    display: none;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 95vw;
-    height: 100vh;
-    background: rgba(255, 255, 255, 0.98);
-    z-index: 9999;
-    padding: 20px;
-    overflow: auto;
-}
-
-.mermaid-fullscreen-modal.dark-theme {
-    background: rgba(0, 0, 0, 0.98);
-}
-
-.mermaid-fullscreen-modal.active {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen {
-    position: relative;
-    width: 95vw;
-    height: 90vh;
-    max-width: 95vw;
-    max-height: 90vh;
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    overflow: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen.dark-theme {
-    background: #1a1a1a;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
-}
-
-.mermaid-container-fullscreen pre.mermaid {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen .mermaid svg {
-    height: 100% !important;
-    width: 100% !important;
-    cursor: grab;
-}
-
-.mermaid-fullscreen-close {
-    position: fixed !important;
-    top: 20px !important;
-    right: 20px !important;
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: all 0.2s;
-    font-size: 24px;
-    line-height: 1;
-    color: #333;
-}
-
-.mermaid-fullscreen-close:hover {
-    background: white;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    transform: scale(1.1);
-}
-
-.mermaid-fullscreen-close.dark-theme {
-    background: rgba(50, 50, 50, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #e0e0e0;
-}
-
-.mermaid-fullscreen-close.dark-theme:hover {
-    background: rgba(60, 60, 60, 1);
-    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);
-}
-
-.mermaid-fullscreen-modal .mermaid-fullscreen-btn {
-    display: none !important;
-}`;
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
     document.head.appendChild(fullscreenStyle);
 }
 
@@ -273,6 +109,13 @@ let modalContent = null;
 let previousScrollOffset = [window.scrollX, window.scrollY];
 let _lazyObserver = null;
 let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
 
 // Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
 // so this is safe to call both for the initial batch and for diagrams that
@@ -369,8 +212,10 @@ const runMermaid = async (rerun) => {
                                     el.removeAttribute('data-mermaid-deferred');
                                     // Apply zoom to the now-rendered diagram, matching
                                     // the decoration visible diagrams receive.
-                                    if ("False" === "True") {
-                                        addZoomToSvgs(d3.selectAll(""));
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
                                     }
                                 } catch (e) {
                                     console.error("Mermaid deferred rendering failed:", e);
@@ -391,10 +236,12 @@ const runMermaid = async (rerun) => {
     const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
     const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
 
-    if ("False" === "True") {
-        const mermaids_to_add_zoom = -1 === -1 ? mermaids_active.length : -1;
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
         if(mermaids_to_add_zoom > 0) {
-            var svgs = d3.selectAll("");
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
             // Wait until every active (visible) diagram has rendered. Deferred
             // diagrams are excluded, so a fixed d3_node_count that counts a
             // hidden diagram no longer loops forever waiting for its SVG.
@@ -411,7 +258,7 @@ const runMermaid = async (rerun) => {
     }
 
     // Stop here if not adding fullscreen capability
-    if ("True" !== "True") return;
+    if (!true) return;
 
     if (modal !== null ) {
         // Destroy existing modal
@@ -434,7 +281,7 @@ const runMermaid = async (rerun) => {
     modalContent = modal.querySelector('.mermaid-container-fullscreen');
     const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
 
-    const closeModal = () => {
+    closeModal = () => {
         modal.classList.remove('active');
         modalContent.innerHTML = '';
         document.body.style.overflow = ''
@@ -445,12 +292,6 @@ const runMermaid = async (rerun) => {
     modal.addEventListener('click', (e) => {
         if (e.target === modal) closeModal();
     });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('active')) {
-            closeModal();
-        }
-    });
-
     document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
         if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
             mermaidDiv.closest('.mermaid-fullscreen-modal')) {
@@ -470,8 +311,8 @@ const runMermaid = async (rerun) => {
         const fullscreenBtn = document.createElement('button');
         fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
         fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
-        fullscreenBtn.textContent = '⛶';
-        fullscreenBtn.style.opacity = '50%';
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
 
         // Calculate dynamic position based on diagram's margin and padding
         const diagramStyle = window.getComputedStyle(mermaidDiv);
@@ -483,7 +324,7 @@ const runMermaid = async (rerun) => {
         fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
 
         fullscreenBtn.addEventListener('click', () => {
-            previousScrollOffset = [window.scroll, window.scrollY];
+            previousScrollOffset = [window.scrollX, window.scrollY];
             const clone = mermaidDiv.cloneNode(true);
             modalContent.innerHTML = '';
             modalContent.appendChild(clone);
@@ -495,9 +336,9 @@ const runMermaid = async (rerun) => {
                 svg.style.width = '100%';
                 svg.style.height = 'auto';
                 svg.style.maxWidth = '100%';
-                svg.style.sdisplay = 'block';
+                svg.style.display = 'block';
 
-                if ("False" === "True") {
+                if (false) {
                     setTimeout(() => {
                         const g = svg.querySelector('g');
                         if (g) {
@@ -520,8 +361,11 @@ const runMermaid = async (rerun) => {
     });
 };
 
+
+
 const load = async () => {
     initStyles();
+
 
     await runMermaid(true);
 
@@ -531,10 +375,8 @@ const load = async () => {
             darkTheme = newDarkTheme;
             console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
             await mermaid.initialize(
-                {...JSON.parse(
-                    `{"startOnLoad": false}`
-                ),
-                ...{ darkMode: darkTheme, theme: darkTheme ? 'dark' : 'default' },
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
                 }
             );
             await runMermaid(true);
@@ -559,10 +401,8 @@ const load = async () => {
 
 console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
 mermaid.initialize(
-    {...JSON.parse(
-        `{"startOnLoad": false}`
-    ),
-    ...{ darkMode: darkTheme, theme: darkTheme ? 'dark' : 'default' },
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
     }
 );
 
@@ -576,6 +416,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="index" title="Index" href="#" />
     <link rel="search" title="Search" href="search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
   
@@ -625,7 +466,7 @@ window.runMermaid = runMermaid;</script>
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -649,8 +490,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.1.0 documentation - Home"/>
-    <img src="_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.1.0 documentation - Home"/>
+    <img src="_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.3.0 documentation - Home"/>
+    <img src="_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -687,6 +528,13 @@ window.runMermaid = runMermaid;</script>
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="autoapi/index.html">
     API Reference
   </a>
@@ -703,7 +551,7 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -714,15 +562,15 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -733,7 +581,7 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -754,7 +602,7 @@ window.runMermaid = runMermaid;</script>
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -792,6 +640,13 @@ window.runMermaid = runMermaid;</script>
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="autoapi/index.html">
     API Reference
   </a>
@@ -810,15 +665,15 @@ window.runMermaid = runMermaid;</script>
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -865,15 +720,29 @@ window.runMermaid = runMermaid;</script>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
+ | <a href="#K"><strong>K</strong></a>
+ | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
+ | <a href="#V"><strong>V</strong></a>
  | <a href="#X"><strong>X</strong></a>
  
 </div>
 <h2 id="_">_</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/FeatureBlocks.html#tsicl.classification.features.FeatureBlocks.__getitem__">__getitem__() (tsicl.classification.features.FeatureBlocks method)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.__len__">__len__() (tsicl.classification.features.FeatureCache method)</a>
+</li>
+  </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.__slots__">__slots__ (tsicl.utils.scaler.AbstractCustomScaler attribute)</a>
 
@@ -889,7 +758,23 @@ window.runMermaid = runMermaid;</script>
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/index.html#tsicl.classification.features.ALL">ALL (in module tsicl.classification.features)</a>
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.ALL">(in module tsicl.utils.tta)</a>
+</li>
+      </ul></li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.allow_auto_download">allow_auto_download (tsicl.pipeline.TSICL attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit.alpha">alpha (tsicl.classification.ridge.RidgeFit attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/ridge/index.html#tsicl.classification.ridge.ALPHAS">ALPHAS (in module tsicl.classification.ridge)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.applied">applied (tsicl.utils.scaler.LinearDetrender attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.AUTO_TOKEN_BUDGET">AUTO_TOKEN_BUDGET (in module tsicl.utils.inference)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -897,10 +782,38 @@ window.runMermaid = runMermaid;</script>
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/index.html#tsicl.classification.features.BLOCKS">BLOCKS (in module tsicl.classification.features)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureBlocks.html#tsicl.classification.features.FeatureBlocks.blocks">blocks (tsicl.classification.features.FeatureBlocks attribute)</a>
+</li>
       <li>
     built-in function
 
       <ul>
+        <li><a href="autoapi/tsicl/classification/classifier/block_kernels.html#tsicl.classification.classifier.block_kernels">tsicl.classification.classifier.block_kernels()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/classifier/classify.html#tsicl.classification.classifier.classify">tsicl.classification.classifier.classify()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/classifier/memory_estimate_gb.html#tsicl.classification.classifier.memory_estimate_gb">tsicl.classification.classifier.memory_estimate_gb()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/clean.html#tsicl.classification.data.clean">tsicl.classification.data.clean()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/covariate_channels.html#tsicl.classification.data.covariate_channels">tsicl.classification.data.covariate_channels()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/fixed_length.html#tsicl.classification.data.fixed_length">tsicl.classification.data.fixed_length()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/interpolate_nan.html#tsicl.classification.data.interpolate_nan">tsicl.classification.data.interpolate_nan()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/pad_min_length.html#tsicl.classification.data.pad_min_length">tsicl.classification.data.pad_min_length()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/pool_time.html#tsicl.classification.data.pool_time">tsicl.classification.data.pool_time()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/to_collection.html#tsicl.classification.data.to_collection">tsicl.classification.data.to_collection()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/ridge/fit_kernel_ridge.html#tsicl.classification.ridge.fit_kernel_ridge">tsicl.classification.ridge.fit_kernel_ridge()</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/ridge/one_vs_rest.html#tsicl.classification.ridge.one_vs_rest">tsicl.classification.ridge.one_vs_rest()</a>
+</li>
         <li><a href="autoapi/tsicl/plot/forecasting/plot_sample_forecast.html#tsicl.plot.forecasting.plot_sample_forecast">tsicl.plot.forecasting.plot_sample_forecast()</a>
 </li>
         <li><a href="autoapi/tsicl/plot/imputation/plot_sample_imputation.html#tsicl.plot.imputation.plot_sample_imputation">tsicl.plot.imputation.plot_sample_imputation()</a>
@@ -909,11 +822,31 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="autoapi/tsicl/plot/wins_map/plot_win_rate_heatmap_simple.html#tsicl.plot.wins_map.plot_win_rate_heatmap_simple">tsicl.plot.wins_map.plot_win_rate_heatmap_simple()</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/cov_repair/repair_covariates.html#tsicl.utils.cov_repair.repair_covariates">tsicl.utils.cov_repair.repair_covariates()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/data_adapter/check_dict_covariate_lengths.html#tsicl.utils.data_adapter.check_dict_covariate_lengths">tsicl.utils.data_adapter.check_dict_covariate_lengths()</a>
+</li>
         <li><a href="autoapi/tsicl/utils/data_adapter/validate_covar_inputs.html#tsicl.utils.data_adapter.validate_covar_inputs">tsicl.utils.data_adapter.validate_covar_inputs()</a>
 </li>
         <li><a href="autoapi/tsicl/utils/data_adapter/validate_target_inputs.html#tsicl.utils.data_adapter.validate_target_inputs">tsicl.utils.data_adapter.validate_target_inputs()</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/inference/cast_for_inference.html#tsicl.utils.inference.cast_for_inference">tsicl.utils.inference.cast_for_inference()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/inference/cpu_token_budget.html#tsicl.utils.inference.cpu_token_budget">tsicl.utils.inference.cpu_token_budget()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/inference/resolve_inference.html#tsicl.utils.inference.resolve_inference">tsicl.utils.inference.resolve_inference()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/scaler/znorm_nan.html#tsicl.utils.scaler.znorm_nan">tsicl.utils.scaler.znorm_nan()</a>
+</li>
         <li><a href="autoapi/tsicl/utils/task_utils/prepare_context_tensors.html#tsicl.utils.task_utils.prepare_context_tensors">tsicl.utils.task_utils.prepare_context_tensors()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/tta/pipeline_options.html#tsicl.utils.tta.pipeline_options">tsicl.utils.tta.pipeline_options()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/tta/read.html#tsicl.utils.tta.read">tsicl.utils.tta.read()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/tta/target_encode.html#tsicl.utils.tta.target_encode">tsicl.utils.tta.target_encode()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/tta/target_mean.html#tsicl.utils.tta.target_mean">tsicl.utils.tta.target_mean()</a>
 </li>
         <li><a href="autoapi/tsicl/utils/utils/batchify.html#tsicl.utils.utils.batchify">tsicl.utils.utils.batchify()</a>
 </li>
@@ -928,7 +861,31 @@ window.runMermaid = runMermaid;</script>
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.cache">cache (tsicl.classification.features.TSICLFeatureExtractor attribute)</a>
+</li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.checkpoint_version">checkpoint_version (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.classify">classify() (tsicl.pipeline.TSICL method)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.clear">clear() (tsicl.classification.features.FeatureCache method)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.clear_feature_cache">clear_feature_cache() (tsicl.pipeline.TSICL method)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.compile">compile (tsicl.pipeline.TSICL attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.constant_std_to_one">constant_std_to_one (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/scaler/index.html#tsicl.utils.scaler.CONSTANT_STD_TOL">CONSTANT_STD_TOL (in module tsicl.utils.scaler)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.cov_channels_">cov_channels_ (tsicl.classification.features.TSICLFeatureExtractor attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.cov_min_span">cov_min_span (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.cov_repair">cov_repair (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.CPU_BYTES_PER_TOKEN">CPU_BYTES_PER_TOKEN (in module tsicl.utils.inference)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -936,7 +893,15 @@ window.runMermaid = runMermaid;</script>
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="autoapi/tsicl/plot/wins_map/index.html#tsicl.plot.wins_map.data">data (in module tsicl.plot.wins_map)</a>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier.decision_function">decision_function() (tsicl.classification.classifier.TSICLClassifier method)</a>
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit.decision_function">(tsicl.classification.ridge.RidgeFit method)</a>
+</li>
+      </ul></li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.detrend_threshold">detrend_threshold (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.device">device (tsicl.classification.features.TSICLFeatureExtractor attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -946,6 +911,10 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.dim">(tsicl.utils.scaler.CustomStandardScaler attribute)</a>
 </li>
       </ul></li>
+      <li><a href="autoapi/tsicl/classification/classifier/BlockKernels.html#tsicl.classification.classifier.BlockKernels.dims">dims (tsicl.classification.classifier.BlockKernels attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit.dual_coef">dual_coef (tsicl.classification.ridge.RidgeFit attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -960,7 +929,11 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.extract_features">extract_features() (tsicl.pipeline.TSICL method)</a>
+</li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.extract_latent">extract_latent() (tsicl.pipeline.TSICL method)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier.extractor">extractor (tsicl.classification.classifier.TSICLClassifier attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -968,17 +941,45 @@ window.runMermaid = runMermaid;</script>
 <h2 id="F">F</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.fit">fit() (tsicl.utils.scaler.AbstractCustomScaler method)</a>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier.fit">fit() (tsicl.classification.classifier.TSICLClassifier method)</a>
 
       <ul>
+        <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.fit">(tsicl.classification.features.TSICLFeatureExtractor method)</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.fit">(tsicl.utils.scaler.AbstractCustomScaler method)</a>
+</li>
         <li><a href="autoapi/tsicl/utils/scaler/CustomMinmaxScaler.html#tsicl.utils.scaler.CustomMinmaxScaler.fit">(tsicl.utils.scaler.CustomMinmaxScaler method)</a>
 </li>
         <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.fit">(tsicl.utils.scaler.CustomStandardScaler method)</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.fit">(tsicl.utils.scaler.LinearDetrender method)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.fit_transform">fit_transform() (tsicl.classification.features.TSICLFeatureExtractor method)</a>
+</li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.forecast">forecast() (tsicl.pipeline.TSICL method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.get">get() (tsicl.classification.features.FeatureCache method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.group_ragged">group_ragged (tsicl.pipeline.TSICL attribute)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.hf_repo_id">hf_repo_id (tsicl.pipeline.TSICL attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -988,10 +989,22 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.impute">impute() (tsicl.pipeline.TSICL method)</a>
 </li>
-      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.input_adapter">input_adapter() (tsicl.pipeline.TSICL method)</a>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.inference">inference (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.inference_dtype">inference_dtype (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.INFERENCE_DTYPES">INFERENCE_DTYPES (in module tsicl.utils.inference)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.inference_options">inference_options (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.INFERENCE_PRESETS">INFERENCE_PRESETS (in module tsicl.utils.inference)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.input_adapter">input_adapter() (tsicl.pipeline.TSICL method)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit.intercept">intercept (tsicl.classification.ridge.RidgeFit attribute)</a>
+</li>
       <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.inv_transform">inv_transform() (tsicl.utils.scaler.AbstractCustomScaler method)</a>
 
       <ul>
@@ -999,24 +1012,72 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.inv_transform">(tsicl.utils.scaler.CustomStandardScaler method)</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.inv_transform">(tsicl.utils.scaler.LinearDetrender method)</a>
+</li>
       </ul></li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.iter_channels">iter_channels() (tsicl.classification.features.TSICLFeatureExtractor method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="K">K</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.key">key() (tsicl.classification.features.FeatureCache static method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.KEYS">KEYS (in module tsicl.utils.tta)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/index.html#tsicl.classification.features.L4">L4 (in module tsicl.classification.features)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.LITE">LITE (in module tsicl.utils.tta)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit.loo_accuracy">loo_accuracy (tsicl.classification.ridge.RidgeFit attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/ridge/index.html#tsicl.classification.ridge.LOO_EPS">LOO_EPS (in module tsicl.classification.ridge)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.max_bytes">max_bytes (tsicl.classification.features.FeatureCache attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.max_len_">max_len_ (tsicl.classification.features.TSICLFeatureExtractor attribute)</a>
+</li>
       <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.mean">mean (tsicl.utils.scaler.CustomStandardScaler attribute)</a>
 </li>
-      <li><a href="autoapi/tsicl/plot/plot_scatter_metrics/index.html#tsicl.plot.plot_scatter_metrics.methods">methods (in module tsicl.plot.plot_scatter_metrics)</a>
+      <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.min_std">min_std (tsicl.utils.scaler.CustomStandardScaler attribute)</a>
 </li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.model_path">model_path (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/classifier/index.html#tsicl.classification.classifier.MODES">MODES (in module tsicl.classification.classifier)</a>
 </li>
       <li>
     module
 
       <ul>
         <li><a href="autoapi/tsicl/index.html#module-tsicl">tsicl</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/index.html#module-tsicl.classification">tsicl.classification</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/classifier/index.html#module-tsicl.classification.classifier">tsicl.classification.classifier</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/data/index.html#module-tsicl.classification.data">tsicl.classification.data</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/features/index.html#module-tsicl.classification.features">tsicl.classification.features</a>
+</li>
+        <li><a href="autoapi/tsicl/classification/ridge/index.html#module-tsicl.classification.ridge">tsicl.classification.ridge</a>
 </li>
         <li><a href="autoapi/tsicl/pipeline/index.html#module-tsicl.pipeline">tsicl.pipeline</a>
 </li>
@@ -1032,11 +1093,17 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="autoapi/tsicl/utils/index.html#module-tsicl.utils">tsicl.utils</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/cov_repair/index.html#module-tsicl.utils.cov_repair">tsicl.utils.cov_repair</a>
+</li>
         <li><a href="autoapi/tsicl/utils/data_adapter/index.html#module-tsicl.utils.data_adapter">tsicl.utils.data_adapter</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/inference/index.html#module-tsicl.utils.inference">tsicl.utils.inference</a>
 </li>
         <li><a href="autoapi/tsicl/utils/scaler/index.html#module-tsicl.utils.scaler">tsicl.utils.scaler</a>
 </li>
         <li><a href="autoapi/tsicl/utils/task_utils/index.html#module-tsicl.utils.task_utils">tsicl.utils.task_utils</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/tta/index.html#module-tsicl.utils.tta">tsicl.utils.tta</a>
 </li>
         <li><a href="autoapi/tsicl/utils/utils/index.html#module-tsicl.utils.utils">tsicl.utils.utils</a>
 </li>
@@ -1044,9 +1111,59 @@ window.runMermaid = runMermaid;</script>
   </ul></td>
 </tr></table>
 
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/features/FeatureBlocks.html#tsicl.classification.features.FeatureBlocks.n">n (tsicl.classification.features.FeatureBlocks property)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/index.html#tsicl.classification.features.N_SEGMENTS">N_SEGMENTS (in module tsicl.classification.features)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.nan_fill">nan_fill (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.nbytes">nbytes (tsicl.classification.features.FeatureCache attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/classifier/index.html#tsicl.classification.classifier.NEEDS_MR">NEEDS_MR (in module tsicl.classification.classifier)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.OFF">OFF (in module tsicl.utils.tta)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.PIPELINE_KEYS">PIPELINE_KEYS (in module tsicl.utils.tta)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.precision">precision (tsicl.pipeline.TSICL attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier.predict">predict() (tsicl.classification.classifier.TSICLClassifier method)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/tta/index.html#tsicl.utils.tta.PRESETS">PRESETS (in module tsicl.utils.tta)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache.put">put() (tsicl.classification.features.FeatureCache method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier.score">score() (tsicl.classification.classifier.TSICLClassifier method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.slope">slope (tsicl.utils.scaler.LinearDetrender attribute)</a>
+</li>
       <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.std">std (tsicl.utils.scaler.CustomStandardScaler attribute)</a>
 </li>
   </ul></td>
@@ -1055,12 +1172,26 @@ window.runMermaid = runMermaid;</script>
 <h2 id="T">T</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.transform">transform() (tsicl.utils.scaler.AbstractCustomScaler method)</a>
+      <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.t_mean">t_mean (tsicl.utils.scaler.LinearDetrender attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/classifier/BlockKernels.html#tsicl.classification.classifier.BlockKernels.test">test (tsicl.classification.classifier.BlockKernels attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.threshold">threshold (tsicl.utils.scaler.LinearDetrender attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.token_budget">token_budget (tsicl.pipeline.TSICL attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/classifier/BlockKernels.html#tsicl.classification.classifier.BlockKernels.train">train (tsicl.classification.classifier.BlockKernels attribute)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.transform">transform() (tsicl.classification.features.TSICLFeatureExtractor method)</a>
 
       <ul>
+        <li><a href="autoapi/tsicl/utils/scaler/AbstractCustomScaler.html#tsicl.utils.scaler.AbstractCustomScaler.transform">(tsicl.utils.scaler.AbstractCustomScaler method)</a>
+</li>
         <li><a href="autoapi/tsicl/utils/scaler/CustomMinmaxScaler.html#tsicl.utils.scaler.CustomMinmaxScaler.transform">(tsicl.utils.scaler.CustomMinmaxScaler method)</a>
 </li>
         <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler.transform">(tsicl.utils.scaler.CustomStandardScaler method)</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender.transform">(tsicl.utils.scaler.LinearDetrender method)</a>
 </li>
       </ul></li>
       <li>
@@ -1070,6 +1201,137 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/index.html#module-tsicl">module</a>
 </li>
       </ul></li>
+      <li>
+    tsicl.classification
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/index.html#module-tsicl.classification">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.classifier
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/classifier/index.html#module-tsicl.classification.classifier">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.classifier.block_kernels()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/classifier/block_kernels.html#tsicl.classification.classifier.block_kernels">built-in function</a>
+</li>
+      </ul></li>
+      <li><a href="autoapi/tsicl/classification/classifier/BlockKernels.html#tsicl.classification.classifier.BlockKernels">tsicl.classification.classifier.BlockKernels (built-in class)</a>
+</li>
+      <li>
+    tsicl.classification.classifier.classify()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/classifier/classify.html#tsicl.classification.classifier.classify">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.classifier.memory_estimate_gb()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/classifier/memory_estimate_gb.html#tsicl.classification.classifier.memory_estimate_gb">built-in function</a>
+</li>
+      </ul></li>
+      <li><a href="autoapi/tsicl/classification/classifier/TSICLClassifier.html#tsicl.classification.classifier.TSICLClassifier">tsicl.classification.classifier.TSICLClassifier (built-in class)</a>
+</li>
+      <li>
+    tsicl.classification.data
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/index.html#module-tsicl.classification.data">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.clean()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/clean.html#tsicl.classification.data.clean">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.covariate_channels()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/covariate_channels.html#tsicl.classification.data.covariate_channels">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.fixed_length()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/fixed_length.html#tsicl.classification.data.fixed_length">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.interpolate_nan()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/interpolate_nan.html#tsicl.classification.data.interpolate_nan">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.pad_min_length()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/pad_min_length.html#tsicl.classification.data.pad_min_length">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.pool_time()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/pool_time.html#tsicl.classification.data.pool_time">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.data.to_collection()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/data/to_collection.html#tsicl.classification.data.to_collection">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.features
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/features/index.html#module-tsicl.classification.features">module</a>
+</li>
+      </ul></li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureBlocks.html#tsicl.classification.features.FeatureBlocks">tsicl.classification.features.FeatureBlocks (built-in class)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/FeatureCache.html#tsicl.classification.features.FeatureCache">tsicl.classification.features.FeatureCache (built-in class)</a>
+</li>
+      <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor">tsicl.classification.features.TSICLFeatureExtractor (built-in class)</a>
+</li>
+      <li>
+    tsicl.classification.ridge
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/ridge/index.html#module-tsicl.classification.ridge">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.ridge.fit_kernel_ridge()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/ridge/fit_kernel_ridge.html#tsicl.classification.ridge.fit_kernel_ridge">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.classification.ridge.one_vs_rest()
+
+      <ul>
+        <li><a href="autoapi/tsicl/classification/ridge/one_vs_rest.html#tsicl.classification.ridge.one_vs_rest">built-in function</a>
+</li>
+      </ul></li>
+      <li><a href="autoapi/tsicl/classification/ridge/RidgeFit.html#tsicl.classification.ridge.RidgeFit">tsicl.classification.ridge.RidgeFit (built-in class)</a>
+</li>
       <li>
     tsicl.pipeline
 
@@ -1107,6 +1369,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/plot/imputation/index.html#module-tsicl.plot.imputation">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     tsicl.plot.imputation.plot_sample_imputation()
 
@@ -1142,8 +1406,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/plot/wins_map/plot_win_rate_heatmap_simple.html#tsicl.plot.wins_map.plot_win_rate_heatmap_simple">built-in function</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     tsicl.utils
 
@@ -1152,10 +1414,31 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    tsicl.utils.cov_repair
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/cov_repair/index.html#module-tsicl.utils.cov_repair">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.cov_repair.repair_covariates()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/cov_repair/repair_covariates.html#tsicl.utils.cov_repair.repair_covariates">built-in function</a>
+</li>
+      </ul></li>
+      <li>
     tsicl.utils.data_adapter
 
       <ul>
         <li><a href="autoapi/tsicl/utils/data_adapter/index.html#module-tsicl.utils.data_adapter">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.data_adapter.check_dict_covariate_lengths()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/data_adapter/check_dict_covariate_lengths.html#tsicl.utils.data_adapter.check_dict_covariate_lengths">built-in function</a>
 </li>
       </ul></li>
       <li>
@@ -1173,6 +1456,34 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    tsicl.utils.inference
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/index.html#module-tsicl.utils.inference">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.inference.cast_for_inference()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/cast_for_inference.html#tsicl.utils.inference.cast_for_inference">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.inference.cpu_token_budget()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/cpu_token_budget.html#tsicl.utils.inference.cpu_token_budget">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.inference.resolve_inference()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/resolve_inference.html#tsicl.utils.inference.resolve_inference">built-in function</a>
+</li>
+      </ul></li>
+      <li>
     tsicl.utils.scaler
 
       <ul>
@@ -1185,6 +1496,15 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/tsicl/utils/scaler/CustomStandardScaler.html#tsicl.utils.scaler.CustomStandardScaler">tsicl.utils.scaler.CustomStandardScaler (built-in class)</a>
 </li>
+      <li><a href="autoapi/tsicl/utils/scaler/LinearDetrender.html#tsicl.utils.scaler.LinearDetrender">tsicl.utils.scaler.LinearDetrender (built-in class)</a>
+</li>
+      <li>
+    tsicl.utils.scaler.znorm_nan()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/scaler/znorm_nan.html#tsicl.utils.scaler.znorm_nan">built-in function</a>
+</li>
+      </ul></li>
       <li>
     tsicl.utils.task_utils
 
@@ -1197,6 +1517,41 @@ window.runMermaid = runMermaid;</script>
 
       <ul>
         <li><a href="autoapi/tsicl/utils/task_utils/prepare_context_tensors.html#tsicl.utils.task_utils.prepare_context_tensors">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.tta
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/index.html#module-tsicl.utils.tta">module</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.tta.pipeline_options()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/pipeline_options.html#tsicl.utils.tta.pipeline_options">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.tta.read()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/read.html#tsicl.utils.tta.read">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.tta.target_encode()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/target_encode.html#tsicl.utils.tta.target_encode">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.tta.target_mean()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/tta/target_mean.html#tsicl.utils.tta.target_mean">built-in function</a>
 </li>
       </ul></li>
       <li>
@@ -1227,6 +1582,14 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/utils/utils/make_grid.html#tsicl.utils.utils.make_grid">built-in function</a>
 </li>
       </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/tsicl/classification/classifier/index.html#tsicl.classification.classifier.VALUES_PER_DIM">VALUES_PER_DIM (in module tsicl.classification.classifier)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1271,8 +1634,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1292,8 +1655,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1306,7 +1668,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.20.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

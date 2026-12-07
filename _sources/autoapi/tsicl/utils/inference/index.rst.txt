@@ -1,0 +1,54 @@
+tsicl.utils.inference
+=====================
+
+.. py:module:: tsicl.utils.inference
+
+.. autoapi-nested-parse::
+
+   Inference options of `TSICL`: dtypes, presets (`TSICL(inference=...)`), token budgets, cast of the networks.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   tsicl.utils.inference.AUTO_TOKEN_BUDGET
+   tsicl.utils.inference.CPU_BYTES_PER_TOKEN
+   tsicl.utils.inference.INFERENCE_DTYPES
+   tsicl.utils.inference.INFERENCE_PRESETS
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/utils/inference/cast_for_inference
+   /autoapi/tsicl/utils/inference/cpu_token_budget
+   /autoapi/tsicl/utils/inference/resolve_inference
+
+.. autoapisummary::
+
+   tsicl.utils.inference.cast_for_inference
+   tsicl.utils.inference.cpu_token_budget
+   tsicl.utils.inference.resolve_inference
+
+
+Module Contents
+---------------
+
+.. py:data:: AUTO_TOKEN_BUDGET
+   :value: 4194304
+
+
+.. py:data:: CPU_BYTES_PER_TOKEN
+   :value: 80000
+
+
+.. py:data:: INFERENCE_DTYPES
+
+.. py:data:: INFERENCE_PRESETS
+

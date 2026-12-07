@@ -4,6 +4,14 @@ tsicl.utils.scaler
 .. py:module:: tsicl.utils.scaler
 
 
+Attributes
+----------
+
+.. autoapisummary::
+
+   tsicl.utils.scaler.CONSTANT_STD_TOL
+
+
 Classes
 -------
 
@@ -13,11 +21,33 @@ Classes
    /autoapi/tsicl/utils/scaler/AbstractCustomScaler
    /autoapi/tsicl/utils/scaler/CustomMinmaxScaler
    /autoapi/tsicl/utils/scaler/CustomStandardScaler
+   /autoapi/tsicl/utils/scaler/LinearDetrender
 
 .. autoapisummary::
 
    tsicl.utils.scaler.AbstractCustomScaler
    tsicl.utils.scaler.CustomMinmaxScaler
    tsicl.utils.scaler.CustomStandardScaler
+   tsicl.utils.scaler.LinearDetrender
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/utils/scaler/znorm_nan
+
+.. autoapisummary::
+
+   tsicl.utils.scaler.znorm_nan
+
+
+Module Contents
+---------------
+
+.. py:data:: CONSTANT_STD_TOL
+   :value: 1e-06
 
 

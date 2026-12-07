@@ -1,0 +1,47 @@
+tsicl.classification.classifier.TSICLClassifier
+===============================================
+
+.. py:class:: tsicl.classification.classifier.TSICLClassifier(variant: str = 'auto', model: tsicl.pipeline.TSICL | None = None, extractor: tsicl.classification.features.TSICLFeatureExtractor | None = None, mode: str = 'cov', a_weight: float = 2.0, device: torch.device | str | None = None, random_state: int = 0, alphas=ALPHAS, margin=(3, 0.05))
+
+   Frozen TS-ICL imputer + kernel ridge.
+
+   :param variant:
+   :type variant: "auto" (default), "combined" or "last".
+   :param model:
+   :type model: a loaded ``TSICL`` pipeline, used when no ``extractor`` is given.
+   :param extractor:
+   :type extractor: a ``TSICLFeatureExtractor`` (shared between classifiers to extract once).
+   :param mode:
+   :type mode: "cov" or "ind" for multivariate series (see ``features.py``).
+   :param a_weight: choice on the UCR archive).
+   :type a_weight: weight of the PPV/max block A in the TS-ICL kernel, times its share by dimension (2: doubled, the better
+   :param device:
+   :type device: device of the frozen model.
+   :param random_state:
+   :type random_state: seed of MiniRocket.
+
+
+   .. py:method:: decision_function(X, features: tsicl.classification.features.FeatureBlocks | None = None, kernels: BlockKernels | None = None) -> numpy.ndarray
+
+      (n, n_classes) ridge scores. Fitted on kernels: `kernels` of the same ``block_kernels`` call, X its test
+      series.
+
+
+
+   .. py:method:: fit(X, y, features: tsicl.classification.features.FeatureBlocks | None = None, kernels: BlockKernels | None = None)
+
+      X: a (n, T) array or a list of 1-D series (univariate), or a (n, C, T) array (multivariate).
+      features: the extractor's output for X, to skip the model (``extractor.fit_transform(X)``).
+      kernels: ``block_kernels(extractor, ...)`` with X as its training series, in place of the features (many
+      channels); then ``predict`` / ``score`` need the same `kernels` too.
+
+
+
+   .. py:method:: predict(X, features: tsicl.classification.features.FeatureBlocks | None = None, kernels: BlockKernels | None = None) -> numpy.ndarray
+
+
+   .. py:method:: score(X, y, features: tsicl.classification.features.FeatureBlocks | None = None, kernels: BlockKernels | None = None) -> float
+
+
+   .. py:attribute:: extractor
+

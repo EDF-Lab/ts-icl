@@ -1,0 +1,9 @@
+tsicl.utils.tta.target_encode
+=============================
+
+.. py:function:: tsicl.utils.tta.target_encode(z_ctx, cats_ctx, cats_future=None, lam: float = 1.0)
+
+   Smoothed target encoding of one categorical covariate of one series.
+   z_ctx (T,) target over the context (NaN allowed), cats_ctx (T,) its categories over the context, cats_future (H,)
+   over the horizon (known covariate) or None. Returns (past (T,), future (H,) or None) as float32.
+

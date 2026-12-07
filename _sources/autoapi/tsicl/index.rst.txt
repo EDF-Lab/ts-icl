@@ -10,6 +10,7 @@ Submodules
 .. toctree::
    :maxdepth: 1
 
+   /autoapi/tsicl/classification/index
    /autoapi/tsicl/pipeline/index
    /autoapi/tsicl/plot/index
    /autoapi/tsicl/utils/index

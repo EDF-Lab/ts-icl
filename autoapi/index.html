@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -8,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; TS-ICL 0.1.0 documentation</title>
+    <title>API Reference &#8212; TS-ICL 0.3.0 documentation</title>
   
   
   
@@ -27,30 +26,30 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/tabs.css?v=4c969af8" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/tabs.js?v=3ee01567"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script>lightbox.option({"alwaysShowNavOnTouchDevices": false, "albumLabel": "Image %1 of %2", "disableScrolling": false, "fadeDuration": 600, "fitImagesInViewport": true, "imageFadeDuration": 600, "positionFromTop": 50, "resizeDuration": 700, "showImageNumberLabel": true, "wrapAround": true})</script>
@@ -60,8 +59,9 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="tsicl" href="tsicl/index.html" />
-    <link rel="prev" title="Getting Started with TS-ICL — Imputation" href="../pages/02_get_started_imputation.html" />
+    <link rel="prev" title="Getting Started with TS-ICL — Classification" href="../pages/03_get_started_classification.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
   
@@ -111,7 +111,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -135,8 +135,8 @@
       
     
     
-    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.1.0 documentation - Home"/>
-    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.1.0 documentation - Home"/>
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.3.0 documentation - Home"/>
+    <img src="../_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -172,8 +172,15 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     API Reference
   </a>
 </li>
@@ -189,7 +196,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -200,15 +207,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -219,7 +226,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -238,7 +245,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -275,8 +282,15 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     API Reference
   </a>
 </li>
@@ -294,15 +308,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -318,6 +332,39 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="tsicl/index.html">tsicl</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="tsicl/classification/index.html">tsicl.classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/classification/classifier/index.html">tsicl.classification.classifier</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/classifier/BlockKernels.html">tsicl.classification.classifier.BlockKernels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/classifier/TSICLClassifier.html">tsicl.classification.classifier.TSICLClassifier</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/classifier/block_kernels.html">tsicl.classification.classifier.block_kernels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/classifier/classify.html">tsicl.classification.classifier.classify</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/classifier/memory_estimate_gb.html">tsicl.classification.classifier.memory_estimate_gb</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/classification/data/index.html">tsicl.classification.data</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/clean.html">tsicl.classification.data.clean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/covariate_channels.html">tsicl.classification.data.covariate_channels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/fixed_length.html">tsicl.classification.data.fixed_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/interpolate_nan.html">tsicl.classification.data.interpolate_nan</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/pad_min_length.html">tsicl.classification.data.pad_min_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/pool_time.html">tsicl.classification.data.pool_time</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/data/to_collection.html">tsicl.classification.data.to_collection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/classification/features/index.html">tsicl.classification.features</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/features/FeatureBlocks.html">tsicl.classification.features.FeatureBlocks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/features/FeatureCache.html">tsicl.classification.features.FeatureCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/features/TSICLFeatureExtractor.html">tsicl.classification.features.TSICLFeatureExtractor</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/classification/ridge/index.html">tsicl.classification.ridge</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/ridge/RidgeFit.html">tsicl.classification.ridge.RidgeFit</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/ridge/fit_kernel_ridge.html">tsicl.classification.ridge.fit_kernel_ridge</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/classification/ridge/one_vs_rest.html">tsicl.classification.ridge.one_vs_rest</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="tsicl/pipeline/index.html">tsicl.pipeline</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="tsicl/pipeline/TSICL.html">tsicl.pipeline.TSICL</a></li>
 </ul>
@@ -342,19 +389,39 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="tsicl/utils/index.html">tsicl.utils</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/cov_repair/index.html">tsicl.utils.cov_repair</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/cov_repair/repair_covariates.html">tsicl.utils.cov_repair.repair_covariates</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/data_adapter/index.html">tsicl.utils.data_adapter</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/data_adapter/check_dict_covariate_lengths.html">tsicl.utils.data_adapter.check_dict_covariate_lengths</a></li>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/data_adapter/validate_covar_inputs.html">tsicl.utils.data_adapter.validate_covar_inputs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/data_adapter/validate_target_inputs.html">tsicl.utils.data_adapter.validate_target_inputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/inference/index.html">tsicl.utils.inference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/inference/cast_for_inference.html">tsicl.utils.inference.cast_for_inference</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/inference/cpu_token_budget.html">tsicl.utils.inference.cpu_token_budget</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/inference/resolve_inference.html">tsicl.utils.inference.resolve_inference</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/scaler/index.html">tsicl.utils.scaler</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/scaler/AbstractCustomScaler.html">tsicl.utils.scaler.AbstractCustomScaler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/scaler/CustomMinmaxScaler.html">tsicl.utils.scaler.CustomMinmaxScaler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/scaler/CustomStandardScaler.html">tsicl.utils.scaler.CustomStandardScaler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/scaler/LinearDetrender.html">tsicl.utils.scaler.LinearDetrender</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/scaler/znorm_nan.html">tsicl.utils.scaler.znorm_nan</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/task_utils/index.html">tsicl.utils.task_utils</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="tsicl/utils/task_utils/prepare_context_tensors.html">tsicl.utils.task_utils.prepare_context_tensors</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/tta/index.html">tsicl.utils.tta</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/tta/pipeline_options.html">tsicl.utils.tta.pipeline_options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/tta/read.html">tsicl.utils.tta.read</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/tta/target_encode.html">tsicl.utils.tta.target_encode</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsicl/utils/tta/target_mean.html">tsicl.utils.tta.target_mean</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="tsicl/utils/utils/index.html">tsicl.utils.utils</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -404,7 +471,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">API Reference</span></li>
@@ -430,6 +497,17 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="tsicl/index.html">tsicl</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tsicl/classification/index.html">tsicl.classification</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/classification/classifier/index.html">tsicl.classification.classifier</a><ul>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/classification/data/index.html">tsicl.classification.data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/classification/features/index.html">tsicl.classification.features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/classification/ridge/index.html">tsicl.classification.ridge</a><ul>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="tsicl/pipeline/index.html">tsicl.pipeline</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tsicl/plot/index.html">tsicl.plot</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="tsicl/plot/forecasting/index.html">tsicl.plot.forecasting</a></li>
@@ -439,9 +517,14 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="tsicl/utils/index.html">tsicl.utils</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/utils/cov_repair/index.html">tsicl.utils.cov_repair</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tsicl/utils/data_adapter/index.html">tsicl.utils.data_adapter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tsicl/utils/scaler/index.html">tsicl.utils.scaler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/utils/inference/index.html">tsicl.utils.inference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/utils/scaler/index.html">tsicl.utils.scaler</a><ul>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="tsicl/utils/task_utils/index.html">tsicl.utils.task_utils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsicl/utils/tta/index.html">tsicl.utils.tta</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tsicl/utils/utils/index.html">tsicl.utils.utils</a></li>
 </ul>
 </li>
@@ -468,12 +551,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../pages/02_get_started_imputation.html"
+       href="../pages/03_get_started_classification.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Getting Started with TS-ICL — Imputation</p>
+        <p class="prev-next-title">Getting Started with TS-ICL — Classification</p>
       </div>
     </a>
     <a class="right-next"
@@ -503,8 +586,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -524,8 +607,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -538,7 +620,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.20.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -8,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context Learning &#8212; TS-ICL 0.1.0 documentation</title>
+    <title>TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context Learning &#8212; TS-ICL 0.3.0 documentation</title>
   
   
   
@@ -27,30 +26,30 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="_static/tabs.css?v=4c969af8" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/css/lightbox.min.css?v=6e7d0de0" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=01f34227"></script>
+    <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/tabs.js?v=3ee01567"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="_static/js/lightbox-plus-jquery.min.js?v=f0ca4bb6"></script>
     <script>lightbox.option({"alwaysShowNavOnTouchDevices": false, "albumLabel": "Image %1 of %2", "disableScrolling": false, "fadeDuration": 600, "fitImagesInViewport": true, "imageFadeDuration": 600, "positionFromTop": 50, "resizeDuration": 700, "showImageNumberLabel": true, "wrapAround": true})</script>
@@ -61,6 +60,7 @@
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Quickstart" href="README_quickstart.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
   
@@ -110,7 +110,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -134,8 +134,8 @@
       
     
     
-    <img src="_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.1.0 documentation - Home"/>
-    <img src="_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.1.0 documentation - Home"/>
+    <img src="_static/logo-tsicl.jpeg" class="logo__image only-light" alt="TS-ICL 0.3.0 documentation - Home"/>
+    <img src="_static/logo-tsicl.jpeg" class="logo__image only-dark pst-js-only" alt="TS-ICL 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -172,6 +172,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="autoapi/index.html">
     API Reference
   </a>
@@ -188,7 +195,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -199,15 +206,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -218,7 +225,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -239,7 +246,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -277,6 +284,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="pages/03_get_started_classification.html">
+    Classification
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="autoapi/index.html">
     API Reference
   </a>
@@ -295,15 +309,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -350,7 +364,7 @@
 </a> <a class="reference external" href="https://www.python.org/"><a href="https://img.shields.io/badge/python-%3E%3D3.12-blue.svg" data-lightbox="image-set">
 <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.12-blue.svg" /></a>
 </a></p>
-<p>TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies forecasting and imputation in a single zero-shot architecture, requiring no task-specific training or fine-tuning.</p>
+<p>TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies forecasting, imputation, and representation-based classification in a single time-indexed architecture, requiring no task-specific training or fine-tuning.</p>
 <div class="toctree-wrapper compound">
 </div>
 <style>
@@ -375,7 +389,7 @@
         padding: 25px 5px;
     }
 </style><br><div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-1 sd-row-cols-lg-4 sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-5 sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-text-center docutils">
 <a href="_images/index_getting_started.svg" data-lightbox="image-set">
@@ -388,7 +402,7 @@
 <p class="sd-card-text">Check out the TS-ICL on-boarding guide.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="README_quickstart.html"><span class="doc">To the main quickstart</span></a></span></p>
+<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="README_quickstart.html"><span>To the main quickstart</span></a></span></p>
 </div>
 </div>
 </div>
@@ -404,7 +418,7 @@
 <p class="sd-card-text">Check out the TS-ICL forecasting guide.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="pages/01_get_started_forecasting.html"><span class="doc">To the forecasting quickstart</span></a></span></p>
+<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="pages/01_get_started_forecasting.html"><span>To the forecasting quickstart</span></a></span></p>
 </div>
 </div>
 </div>
@@ -420,7 +434,23 @@
 <p class="sd-card-text">Check out the TS-ICL imputation guide.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="pages/02_get_started_imputation.html"><span class="doc">To the imputation quickstart</span></a></span></p>
+<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="pages/02_get_started_imputation.html"><span>To the imputation quickstart</span></a></span></p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-text-center docutils">
+<a href="_images/classify-ucr_nolegend.png" data-lightbox="image-set">
+<img alt="" class="sd-card-img-top" src="_images/classify-ucr_nolegend.png" />
+</a>
+<div class="sd-card-header docutils">
+<p class="sd-card-text">Classification</p>
+</div>
+<div class="sd-card-body docutils">
+<p class="sd-card-text">Check out the TS-ICL classification guide.</p>
+</div>
+<div class="sd-card-footer docutils">
+<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="pages/03_get_started_classification.html"><span>To the classification quickstart</span></a></span></p>
 </div>
 </div>
 </div>
@@ -437,28 +467,27 @@
 modules, and objects included in TS-ICL.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="autoapi/index.html"><span class="doc">To the reference guide</span></a></span></p>
+<p class="sd-card-text"><span class="sd-d-grid"><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-secondary sd-stretched-link reference internal" href="autoapi/index.html"><span>To the reference guide</span></a></span></p>
 </div>
 </div>
 </div>
 </div>
 </div>
-<br><p><strong>Paper:</strong> <a class="reference external" href="https://arxiv.org/abs/2606.05878">TS-ICL: A Flexible Time-Indexed Foundation Model for Time
-Series via In-Context Learning</a></p>
+<br><p><strong>Papers:</strong> TS-ICL v1 → <a class="reference external" href="https://arxiv.org/abs/2606.05878">NeurIPS paper</a> - TS-ICL v2 → Technical report, <em>soon</em></p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>tsicl
 </pre></div>
 </div>
-<p>Model checkpoint can be found on <a class="reference external" href="https://huggingface.co/taharnbl/TS-ICL">TS-ICL’s Huggingface repo</a>.</p>
+<p>Model checkpoints can be found on <a class="reference external" href="https://huggingface.co/taharnbl/TS-ICL">TS-ICL’s Huggingface repo</a>.</p>
 <p><strong>Requirements:</strong> Python ≥ 3.12, PyTorch ≥ 2.5.1</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="quick-start">
 <h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tsicl</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSICL</span>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">TSICL</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="s2">&quot;checkpoints/tsicl-v1.ckpt&quot;</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">TSICL</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="s2">"checkpoints/tsicl-v2.ckpt"</span><span class="p">)</span>
 
 <span class="c1"># Forecasting — predict the next 96 timesteps</span>
 <span class="n">point</span><span class="p">,</span> <span class="n">quantiles</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span>
@@ -474,14 +503,22 @@ Series via In-Context Learning</a></p>
     <span class="n">quantile_levels</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span>
     <span class="n">denormalize</span>     <span class="o">=</span> <span class="kc">True</span>
 <span class="p">)</span>
+
+<span class="c1"># Classification — frozen imputer representations + exact-LOO kernel ridge</span>
+<span class="n">pred_labels</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span>
+    <span class="n">train_inputs</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">,</span>   <span class="c1"># (N_train, T) array or list of variable-length 1-D series</span>
+    <span class="n">train_labels</span> <span class="o">=</span> <span class="n">y_train</span><span class="p">,</span>
+    <span class="n">test_inputs</span>  <span class="o">=</span> <span class="n">X_test</span><span class="p">,</span>
+    <span class="n">variant</span>      <span class="o">=</span> <span class="s2">"auto"</span>     <span class="c1"># "last" | "combined" | "auto"</span>
+<span class="p">)</span>
 </pre></div>
 </div>
-<p>Both methods return a <code class="docutils literal notranslate"><span class="pre">(point_prediction,</span> <span class="pre">quantile_predictions)</span></code> tuple. <strong>NaN values are handled natively</strong> — no preprocessing required.</p>
-<hr class="docutils" />
+<p><code class="docutils literal notranslate"><span class="pre">forecast</span></code> and <code class="docutils literal notranslate"><span class="pre">impute</span></code> return a <code class="docutils literal notranslate"><span class="pre">(point_prediction,</span> <span class="pre">quantile_predictions)</span></code> tuple, while <code class="docutils literal notranslate"><span class="pre">classify</span></code> returns predicted class labels (and optional decision scores / leave-one-out diagnostics). <strong>NaN values and variable lengths are handled natively</strong> — no manual preprocessing required.</p>
 </section>
+<hr class="docutils" />
 <section id="notebooks">
 <h2>Notebooks<a class="headerlink" href="#notebooks" title="Link to this heading">#</a></h2>
-<p>Step-by-step tutorials on synthetic Gaussian Processes:</p>
+<p>Step-by-step tutorials:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Notebook</p></th>
@@ -495,55 +532,67 @@ Series via In-Context Learning</a></p>
 <tr class="row-odd"><td><p><a class="reference external" href="https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/get_started_forecasting.ipynb">get_started_forecasting.ipynb</a></p></td>
 <td><p>Univariate forecasting, partially observed look-back, covariate-aware forecasting, batch processing</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/get_started_classification.ipynb">get_started_classification.ipynb</a></p></td>
+<td><p>Univariate UCR classification, variable-length &amp; missing-value series, PCA/t-SNE geometry, feature caching</p></td>
+</tr>
 </tbody>
 </table>
 </div>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="model">
 <h2>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h2>
-<p>TS-ICL processes each time series through four successive modules:</p>
-<ol class="arabic simple">
-<li><p><strong>Time Series Encoder</strong> — a Perceiver-like architecture that compresses observed (timestamp, value) pairs into M = 32 learnable latent tokens via cross-attention. Accepts inputs of <strong>arbitrary length</strong> without preprocessing.</p></li>
-<li><p><strong>Channel Mixer</strong> — aggregates information across channels via cross-attention. Selectively integrates covariate representations into the target’s representation when covariates are provided.</p></li>
-<li><p><strong>Temporal Context Query Module</strong> — maps any query timestamp to a context-aware embedding using Fourier (NeRF-style) positional encoding. Enables prediction at arbitrary timestamps, including on <strong>irregular grids</strong>.</p></li>
-<li><p><strong>In-Context Regressor</strong> — a causal Transformer that reads observed (representation, value) pairs as in-context training examples and outputs <strong>99 quantiles</strong> at the queried timestamps.</p></li>
+<p>TS-ICL v2 processes each time series through two successive modules:</p>
+<ol class="arabic">
+<li><p><strong>Time series encoder</strong> <code class="docutils literal notranslate"><span class="pre">𝓔</span></code>, shared independently across all channels: each channel (the target or a covariate) is encoded on its own by a Perceiver, where <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">=</span> <span class="pre">32</span></code> learnable latent tokens cross-attend only to its observed <code class="docutils literal notranslate"><span class="pre">(timestamp,</span> <span class="pre">value)</span></code> pairs, whatever their count or spacing. Any timestamp <code class="docutils literal notranslate"><span class="pre">t</span></code> is then queried from these latents via a Fourier (NeRF-style) temporal encoding, producing a local representation <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> of the channel at <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></li>
+<li><p><strong>In-context regressor</strong> <code class="docutils literal notranslate"><span class="pre">𝓡</span></code> (12 blocks): a 2-D table of tokens with one row per channel and one column per timestamp (context and horizon). Context tokens hold <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> plus the observed value; on the horizon, target query tokens hold <code class="docutils literal notranslate"><span class="pre">H(t)</span></code> only, while covariates known on the horizon keep their future values. Every block alternates:</p>
+<ul class="simple">
+<li><p><strong>time attention</strong>, within each row: tokens attend to the observed context of their channel (horizon queries never attend to each other), using rotary position embeddings (RoPE) computed from continuous time lags;</p></li>
+<li><p><strong>variate attention</strong>, within each column: the target and covariates exchange information at each timestamp.</p></li>
+</ul>
+<p>A linear quantile head reads the target’s horizon tokens and predicts <strong>99 quantiles</strong> (<code class="docutils literal notranslate"><span class="pre">0.01</span></code> to <code class="docutils literal notranslate"><span class="pre">0.99</span></code>) across the entire horizon in one forward pass.</p>
+</li>
 </ol>
-<p>A single checkpoint (<code class="docutils literal notranslate"><span class="pre">tsicl-v1.ckpt</span></code>) contains two specialised components — one trained with masking for imputation, one with causal masking for forecasting — sharing the same architecture backbone.</p>
-<hr class="docutils" />
+<p>A single checkpoint (<code class="docutils literal notranslate"><span class="pre">tsicl-v2.ckpt</span></code>) contains two specialised components — one trained with masking for imputation, one with causal masking for forecasting — sharing the same architecture backbone.</p>
 </section>
+<hr class="docutils" />
 <section id="performance">
 <h2>Performance<a class="headerlink" href="#performance" title="Link to this heading">#</a></h2>
 <section id="forecasting-fev-bench">
 <h3>Forecasting — <code class="docutils literal notranslate"><span class="pre">fev-bench</span></code><a class="headerlink" href="#forecasting-fev-bench" title="Link to this heading">#</a></h3>
-<p>TS-ICL is highly competitive with the best forecasting foundation models, while being <strong>fast</strong> at inference. TS-ICL  <strong>efficently leverages covariate</strong> (when relevant) and is also <strong>robust to sparse look-back windows</strong>.</p>
+<p>TS-ICL is highly competitive with the best forecasting foundation models, while being <strong>fast</strong> at inference. TS-ICL  <strong>efficiently leverages covariate</strong> (when relevant) and is also <strong>robust to sparse look-back windows</strong>.</p>
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fevbench.png" alt="fev-bench results" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fevbench-v2.png" alt="fev-bench results" width="80%" />
 </div>
-<p><em>Example — pointwise forecast with a known covariate (GFC17 dataset):</em></p>
+<p><em>Example — day-ahead electricity prices (fev-bench <code class="docutils literal notranslate"><span class="pre">epf_de</span></code>, <code class="docutils literal notranslate"><span class="pre">epf_pjm</span></code>), forecast with and without the load and generation forecasts as known covariates:</em></p>
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/forecast-GFC17-covar.png" alt="Forecast with covariate example" width="80%" />
-</div>
-</section>
-<section id="forecasting-time-benchmark">
-<h3>Forecasting — <code class="docutils literal notranslate"><span class="pre">TIME</span> <span class="pre">benchmark</span></code><a class="headerlink" href="#forecasting-time-benchmark" title="Link to this heading">#</a></h3>
-<div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/Time-Benchmark.png" alt="TIME benchmark results" width="60%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/forecast-epf-covariates.png" alt="Electricity price forecasts with and without covariates" width="90%" />
 </div>
 </section>
 <section id="imputation-fm-impute-bench">
 <h3>Imputation — <code class="docutils literal notranslate"><span class="pre">fm-impute-bench</span></code><a class="headerlink" href="#imputation-fm-impute-bench" title="Link to this heading">#</a></h3>
 <p>TS-ICL achieves <strong>state-of-the-art imputation</strong> across 132 univariate and 24 covariate-aware tasks, outperforming the best tabular foundation model baseline while being <strong>~50× faster</strong> at inference.</p>
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fm-impute-bench.png" alt="fm-impute-bench results" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fm-impute-bench-v2.png" alt="fm-impute-bench results" width="80%" />
 </div>
-<p><em>Example — block imputation with uncertainty quantification (COVID-19 energy dataset):</em></p>
+<p><em>Example — a missing week of regional wind power, imputed with and without wind speed as a covariate (NMAE 0.21 vs 0.40, median over 60 weeks):</em></p>
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/impute-covid19-energy.png" alt="Block imputation with uncertainty quantification example" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/impute-wind-long-gap.png" alt="A missing week of wind power imputed with and without wind speed" width="90%" />
 </div>
+</section>
+<section id="classification-ucr-uea-archives">
+<h3>Classification — UCR &amp; UEA archives<a class="headerlink" href="#classification-ucr-uea-archives" title="Link to this heading">#</a></h3>
+<p>With the network <strong>frozen</strong>, TS-ICL classifies time series from the pooled hidden states of its imputer, combined with MiniRocket features and a kernel ridge classifier tuned by exact leave-one-out. On the <strong>UCR archive</strong> (112 datasets, 30 resamples), it reaches <strong>89.3% mean accuracy</strong> and the <strong>best mean rank among 32 classifiers</strong>.</p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/cls-acc-vs-time.png" alt="UCR classification: error vs compute time" width="70%" />
+</div>
+<p><em>Example — t-SNE maps of two UCR gesture datasets, coloured by class: raw series, MiniRocket and TS-ICL representations (5-NN: accuracy of the 5 nearest neighbours in the map):</em></p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/cls-tsne.png" alt="t-SNE maps of TS-ICL representations on two UCR gesture datasets" width="80%" />
+</div>
+</section>
+</section>
 <hr class="docutils" />
-</section>
-</section>
 <section id="citation">
 <h2>Citation<a class="headerlink" href="#citation" title="Link to this heading">#</a></h2>
 <p>If you use TS-ICL for research purposes, please consider citing the associated paper:</p>
@@ -555,18 +604,19 @@ Series via In-Context Learning</a></p>
 <span class="p">}</span>
 </pre></div>
 </div>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="contributors">
 <h2>Contributors<a class="headerlink" href="#contributors" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/EtienneLnr">Etienne Le Naour</a></p></li>
 <li><p><a class="reference external" href="https://github.com/TaharNbl">Tahar Nabil</a></p></li>
 <li><p><a class="reference external" href="https://github.com/adrienpetralia">Adrien Petralia</a></p></li>
+<li><p><a class="reference external" href="https://github.com/VautierNicolas">Nicolas Vautier</a></p></li>
 <li><p><a class="reference external" href="https://github.com/MarHery">Marc Héry</a></p></li>
 </ul>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
 <p>TS-ICL weights and code are released under a non-commercial license, see <a class="reference external" href="https://github.com/EDF-Lab/ts-icl/blob/main/LICENSE">LICENSE</a>.</p>
@@ -615,8 +665,8 @@ tsicl-contact_at_edf.fr (replace <code class="docutils literal notranslate"><spa
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -636,8 +686,7 @@ tsicl-contact_at_edf.fr (replace <code class="docutils literal notranslate"><spa
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -650,7 +699,7 @@ tsicl-contact_at_edf.fr (replace <code class="docutils literal notranslate"><spa
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.20.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

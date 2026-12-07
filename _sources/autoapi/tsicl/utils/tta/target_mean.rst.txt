@@ -1,0 +1,7 @@
+tsicl.utils.tta.target_mean
+===========================
+
+.. py:function:: tsicl.utils.tta.target_mean(target_tv: numpy.ndarray) -> numpy.ndarray
+
+   (T, V) target -> (T,) mean over the observed variates (NaN where none is observed).
+

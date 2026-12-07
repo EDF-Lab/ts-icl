@@ -1,0 +1,91 @@
+tsicl.classification.classifier
+===============================
+
+.. py:module:: tsicl.classification.classifier
+
+.. autoapi-nested-parse::
+
+   Time series classifier on the frozen TS-ICL imputer: kernel ridge on standardized feature blocks.
+
+   Every block (G, P, A, LAST, MiniRocket) is standardized on the training set and divided by sqrt(its dimension), so
+   that its linear kernel has a diagonal of about 1; for multivariate series a block's kernel is the mean of its
+   per-channel kernels. Kernels of several blocks are mixed by weighted averages:
+
+   The three modes, representations (a), (b), (c) of the TS-ICL v2 technical report:
+
+   - ``last``: (a) the last layer's mean token alone (the usual frozen-embedding baseline)
+   - ``combined``: (b) combined layers: ``TS = (dG * G + dP * P + a_weight * dA * A) / (dG + dP + a_weight * dA)``
+     (``d`` = block dimension)
+   - ``auto``: (c) combined layers + random convolutions: ``C = (TS + MiniRocket) / 2``, unless one of ``G``, ``P``, ``A``,
+     ``MiniRocket`` or ``TS`` alone has a leave-one-out training accuracy higher by at least ``max(3 series, 5 % of
+     the training set)``: then that one (default; the choice is in ``pick_``)
+
+   The only fitted parts are the scalers, MiniRocket's quantiles and the ridge; alpha and the ``auto`` choice use the
+   exact leave-one-out on the training set. The test set is never used for any choice.
+
+   MiniRocket (``auto`` mode only) comes from ``aeon``, imported when needed.
+
+   Many channels: the features of all the channels (n x C x 32k values) may not fit in memory (DuckDuckGeese, PEMS-SF).
+   The kernels only need one channel at a time: ``block_kernels`` extracts the channels one by one, standardizes each on
+   the training series and adds its kernel to the mean, then ``fit`` / ``score`` take these kernels (``kernels=``) in
+   place of the features. Same kernels as from the features, up to the order of the sums.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   tsicl.classification.classifier.MODES
+   tsicl.classification.classifier.NEEDS_MR
+   tsicl.classification.classifier.VALUES_PER_DIM
+
+
+Classes
+-------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/classification/classifier/BlockKernels
+   /autoapi/tsicl/classification/classifier/TSICLClassifier
+
+.. autoapisummary::
+
+   tsicl.classification.classifier.BlockKernels
+   tsicl.classification.classifier.TSICLClassifier
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/classification/classifier/block_kernels
+   /autoapi/tsicl/classification/classifier/classify
+   /autoapi/tsicl/classification/classifier/memory_estimate_gb
+
+.. autoapisummary::
+
+   tsicl.classification.classifier.block_kernels
+   tsicl.classification.classifier.classify
+   tsicl.classification.classifier.memory_estimate_gb
+
+
+Module Contents
+---------------
+
+.. py:data:: MODES
+   :value: ('last', 'combined', 'auto')
+
+
+.. py:data:: NEEDS_MR
+   :value: ('auto',)
+
+
+.. py:data:: VALUES_PER_DIM
+   :value: 63
+
+

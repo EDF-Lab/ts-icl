@@ -1,0 +1,32 @@
+tsicl.utils.cov_repair
+======================
+
+.. py:module:: tsicl.utils.cov_repair
+
+.. autoapi-nested-parse::
+
+   Inference-time repair of partially missing covariates (`TSICL(cov_repair=True)`).
+
+   The model is not robust to covariates missing on part of the context
+
+   Rule, on the window the model sees (last `context_length` steps), per covariate:
+     1. never observed in the window, or observed on fewer than `min_span` final steps: dropped;
+     2. otherwise the context starts where every kept covariate is observed (target cut too);
+     3. inner gaps (and trailing ones, horizon included for known covariates) linearly interpolated,
+        the ends taking the nearest observation.
+
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/utils/cov_repair/repair_covariates
+
+.. autoapisummary::
+
+   tsicl.utils.cov_repair.repair_covariates
+
+

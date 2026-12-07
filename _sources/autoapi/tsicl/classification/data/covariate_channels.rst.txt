@@ -1,0 +1,8 @@
+tsicl.classification.data.covariate_channels
+============================================
+
+.. py:function:: tsicl.classification.data.covariate_channels(X: numpy.ndarray, c: int, max_cov: int) -> list[int]
+
+   The other channels of (n, C, T) X, or the max_cov most correlated with channel c (``|Pearson|`` over all series
+   and steps of X; no label used).
+

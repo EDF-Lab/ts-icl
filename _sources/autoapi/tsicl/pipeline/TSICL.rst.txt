@@ -1,7 +1,7 @@
 tsicl.pipeline.TSICL
 ====================
 
-.. py:class:: tsicl.pipeline.TSICL(model_path: str | pathlib.Path | None = None, checkpoint_version: str = 'tsicl-v1.ckpt', allow_auto_download: bool = True)
+.. py:class:: tsicl.pipeline.TSICL(model_path: str | pathlib.Path | None = None, checkpoint_version: str = 'tsicl-v2.ckpt', allow_auto_download: bool = True, detrend_threshold: float | None | Literal['auto'] = 'auto', constant_std_to_one: bool | str = 'auto', inference: Literal['fast', 'legacy'] = 'fast', precision: Literal['auto', 'fp32', 'bf16'] | None = None, compile: bool | None = None, token_budget: int | Literal['auto', 'preset'] | None = 'preset', group_ragged: bool | None = None, nan_fill: Literal['batch', 'duplicates'] | None = None, cov_repair: bool | None = None, cov_min_span: int | None = None, hf_repo_id: str | None = None)
 
    Main interface for TS-ICL (Time Series In-Context Learning) foundation model.
 
@@ -23,31 +23,153 @@ tsicl.pipeline.TSICL
    :param checkpoint_version: Specifies which version of the pre-trained model checkpoint to use when `model_path`
                               is `None` or points to a non-existent file (and `allow_auto_download` is true).
                               Checkpoints are downloaded from https://huggingface.co/taharnbl/TS-ICL.
-   :type checkpoint_version: str, default='tsicl-v1.ckpt'
+   :type checkpoint_version: str, default='tsicl-v2.ckpt'
+   :param inference: Preset of the inference options below (`INFERENCE_PRESETS`); each option given overrides it.
+                     `fast`: `precision='auto'`, `token_budget='auto'`, `group_ragged=True`, `nan_fill='duplicates'`.
+                     `legacy`: the former inference, `precision='fp32'`, `token_budget=None`, `group_ragged=False`,
+                     `nan_fill='batch'`.
+   :type inference: {'fast', 'legacy'}, default='fast'
+   :param precision: Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU).
+                     Chosen once, when the model is loaded.
+   :type precision: {'auto', 'fp32', 'bf16'}, optional
+   :param compile: `torch.compile` the networks (experimental).
+   :type compile: bool, optional
+   :param token_budget: Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`: 2^22 tokens on GPU (halved at
+                        each CUDA out-of-memory error), half of the RAM on CPU (`cpu_token_budget`), chosen at each call from its
+                        device. An int applies on any device.
+   :type token_budget: int, 'auto' or None, default: the preset's
+   :param group_ragged: Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
+   :type group_ragged: bool, optional
+   :param nan_fill: Forecasting: NaNs of the context filled by observed values of the same series (`duplicates`), or dropped up
+                    to the fewest NaNs of the batch (`batch`, the former behaviour: a forecast depends on its batch).
+   :type nan_fill: {'batch', 'duplicates'}, optional
+   :param cov_repair: Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
+   :type cov_repair: bool, optional
 
 
-   .. py:method:: extract_latent(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, setting: Literal['imputation', 'forecasting'] = 'imputation', batch_size: int = 64, device: torch.device = torch.device('cuda'), prediction_length: int = 0) -> torch.Tensor | List[torch.Tensor]
+   .. py:method:: classify(train_inputs, train_labels, test_inputs, variant: Literal['auto', 'combined', 'last'] | List[str] = 'auto', multivariate: Literal['cov', 'ind'] = 'cov', max_cov: int = 24, max_len: int | None = None, return_scores: bool = False, return_info: bool = False, device: torch.device | str | None = None, random_state: int = 0, cache_gb: float | None = 4.0, stream_above_gb: float | None = 8.0)
 
-      Extract latent representation from the available context.
+      Classify time series with the frozen imputer, without training the network.
+
+      The imputer's hidden states are pooled into feature blocks (`extract_features`), and a
+      kernel ridge classifier is fitted on the labelled `train_inputs`, its regularization chosen
+      by exact leave-one-out on them; `test_inputs` are never used for any choice.
+
+      The features of each series are kept in a cache of the pipeline (`cache_gb`), keyed by what
+      the model reads: later calls on the same series (other splits or resamples of a dataset,
+      other variants) do not extract them again. Several variants in one call share one
+      extraction. Multivariate collections whose features would not fit in memory
+      (`stream_above_gb`) are read channel by channel instead, only the kernels being kept.
+
+      :param train_inputs: A `(n, T)` array or a list of 1-D series (univariate; lengths may differ, NaN allowed),
+                           or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
+      :param test_inputs: A `(n, T)` array or a list of 1-D series (univariate; lengths may differ, NaN allowed),
+                          or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
+      :param train_labels: Labels of `train_inputs` (at least two classes).
+      :type train_labels: array-like of shape `(n_train,)`
+      :param variant: `last`: mean token of the last layer; `combined`: kernel of the G, P and A blocks;
+                      `auto`: combined + MiniRocket features of the raw series (needs `aeon`), or one of them
+                      alone when its leave-one-out accuracy is clearly higher. A list: the result of each
+                      variant, in a dict keyed by variant.
+      :type variant: {'auto', 'combined', 'last'} or a list of them, default='auto'
+      :param multivariate: See `extract_features`; the covariates of each channel are chosen on `train_inputs`.
+      :type multivariate: {'cov', 'ind'}, default='cov'
+      :param max_cov: Covariates per channel in `cov` mode.
+      :type max_cov: int, default=24
+      :param max_len: Longer series are average-pooled in time to at most `max_len` steps; by default the
+                      model's context limit, `max_context_length`.
+      :type max_len: int, optional
+      :param return_scores: Also return the ridge scores, `(n_test, n_classes)`, columns in the order of the sorted
+                            classes.
+      :type return_scores: bool, default=False
+      :param return_info: Also return a dict: `pick` (the kernel used, the choice of `auto`), `loo_accuracies`
+                          (`auto`), `cached` (share of the series whose features came from the cache), `streamed`
+                          and `cov_channels` (covariates of each channel, `cov` mode).
+      :type return_info: bool, default=False
+      :param device: Inference device; CUDA when available by default.
+      :type device: torch.device or str, optional
+      :param random_state: Seed of MiniRocket (`auto`).
+      :type random_state: int, default=0
+      :param cache_gb: Host memory of the feature cache (the oldest features are dropped beyond it); None or 0
+                       for no cache. `clear_feature_cache()` empties it.
+      :type cache_gb: float or None, default=4.0
+      :param stream_above_gb: Multivariate: above this estimate of the features' memory, kernels are built channel by
+                              channel (one channel's features in memory at a time, nothing cached); None: never.
+      :type stream_above_gb: float or None, default=8.0
+
+      :returns: **labels** -- Predicted labels; `(labels, scores)`, `(labels, info)` or `(labels, scores, info)` with
+                `return_scores` / `return_info`. With a list of variants, a dict of these by variant.
+      :rtype: np.ndarray of shape `(n_test,)`
+
+
+
+   .. py:method:: clear_feature_cache() -> None
+
+      Empty the feature cache of `classify`.
+
+
+
+   .. py:method:: extract_features(inputs, multivariate: Literal['cov', 'ind'] = 'cov', max_cov: int = 24, max_len: int | None = None, device: torch.device | str | None = None)
+
+      Features of a collection of time series, read from the frozen imputer.
+
+      Forward hooks pool the context tokens of the imputer at every depth into four blocks (see
+      `tsicl.classification.features`): G (means at 4 depths), P (8 segment means at the same
+      depths), A (share of positive values and max at all 13 depths), LAST (mean of the last
+      depth). Linear detrending is off during the extraction, and the pipeline is left as it was.
+
+      :param inputs: A `(n, T)` array or a list of 1-D series (univariate; lengths may differ, NaN allowed),
+                     or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
+      :param multivariate: Multivariate series: each channel is read with the other channels as covariates (`cov`,
+                           at most `max_cov`, the most correlated ones *within `inputs`*), or alone (`ind`).
+      :type multivariate: {'cov', 'ind'}, default='cov'
+      :param max_cov: Covariates per channel in `cov` mode.
+      :type max_cov: int, default=24
+      :param max_len: Longer series are average-pooled in time to at most `max_len` steps; by default the
+                      model's context limit, `max_context_length`.
+      :type max_len: int, optional
+      :param device: Inference device; CUDA when available by default.
+      :type device: torch.device or str, optional
+
+      :returns: **features** -- `features.blocks[name]` is a `(n, C, d)` float32 array, `C = 1` for univariate series.
+      :rtype: tsicl.classification.FeatureBlocks
+
+
+
+   .. py:method:: extract_latent(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, setting: Literal['imputation', 'forecasting'] = 'imputation', batch_size: int = 64, device: torch.device | str | None = None, prediction_length: int = 0) -> torch.Tensor | List[torch.Tensor]
+
+      Encoder-level latent tokens of each series: the output of the Perceiver encoder (the `num_latents` latent
+      tokens after its self-attention layers), before the in-context transformer. Token-level and unpooled.
+
+      .. deprecated::
+          `extract_latent` will be removed in a future release. For representations of time series (e.g.
+          classification), use `extract_features`.
+
+      Unlike `extract_features`, which pools the hidden states of the imputer's in-context transformer for
+      classification, this works with either network (`setting`), takes covariates and a prediction length, and
+      keeps the pipeline's preprocessing (detrending and scaling as configured).
 
       :param inputs: See `TSICL.impute` or `TSICL.forecast`.
       :param covars: See `TSICL.impute` or `TSICL.forecast`.
       :type covars: optional
-      :param setting: Whether the representation is computed from the imputation or the forecasting checkpoint.
+      :param setting: Whether the representation is computed from the imputation or the forecasting network.
       :type setting: Literal['imputation', 'forecasting']
       :param batch_size: The batch size used for prediction.
       :type batch_size: int
-      :param device: Set device for inference run.
-      :type device: torch.device
+      :param device: Inference device; CUDA when available by default, CPU otherwise.
+      :type device: torch.device or str, optional
+      :param prediction_length: Forecast horizon (forecasting only): the time grid then spans context + horizon, as in `forecast`.
+      :type prediction_length: int
 
-      :returns: **all_latents** -- Extracted representations as a Tensor or a list of Tensor.
-                If Tensor, the output shape is `(batch, num_variates, num_latents, hidden_dim)`, otherwise
-                each element of the list has shape `(num_variates, context_length, 1)`.
+      :returns: **all_latents** -- Tensor input: a tensor of shape `(batch, num_variates, num_latents, hidden_dim)`.
+                List input: one tensor of shape `(num_variates, num_latents, hidden_dim)` per series.
+                On CPU, in float32. With covariates, the tokens of the series only (the covariates' own tokens are
+                dropped).
       :rtype: torch.Tensor or List[torch.Tensor]
 
 
 
-   .. py:method:: forecast(inputs, covars: List[torch.Tensor] | torch.Tensor | numpy.ndarray | None = None, prediction_length: int = 0, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], context_length: int | None = None, device: torch.device | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, allow_covar_forecast: bool = False, squeeze_output: bool = True) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
+   .. py:method:: forecast(inputs, covars: List[torch.Tensor] | torch.Tensor | numpy.ndarray | None = None, prediction_length: int = 0, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], context_length: int | None = None, device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, allow_covar_forecast: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = 'lite', clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
 
       Forecast future values for the given time series.
 
@@ -107,7 +229,7 @@ tsicl.pipeline.TSICL
                              Defaults to the model maximum length, 4096.
       :type context_length: int, optional
       :param device: Set device for inference run.
-      :type device: torch.device
+      :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool
       :param point_estimator: Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
@@ -120,6 +242,19 @@ tsicl.pipeline.TSICL
       :type allow_covar_forecast: bool
       :param squeeze_output: If `True` squeeze all unit dims in the outputs.
       :type squeeze_output: bool
+      :param tta: Preset of model-free test-time adaptation (see `tsicl.utils.tta`), all off by default.
+                  `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`.
+                  Each option below, when given, overrides the preset.
+      :type tta: {'none', 'lite', 'all'}, optional
+      :param clip_nonnegative: Quantiles clipped at 0 for the series whose observed context has no negative value.
+      :type clip_nonnegative: bool, optional
+      :param integer_round: Quantiles rounded for the series whose observed context is integer-valued.
+      :type integer_round: bool, optional
+      :param sign_flip: Forecast averaged with the mapped-back forecast of the negated series, its covariates negated too:
+                        `y_q = (F_q(x) - F_{1-q}(-x)) / 2`. Twice the compute.
+      :type sign_flip: bool, optional
+      :param sort_quantiles: Quantiles of every step sorted (the quantile head can cross them), before the sign-flip average.
+      :type sort_quantiles: bool, optional
 
       :returns: * **mean** (*torch.Tensor or List[torch.Tensor]*) -- A batched torch Tensor or a list of torch Tensors containing containing the pointwise forecasts.
                   If Tensor, the output shape is `(batch, num_variates, prediction_length, 1)`, otherwise
@@ -130,7 +265,7 @@ tsicl.pipeline.TSICL
 
 
 
-   .. py:method:: impute(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], device: torch.device | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, replace_by_gt: bool = False, squeeze_output: bool = True) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
+   .. py:method:: impute(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, replace_by_gt: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = None, clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
 
       Impute missing values in the given time series.
 
@@ -170,7 +305,7 @@ tsicl.pipeline.TSICL
                               Must be a subset of [0.01, 0.02, ..., 0.99].
       :type quantile_levels: List[float]
       :param device: Set device for inference run.
-      :type device: torch.device
+      :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool
       :param point_estimator: Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
@@ -184,6 +319,19 @@ tsicl.pipeline.TSICL
       :type replace_by_gt: bool
       :param squeeze_output: If `True` squeeze all unit dims in the outputs.
       :type squeeze_output: bool
+      :param tta: Preset of model-free test-time adaptation, as in `forecast`, all off by default. `lite`: `sort_quantiles`,
+                  `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`. Each option below, when given,
+                  overrides the preset.
+      :type tta: {'none', 'lite', 'all'}, optional
+      :param clip_nonnegative: Quantiles clipped at 0 for the series whose observed values have no negative value.
+      :type clip_nonnegative: bool, optional
+      :param integer_round: Quantiles rounded for the series whose observed values are integer-valued.
+      :type integer_round: bool, optional
+      :param sign_flip: Reconstruction averaged with the mapped-back reconstruction of the negated series, its covariates negated
+                        too: `y_q = (F_q(x) - F_{1-q}(-x)) / 2`. Twice the compute.
+      :type sign_flip: bool, optional
+      :param sort_quantiles: Quantiles of every step sorted (the quantile head can cross them), before the sign-flip average.
+      :type sort_quantiles: bool, optional
 
       :returns: * **mean** (*torch.Tensor or List[torch.Tensor]*) -- A batched torch Tensor or a list of torch Tensors containing containing the pointwise reconstructions.
                   If Tensor, the output shape is `(batch, num_variates, context_length, 1)`, otherwise
@@ -220,11 +368,82 @@ tsicl.pipeline.TSICL
 
 
    .. py:attribute:: checkpoint_version
-      :value: 'tsicl-v1.ckpt'
+      :value: 'tsicl-v2.ckpt'
 
+
+
+   .. py:attribute:: compile
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: constant_std_to_one
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: cov_min_span
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: cov_repair
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: detrend_threshold
+      :type:  float | None
+      :value: None
+
+
+
+   .. py:attribute:: group_ragged
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: hf_repo_id
+      :value: None
+
+
+
+   .. py:attribute:: inference
+      :value: ''
+
+
+
+   .. py:attribute:: inference_dtype
+      :type:  torch.dtype
+
+
+   .. py:attribute:: inference_options
 
 
    .. py:attribute:: model_path
+      :value: None
+
+
+
+   .. py:attribute:: nan_fill
+      :type:  str
+      :value: 'batch'
+
+
+
+   .. py:attribute:: precision
+      :type:  str
+      :value: 'fp32'
+
+
+
+   .. py:attribute:: token_budget
+      :type:  int | str | None
       :value: None
 
 

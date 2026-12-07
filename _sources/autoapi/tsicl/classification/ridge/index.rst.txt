@@ -1,0 +1,61 @@
+tsicl.classification.ridge
+==========================
+
+.. py:module:: tsicl.classification.ridge
+
+.. autoapi-nested-parse::
+
+   Kernel ridge classifier with exact leave-one-out choice of the regularization.
+
+   One eigendecomposition of the training kernel gives, for every alpha of the grid, the fit and the exact leave-one-out
+   predictions (as scikit-learn's ``RidgeClassifierCV``): alpha is the one with the smallest leave-one-out squared error.
+   Labels are one-vs-rest targets in {-1, +1}, with an intercept (centered targets).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   tsicl.classification.ridge.ALPHAS
+   tsicl.classification.ridge.LOO_EPS
+
+
+Classes
+-------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/classification/ridge/RidgeFit
+
+.. autoapisummary::
+
+   tsicl.classification.ridge.RidgeFit
+
+
+Functions
+---------
+
+.. toctree::
+   :hidden:
+
+   /autoapi/tsicl/classification/ridge/fit_kernel_ridge
+   /autoapi/tsicl/classification/ridge/one_vs_rest
+
+.. autoapisummary::
+
+   tsicl.classification.ridge.fit_kernel_ridge
+   tsicl.classification.ridge.one_vs_rest
+
+
+Module Contents
+---------------
+
+.. py:data:: ALPHAS
+
+.. py:data:: LOO_EPS
+   :value: 1e-06
+
+

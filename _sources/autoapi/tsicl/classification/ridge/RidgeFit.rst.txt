@@ -1,0 +1,23 @@
+tsicl.classification.ridge.RidgeFit
+===================================
+
+.. py:class:: tsicl.classification.ridge.RidgeFit
+
+   .. py:method:: decision_function(K_test_train: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:attribute:: alpha
+      :type:  float
+
+
+   .. py:attribute:: dual_coef
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: intercept
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: loo_accuracy
+      :type:  float
+

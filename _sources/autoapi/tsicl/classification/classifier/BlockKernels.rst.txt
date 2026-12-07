@@ -1,0 +1,20 @@
+tsicl.classification.classifier.BlockKernels
+============================================
+
+.. py:class:: tsicl.classification.classifier.BlockKernels
+
+   Kernels of the feature blocks, standardized on the training series: train[name] (n_train, n_train),
+   test[name] (n_test, n_train), dims[name] the block's dimension (per channel).
+
+
+   .. py:attribute:: dims
+      :type:  dict
+
+
+   .. py:attribute:: test
+      :type:  dict
+
+
+   .. py:attribute:: train
+      :type:  dict
+

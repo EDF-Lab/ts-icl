@@ -1,0 +1,9 @@
+tsicl.utils.inference.resolve_inference
+=======================================
+
+.. py:function:: tsicl.utils.inference.resolve_inference(inference: str = 'fast', **options) -> dict
+
+   The inference options of a preset (`INFERENCE_PRESETS`), with the options given instead (except None, and
+   `token_budget="preset"`: None is a valid token budget, no budget), and `precision="auto"` resolved: bf16 when
+   CUDA is available, else fp32.
+

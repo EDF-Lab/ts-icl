@@ -1,0 +1,8 @@
+tsicl.classification.ridge.fit_kernel_ridge
+===========================================
+
+.. py:function:: tsicl.classification.ridge.fit_kernel_ridge(K: numpy.ndarray, Y: numpy.ndarray, alphas=ALPHAS, eig=None) -> RidgeFit
+
+   K (n, n) training kernel (float64), Y (n, n_classes) in {-1, +1}. ``eig`` = (eigenvalues, eigenvectors) of K if
+   already computed.
+
