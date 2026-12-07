@@ -218,8 +218,26 @@ def _list_dict_inputs_utils(
     return out, _future_cov_keys
 
 
+def _past_and_future_covariates(covars: list[dict]) -> list[torch.Tensor]:
+    """Every past covariate, extended over the horizon: by its future values when it is a
+    known-future covariate, by NaN when it is past-only. One `(C, T_ctx + H, 1)` tensor per sample.
+    Requires a model that handles unobserved covariate values (`cov_mode="rows"`)."""
+    out = []
+    for d in covars:
+        past, future = d["past_covariates"], d.get("future_covariates", {}) or {}
+        H = len(torch.as_tensor(next(iter(future.values()))).squeeze()) if len(future) else 0
+        rows = []
+        for k, v in past.items():
+            x = torch.as_tensor(v, dtype=torch.float32).squeeze().reshape(-1)
+            f = torch.as_tensor(future[k], dtype=torch.float32).squeeze().reshape(-1) if k in future else torch.full((H,), float("nan"))
+            rows.append(torch.cat([x, f]))
+        out.append(torch.stack(rows, dim=0).unsqueeze(-1))
+    return out
+
+
 def validate_covar_inputs(
-    covars: list | torch.Tensor | np.ndarray | None
+    covars: list | torch.Tensor | np.ndarray | None,
+    keep_past_only: bool = False
 ) -> Tuple[bool, list | torch.Tensor | None]:
     """Check dims and standardize all covariate tensor shapes.
 
@@ -228,6 +246,10 @@ def validate_covar_inputs(
     covars : list | torch.Tensor | np.ndarray | None
         Covariates of shape `(T, C)` or `(C, T, 1)`
         (possibly with an extra batch dimension)
+
+    keep_past_only : bool
+        Keep the past-only covariates (`past_covariates` without `future_covariates`), with NaN
+        on the horizon, instead of dropping them (for models with `cov_mode="rows"`).
 
     Returns
     -------
@@ -258,6 +280,9 @@ def validate_covar_inputs(
             if 'past_covariates' not in covars[0]:
                 warn("no past covariates provided, skip all covariates for forecast")
                 return True, None
+            elif keep_past_only and len(covars[0]['past_covariates']) > 0:
+                # past-only covariates kept (NaN on the horizon) next to the known-future ones
+                covars = _past_and_future_covariates(covars)
             else:
             
                 # convert covariates as Tensor or list[Tensor]:
@@ -279,9 +304,14 @@ def validate_covar_inputs(
                         [past_covars, future_covars], dim = -2
                     ) # (b, c, t, 1)
                 
-                elif isinstance(past_covars, list) and isinstance(future_covars, list):
+                elif future_covars is not None:
+                    # EDF-Lab/ts-icl issue #10: histories of different lengths give a list of past covariates and a
+                    # tensor of future ones; that pair fell through to `covars = past_covars` and the future values
+                    # were silently dropped. Both are taken sample by sample.
+                    past_l = list(past_covars) if isinstance(past_covars, torch.Tensor) else past_covars
+                    future_l = list(future_covars) if isinstance(future_covars, torch.Tensor) else future_covars
                     covars = [
-                        torch.cat([x_c, x_t], dim=-2) for x_c, x_t in zip(past_covars, future_covars)
+                        torch.cat([x_c, x_t], dim=-2) for x_c, x_t in zip(past_l, future_l)
                     ] # (c, t, 1)
 
                 else:
@@ -328,3 +358,30 @@ def validate_covar_inputs(
     
     return is_cov_tensor, covars
 
+
+def check_dict_covariate_lengths(inputs, prediction_length: int) -> None:
+    """EDF-Lab/ts-icl issue #13: dictionary inputs whose past / future covariate lengths are wrong were accepted as
+    long as their sum matched context + horizon, turning declared future values into history. Every sample is now
+    checked on its own: each past covariate has the length of its target, each future covariate the horizon, and a
+    known-future covariate also has a history."""
+    if not (isinstance(inputs, list) and len(inputs) and isinstance(inputs[0], dict)):
+        return
+    for i, x in enumerate(inputs):
+        if "target" not in x:
+            continue
+        T = int(torch.as_tensor(np.asarray(x["target"], dtype=np.float32) if not torch.is_tensor(x["target"]) else x["target"]).shape[0])
+        past, future = x.get("past_covariates") or {}, x.get("future_covariates") or {}
+        for kind, covs, n in (("past_covariates", past, T), ("future_covariates", future, prediction_length)):
+            if not isinstance(covs, dict):
+                continue
+            for k, v in covs.items():
+                L = int((v if torch.is_tensor(v) else torch.as_tensor(np.asarray(v, dtype=np.float32))).shape[0])
+                if L != n:
+                    raise ValueError(
+                        f"sample {i}: {kind}['{k}'] has {L} values, expected {n} "
+                        f"({'the target history' if kind == 'past_covariates' else 'prediction_length'})"
+                    )
+        if isinstance(past, dict) and isinstance(future, dict):
+            orphans = [k for k in future if k not in past]
+            if orphans:
+                raise ValueError(f"sample {i}: future_covariates {orphans} have no history in past_covariates")

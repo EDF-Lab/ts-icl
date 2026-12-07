@@ -15,6 +15,7 @@ class MultiScaleNeRFEncoding(nn.Module):
         input_dim: int = 3,
         base_freq: int = 2,
         scales: Sequence[int] = [3, 4, 5],
+        perc_freq_tokens: float = 0.,
         use_pi: bool = True,
         disjoint: bool = True,
     ):
@@ -29,12 +30,9 @@ class MultiScaleNeRFEncoding(nn.Module):
         self.use_pi = use_pi
         self.disjoint = disjoint
 
-        # Initialize bands for each scale
-        # self.bands = nn.ParameterDict(self.initialize_bands(scales))
-        dict_bands = self.initialize_bands(scales)
-        self.band_names = list(dict_bands.keys())
-        [self.register_buffer(key,band) for key,band in dict_bands.items()]
-
+        assert 0 <= perc_freq_tokens <= 1
+        self.add_freq_tokens = perc_freq_tokens > 0
+        
         # Calculate output dimension
         self.out_dim = 0
         if include_input:
@@ -47,7 +45,17 @@ class MultiScaleNeRFEncoding(nn.Module):
         if include_input:
             self.out_dim_per_scale = num_freqs_per_scale * input_dim * 2 + 1
         else:
-            self.out_dim_per_scale = num_freqs_per_scale * input_dim * 2 
+            self.out_dim_per_scale = num_freqs_per_scale * input_dim * 2
+
+        if self.add_freq_tokens:
+            self.num_tokens_per_scale = int(perc_freq_tokens * num_freqs_per_scale)
+            self.out_dim_per_scale += self.num_tokens_per_scale * 2
+            self.out_dim += self.num_tokens_per_scale * 2 * len(scales)
+
+        # Initialize bands for each scale
+        dict_bands = self.initialize_bands(scales)
+        self.band_names = list(dict_bands.keys())
+        [self.register_buffer(key,band) for key,band in dict_bands.items()]        
 
     def initialize_bands(self, scales):
         s = [0] + scales

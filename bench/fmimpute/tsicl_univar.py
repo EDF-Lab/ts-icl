@@ -1,12 +1,18 @@
 import os
 import sys
+import warnings
 from pathlib import Path
 from time import time
 
 import hydra
-from omegaconf import DictConfig
+from omegaconf import DictConfig, OmegaConf
 import yaml
+
 from dotenv import load_dotenv
+load_dotenv()
+
+# root of the repo, for `bench.*` (whatever the working directory):
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np
 import pandas as pd
@@ -15,14 +21,14 @@ import matplotlib.pyplot as plt
 import torch
 from einops import rearrange
 
-sys.path.insert(0, os.getcwd())
-
+from bench import inference_options
 from bench.fmimpute.utils.metrics import initialize_gluonts_metrics, update_gluonts_metrics
 from bench.fmimpute.utils.read_results import make_table
 from bench.fmimpute.utils.load import load_ts_data
 
 from tsicl.pipeline import TSICL
 from tsicl.plot import plot_sample_imputation
+from tsicl.utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler
 
 
 def batchify(x: torch.Tensor, batch_size: int):
@@ -33,25 +39,32 @@ def batchify(x: torch.Tensor, batch_size: int):
 
 # ---------------------------------------------------------------------------
 
+def window_scaler(model: TSICL, x: torch.Tensor) -> CustomStandardScaler:
+    """z-normalization of each window `(b, T, 1)` by its observed points, with the model's rule for constant
+    windows: the space of `model.scaler`, computed per window (the scaler of the pipeline only holds the
+    statistics of its last internal batch)."""
+    scaler = CustomStandardScaler(dim=1, epsilon=1e-5, min_std=CONSTANT_STD_TOL if model.constant_std_to_one else None)
+    scaler.fit(x)
+    return scaler
+
+
 def run_tsicl_experiment(
     raw_values,
     raw_gt,
-    model_path: Path | str,
+    model: TSICL,
     output_dir: str | Path,
     batch_size: int = 32,
+    chunk: int | None = None,
     quantile_levels: list[float] | None = None,
     make_plots: bool = False,
     max_nb_plots: int = 3
 ):
-    
+    """`chunk` windows per call of `impute` (default `batch_size`), split by the pipeline into batches of
+    `batch_size` windows, or of its token budget when it has one."""
+
     # Set CUDA device
     device_map = "cuda" if torch.cuda.is_available() else "cpu"
-    
-    # instantiate model:
-    model = TSICL(
-        model_path          = model_path,
-        allow_auto_download = False
-    )
+    chunk = chunk or batch_size
 
     if quantile_levels is None:
         quantile_levels = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
@@ -62,7 +75,7 @@ def run_tsicl_experiment(
     plot_path = Path(output_dir) / "inference_plots"
     if make_plots:
         plot_path.mkdir(exist_ok=True, parents=True)
-        nb_batches = len(raw_values) // batch_size + (len(raw_values) % batch_size) > 0
+        nb_batches = len(raw_values) // chunk + int((len(raw_values) % chunk) > 0)
         all_plots_idx = np.random.permutation(nb_batches)[:max_nb_plots]
 
     # initialize metrics:
@@ -72,25 +85,27 @@ def run_tsicl_experiment(
     nb_windows = 0
     plot_idx = 0
     for batch_x, batch_gt in zip(
-        batchify(raw_values, batch_size=batch_size),
-        batchify(raw_gt, batch_size=batch_size)
+        batchify(raw_values, batch_size=chunk),
+        batchify(raw_gt, batch_size=chunk)
     ):
 
         mask = batch_x.isnan()
 
         _, batch_q = model.impute(
             inputs         = batch_x,
-            batch_size     = len(batch_x),
+            batch_size     = batch_size,
             device         = torch.device( device_map ),
-            denormalize    = False,
+            denormalize    = True,
             squeeze_output = False
         )
         assert isinstance(batch_q, torch.Tensor) # b c t q
         assert batch_q.ndim == 4
-        batch_q = batch_q.squeeze(1) # b t q
+        batch_q = batch_q.squeeze(1).float().cpu() # b t q
 
-        # normalize gt:
-        batch_gt = model.scaler.transform(batch_gt.to(device_map))
+        # normalize predictions and gt by the observed points of each window:
+        scaler   = window_scaler(model, batch_x)
+        batch_q  = scaler.transform(batch_q)
+        batch_gt = scaler.transform(batch_gt)
 
         gluonts_metrics = update_gluonts_metrics(
             ytrue           = batch_gt.to(device_map),
@@ -107,17 +122,10 @@ def run_tsicl_experiment(
             for _ in range(n_iters):
 
                 sample_idx = int( np.random.permutation(len(batch_q))[0] )
-                y_ctx = batch_x[sample_idx].squeeze()
-                mean = torch.nan_to_num(
-                    torch.nanmean(y_ctx, keepdim=True), nan=0.0
-                )
-                scale= torch.nan_to_num(
-                    (y_ctx - mean).square().nanmean(keepdim=True).sqrt(), nan=1.0
-                )
-                std = torch.where(scale==0, 1e-5, scale)
+                y_ctx = scaler.transform(batch_x)[sample_idx].squeeze()
                 fig, ax = plot_sample_imputation(
                     quantiles           = batch_q[sample_idx],
-                    y_ctx               = (y_ctx-mean)/std,
+                    y_ctx               = y_ctx,
                     y_true              = batch_gt[sample_idx].squeeze(),
                     quantile_levels     = quantile_levels,
                     show_context_points = True,
@@ -147,8 +155,16 @@ def run_tsicl_experiment(
         "Time (s)" : [t1 - t0]
     } )
     metrics.set_index("Model", inplace=True)
-    metrics.to_csv( Path(output_dir) / "gluonts_metrics.csv" )
 
+    # written at once: its presence marks the setting as done (resumable runs)
+    tmp = Path(output_dir) / "gluonts_metrics.csv.tmp"
+    metrics.to_csv( tmp )
+    os.replace( tmp, Path(output_dir) / "gluonts_metrics.csv" )
+
+    print(f"    Time (s) {metrics.get("Time (s)").values[0]}")
+    print(f"    MAE {metrics.get("MAE[0.5]").values[0]}")
+    print(f"    WQL {metrics.get("mean_weighted_sum_quantile_loss").values[0]}")
+    print(f"    MSE {metrics.get("MSE[mean]").values[0]}")
 
     return
 
@@ -157,8 +173,6 @@ def run_tsicl_experiment(
 
 @hydra.main(version_base=None, config_path= "config", config_name="fm_impute")
 def main(cfg: DictConfig):
-
-    load_dotenv()
 
     # 
     this_file_dir = os.path.dirname(__file__)
@@ -184,14 +198,65 @@ def main(cfg: DictConfig):
         "blocks_missing_2.pt"
     ]
 
+    # inference options of the pipeline (bench/inference_options.py):
+    # (precision "auto": bf16 on GPU, fp32 on CPU; token_budget "auto": half of the RAM on CPU, both by the pipeline)
+    tsicl_kwargs = inference_options.read(cfg)
+
+    # model, loaded once:
+    model_path = Path( os.environ.get("TSICL_PATH", "not_found") )
+    assert model_path.exists(), f"TSICL_PATH={model_path} not found: set it in the .env at the root of the repo"
+    model = TSICL(
+        model_path          = model_path,
+        allow_auto_download = False,
+        **tsicl_kwargs,
+    )
+    inference = dict(model.inference_options)    # as the pipeline resolved them (precision of this machine)
+
+    # context length: `auto` = the longest the checkpoint supports:
+    context_length = OmegaConf.select(cfg, "context_length", default="auto")
+    if context_length is None or str(context_length).lower() == "auto":
+        context_length = model.max_context_length
+    else:
+        if int(context_length) > model.max_context_length:
+            warnings.warn(f"context_length={context_length} is longer than the checkpoint's maximum, "
+                          f"capped at {model.max_context_length}")
+        context_length = min(int(context_length), model.max_context_length)
+
+    # windows per call of `impute`: as many as the pipeline can batch itself (token budget), but at most
+    # `chunk_tokens` context steps per call: `impute` returns the whole call at once, (9 quantiles + the point forecast)
+    # x 4 bytes per step (LoopSeattle5T in one call: 21964 x 8064 steps, about 7 GB, twice that at the concatenation;
+    # 70 GB when the pipeline kept its 99 levels on the host)
+    chunk = inference_options.chunk(inference, int(cfg.batch_size))
+    chunk_tokens = int(OmegaConf.select(cfg, "chunk_tokens", default=1 << 23))
+
+    print(f"[Config] context_length={context_length} detrend_threshold={model.detrend_threshold} "
+          f"constant_std_to_one={model.constant_std_to_one}")
+    print(f"[Config] inference: {inference} ({tsicl_kwargs['inference']} preset)")
+
     # output path:
-    expe_path = Path( this_file_dir ) / "results" / "univariate"
+    # (++results_name=<name> to keep the results of several checkpoints apart, default "univariate")
+    expe_path = Path( this_file_dir ) / "results" / (str(getattr(cfg, "results_name", "univariate")))
+    print(f"[Config] results: {expe_path}")
+
+    # a (task, setting) whose gluonts_metrics.csv exists is skipped, unless ++overwrite=true
+    overwrite = bool(cfg.get("overwrite", False))
 
     # loop through datasets:
     for task in list_tasks:
 
         # loop through imputation settings:
         for imputation_task in list_imputation_tasks:
+
+            # get inference setting name:
+            setting_name = Path(imputation_task).stem
+
+            # prepare local output path:
+            path_inference_setting = expe_path / task["name"] / setting_name
+
+            print(f"\nTask: {task["name"]} - setting: {setting_name}")
+            if (path_inference_setting / "gluonts_metrics.csv").exists() and not overwrite:
+                print("    done in a previous run, skipped (++overwrite=true to recompute)")
+                continue
 
             # 1/2 PREPARE DATA (LOAD, PREPROCESS, BUILD DATALOADERS)
 
@@ -204,9 +269,6 @@ def main(cfg: DictConfig):
             # get sampling freq:
             sampling_freq = task["freq"]
 
-            # get grid length:
-            max_context_length = cfg.context_length
-            
             # extract raw values:
             raw_values = load_ts_data( path_data = path_test ) # [N, T, 1]
             raw_gt     = load_ts_data( path_data = path_gt )   # [N, T, 1]
@@ -214,36 +276,32 @@ def main(cfg: DictConfig):
 
             num_samples, raw_grid_len, nvars = raw_values.size()
 
-            window_len = max_context_length
-
-            # handle imputation grids > 4096:
-            if raw_grid_len > window_len:
-                raw_values = rearrange(raw_values, "b (t s) 1 -> (b s) t 1", s=2)
-                raw_gt     = rearrange(raw_gt, "b (t s) 1 -> (b s) t 1", s=2)
-
-            # properly slice ground truth:
+            # windows longer than the context: split into s interleaved series (every s-th step), as in the paper;
+            # the first T % s steps are dropped when s does not divide the length
+            if raw_grid_len > context_length:
+                s = -(-raw_grid_len // context_length)
+                start = raw_grid_len % s
+                raw_values = rearrange(raw_values[:, start:], "b (t s) 1 -> (b s) t 1", s=s)
+                raw_gt     = rearrange(raw_gt[:, start:], "b (t s) 1 -> (b s) t 1", s=s)
+                print(f"    windows of {raw_grid_len} steps > context {context_length}: split into {s} interleaved series")
             assert isinstance(raw_gt, torch.Tensor)
-            if window_len >= raw_grid_len:
-                raw_gt = raw_gt[:,-window_len:]
-            
+
+            # windows per batch without a token budget (long windows: smaller batches)
             batch_size = 1 if sampling_freq == "5T" else 16 if (sampling_freq == "10T" or sampling_freq == "15T") else cfg.batch_size
             
             # 2/2 INFERENCE LOOP
 
-            # get inference setting name:
-            setting_name = Path(imputation_task).stem
-
-            # prepare local output path:
-            path_inference_setting = expe_path / task["name"] / setting_name
             path_inference_setting.mkdir(parents=True, exist_ok=True)
             
             # inference:
             run_tsicl_experiment(
                 raw_values      = raw_values,
                 raw_gt          = raw_gt,
-                model_path      = Path( os.environ.get("TSICL_PATH", "not_found") ),
+                model           = model,
                 output_dir      = path_inference_setting,
                 batch_size      = batch_size,
+                chunk           = (max(batch_size, min(chunk, chunk_tokens // raw_values.shape[1]))
+                                   if inference["token_budget"] is not None else batch_size),
                 quantile_levels = getattr(cfg, "quantile_levels", None),
                 make_plots      = getattr(cfg, "make_plots", False),
                 max_nb_plots    = getattr(cfg, "nb_plots", 3)
@@ -256,7 +314,15 @@ def main(cfg: DictConfig):
                 metrics_filename = "gluonts_metrics.csv"
             )
             all_metrics.to_csv( expe_path / "fmimpute_tsicl_univar.csv" )
-    
+
+    # summary also when every setting was done in a previous run:
+    if expe_path.exists():
+        make_table(
+            output_path      = expe_path,
+            list_settings    = "imputation",
+            metrics_filename = "gluonts_metrics.csv"
+        ).to_csv( expe_path / "fmimpute_tsicl_univar.csv" )
+
     return
 
 

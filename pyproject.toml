@@ -6,7 +6,8 @@ readme = "README.md"
 authors = [
     { name = "Etienne Le Naour" },
     { name = "Tahar Nabil" } ,
-    { name = "Adrien Petralia" }
+    { name = "Adrien Petralia" } ,
+    { name = "Nicolas Vautier" }
 ]
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
@@ -38,6 +39,12 @@ bench = [
     "datasets<4.0",
     "fev>=0.7.0",
     "gluonts>=0.16.2",
+]
+# classification (src/tsicl/classification): MiniRocket of the `auto` variant of TSICL.classify. aeon needs numba,
+# which supports numpy <= 2.3: this caps numpy for the whole lock file
+classification = [
+    "aeon>=1.0",
+    "numba>=0.63.1",                  # aeon's; without it the lock picks a numba beta to keep numpy 2.4
 ]
 dev = [
     "pytest>=8.0",

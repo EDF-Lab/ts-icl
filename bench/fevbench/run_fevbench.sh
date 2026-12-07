@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=6
 #SBATCH --mem=32G
 #SBATCH --job-name=fev
 #SBATCH --output=fev.out
@@ -26,7 +26,7 @@ run_bench=true              # main FEV benchmark
 run_missing=true            # with missing values in the lookback
 
 # some settings:
-context_len=4096            # max lookback length
+context_len=auto            # max lookback length, auto: the checkpoint's maximum
 num_tasks=null              # number of tasks to run, null -> all
 make_plots=false            # whether to plot some forecasts
 nb_plots=3                  # how many plots

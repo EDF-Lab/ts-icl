@@ -14,7 +14,7 @@ from typing import Literal
 
 from einops import rearrange, repeat
 import torch
-from torch import Tensor, broadcast_tensors, einsum, nn
+from torch import Tensor, einsum, nn
 
 
 def exists(val):
@@ -23,12 +23,6 @@ def exists(val):
 
 def default(val, d):
     return val if exists(val) else d
-
-
-def broadcat(tensors, dim=-1):
-    """broadcat, as tortoise-tts was using it"""
-    broadcasted_tensors = broadcast_tensors(*tensors)
-    return torch.cat(broadcasted_tensors, dim=dim)
 
 
 def rotate_half(x):
@@ -42,10 +36,15 @@ def rotate_half(x):
 @torch.autocast("cuda", enabled=False)
 def apply_rotary_emb(freqs, t, start_index=0, scale=1.0, seq_dim=-2):
     dtype = t.dtype
+    # freqs --> (seq_len, dim_head)
+    # t --> (batch_shape, nh, seq_len, dim_head)
 
     if t.ndim == 3:
         seq_len = t.shape[seq_dim]
         freqs = freqs[-seq_len:]
+    if t.ndim == 4 and freqs.ndim == 3:
+        assert t.size(0) == freqs.size(0)
+        freqs = freqs.unsqueeze(1) # (bs, 1, seq_len, dim_head)
 
     rot_dim = freqs.shape[-1]
     end_index = start_index + rot_dim
@@ -65,16 +64,6 @@ def apply_rotary_emb(freqs, t, start_index=0, scale=1.0, seq_dim=-2):
     out = torch.cat((t_left, t_transformed, t_right), dim=-1)
 
     return out.type(dtype)
-
-
-def apply_learned_rotations(rotations, t, start_index=0, freq_ranges=None):
-    """learned rotation helpers"""
-    if exists(freq_ranges):
-        rotations = einsum("..., f -> ... f", rotations, freq_ranges)
-        rotations = rearrange(rotations, "... r f -> ... (r f)")
-
-    rotations = repeat(rotations, "... n -> ... (n r)", r=2)
-    return apply_rotary_emb(rotations, t, start_index=start_index)
 
 
 class RotaryEmbedding(nn.Module):
@@ -136,17 +125,8 @@ class RotaryEmbedding(nn.Module):
         rotate_queries_or_keys(t, seq_dim=None, offset=0, scale=None):
             Applies rotary embedding to queries or keys.
 
-        rotate_queries_with_cached_keys(q, k, seq_dim=None, offset=0):
-            Rotates queries and cached keys for efficient attention computation.
-
-        rotate_queries_and_keys(q, k, seq_dim=None):
-            Rotates both queries and keys simultaneously, particularly when using XPOS.
-
         get_scale(t, seq_len=None, offset=0):
             Computes scaling factors for XPOS.
-
-        get_axial_freqs(*dims):
-            Computes frequencies for axial positions, used in pixel-based embeddings.
 
         forward(t, seq_len=None, offset=0):
             Computes and applies the rotary embeddings based on the input tensor `t`.
@@ -191,18 +171,19 @@ class RotaryEmbedding(nn.Module):
         self.tmp_store("cached_freqs", None)
         self.tmp_store("cached_scales", None)
 
+        assert isinstance(freqs, torch.Tensor)
         self.freqs = nn.Parameter(freqs, requires_grad=learned_freq)
 
         self.learned_freq = learned_freq
-
-        # dummy for device
-
-        self.tmp_store("dummy", torch.tensor(0))
 
         # default sequence dimension
 
         self.seq_before_head_dim = seq_before_head_dim
         self.default_seq_dim = -3 if seq_before_head_dim else -2
+
+        # default max_rope_seq_len
+        default_rope_seq_len = 4_096 * 4
+        self.compute_freqs(torch.arange(default_rope_seq_len), should_cache=True) # (max_rope_len, d)
 
         # interpolation factors
 
@@ -224,18 +205,38 @@ class RotaryEmbedding(nn.Module):
 
         self.apply_rotary_emb = staticmethod(apply_rotary_emb)
 
-    @property
-    def device(self):
-        return self.dummy.device
-
     def tmp_store(self, key, value):
         self.register_buffer(key, value, persistent=False)
 
     def get_seq_pos(self, seq_len, device, dtype, offset=0):
         return (torch.arange(seq_len, device=device, dtype=dtype) + offset) / self.interpolate_factor
 
-    def rotate_queries_or_keys(self, t, seq_dim=None, offset=0, scale=None):
+    def compute_freqs(self, t:torch.Tensor, should_cache: bool = False) -> torch.Tensor:
+
+        freqs = self.freqs
+        
+        freqs = einsum("..., f -> ... f", t.type(freqs.dtype), freqs)
+        freqs = repeat(freqs, "... n -> ... (n r)", r=2) # (seq_len, dim_head) or (bs, seq_len, dim_head)
+
+        if should_cache:
+            self.tmp_store("cached_freqs", freqs.detach())
+
+        return freqs
+    
+    def rotate_queries_or_keys(
+        self,
+        t: torch.Tensor,
+        pos: torch.Tensor | None = None,
+        seq_dim: int | None = None,
+        offset: int = 0,
+        scale: torch.Tensor | None = None
+    ):
+        # q --> (batch_shape, nh, q_len, hs) q_len = target_len
+        # k --> (batch_shape, nh, k_len, hs) k_len = src_len
+        # pos --> (bs, seq_len)
+
         seq_dim = default(seq_dim, self.default_seq_dim)
+        assert isinstance(seq_dim, int)
 
         assert not self.use_xpos or exists(
             scale
@@ -243,66 +244,25 @@ class RotaryEmbedding(nn.Module):
 
         device, dtype, seq_len = t.device, t.dtype, t.shape[seq_dim]
 
-        seq = self.get_seq_pos(seq_len, device=device, dtype=dtype, offset=offset)
+        if pos is None:
+            seq = self.get_seq_pos(seq_len, device=device, dtype=dtype, offset=offset) # (seq_len,)
+        else:
+            seq = (pos + offset) / self.interpolate_factor
+            seq_len = None
 
-        freqs = self.forward(seq, seq_len=seq_len, offset=offset)
-
-        if seq_dim == -3:
-            freqs = rearrange(freqs, "n d -> n 1 d")
-
-        return apply_rotary_emb(freqs, t, scale=default(scale, 1.0), seq_dim=seq_dim)
-
-    def rotate_queries_with_cached_keys(self, q, k, seq_dim=None, offset=0):
-        dtype, device, seq_dim = q.dtype, q.device, default(seq_dim, self.default_seq_dim)
-
-        q_len, k_len = q.shape[seq_dim], k.shape[seq_dim]
-        assert q_len <= k_len
-
-        q_scale = k_scale = 1.0
-
-        if self.use_xpos:
-            seq = self.get_seq_pos(k_len, dtype=dtype, device=device)
-
-            q_scale = self.get_scale(seq[-q_len:]).type(dtype)
-            k_scale = self.get_scale(seq).type(dtype)
-
-        rotated_q = self.rotate_queries_or_keys(q, seq_dim=seq_dim, scale=q_scale, offset=k_len - q_len + offset)
-        rotated_k = self.rotate_queries_or_keys(k, seq_dim=seq_dim, scale=k_scale**-1)
-
-        rotated_q = rotated_q.type(q.dtype)
-        rotated_k = rotated_k.type(k.dtype)
-
-        return rotated_q, rotated_k
-
-    def rotate_queries_and_keys(self, q, k, seq_dim=None):
-        seq_dim = default(seq_dim, self.default_seq_dim)
-
-        assert self.use_xpos
-        device, dtype, seq_len = q.device, q.dtype, q.shape[seq_dim]
-
-        seq = self.get_seq_pos(seq_len, dtype=dtype, device=device)
-
-        freqs = self.forward(seq, seq_len=seq_len)
-        scale = self.get_scale(seq, seq_len=seq_len).to(dtype)
+        freqs = self.forward(seq, seq_len=seq_len, offset=offset) # (bs, seq_len, dim_head) / (seq_len, dim_head)
 
         if seq_dim == -3:
             freqs = rearrange(freqs, "n d -> n 1 d")
-            scale = rearrange(scale, "n d -> n 1 d")
 
-        rotated_q = apply_rotary_emb(freqs, q, scale=scale, seq_dim=seq_dim)
-        rotated_k = apply_rotary_emb(freqs, k, scale=scale**-1, seq_dim=seq_dim)
-
-        rotated_q = rotated_q.type(q.dtype)
-        rotated_k = rotated_k.type(k.dtype)
-
-        return rotated_q, rotated_k
+        return apply_rotary_emb(freqs, t, scale=default(scale, 1.0), seq_dim=seq_dim) # type: ignore
 
     def get_scale(self, t: Tensor, seq_len: int | None = None, offset=0):
         assert self.use_xpos
 
         should_cache = self.cache_if_possible and exists(seq_len)
 
-        if should_cache and exists(self.cached_scales) and (seq_len + offset) <= self.cached_scales.shape[0]:
+        if should_cache and exists(self.cached_scales) and (seq_len + offset) <= self.cached_scales.shape[0]: # type: ignore
             return self.cached_scales[offset : (offset + seq_len)]
 
         scale = 1.0
@@ -316,42 +276,25 @@ class RotaryEmbedding(nn.Module):
 
         return scale
 
-    def get_axial_freqs(self, *dims):
-        Colon = slice(None)
-        all_freqs = []
-
-        for ind, dim in enumerate(dims):
-            if self.freqs_for == "pixel":
-                pos = torch.linspace(-1, 1, steps=dim, device=self.device)
-            else:
-                pos = torch.arange(dim, device=self.device)
-
-            freqs = self.forward(pos, seq_len=dim)
-
-            all_axis = [None] * len(dims)
-            all_axis[ind] = Colon
-
-            new_axis_slice = (Ellipsis, *all_axis, Colon)
-            all_freqs.append(freqs[new_axis_slice])
-
-        all_freqs = broadcast_tensors(*all_freqs)
-        return torch.cat(all_freqs, dim=-1)
-
     @torch.autocast("cuda", enabled=False)
     def forward(self, t: Tensor, seq_len=None, offset=0):
         should_cache = (
             self.cache_if_possible and not self.learned_freq and exists(seq_len) and self.freqs_for != "pixel"
         )
 
+        # cache for regular rope:
         if should_cache and exists(self.cached_freqs) and (offset + seq_len) <= self.cached_freqs.shape[0]:
             return self.cached_freqs[offset : (offset + seq_len)].detach()
 
-        freqs = self.freqs
+        # cache for t (positions) in random order:
+        elif should_cache and exists(self.cached_freqs) and seq_len is None:
+            freqs = self.cached_freqs # (max_rope_len, dim_head) t (bs, seq_len)
+            return freqs[t] # (bs, seq_len, dim_head)
 
-        freqs = einsum("..., f -> ... f", t.type(freqs.dtype), freqs)
-        freqs = repeat(freqs, "... n -> ... (n r)", r=2)
-
-        if should_cache:
-            self.tmp_store("cached_freqs", freqs.detach())
-
-        return freqs
+        return self.compute_freqs(t, should_cache=should_cache)
+        # freqs = self.freqs
+        # freqs = einsum("..., f -> ... f", t.type(freqs.dtype), freqs)
+        # freqs = repeat(freqs, "... n -> ... (n r)", r=2) # (seq_len, dim_head) or (bs, seq_len, dim_head)
+        # if should_cache:
+        #     self.tmp_store("cached_freqs", freqs.detach())
+        # return freqs

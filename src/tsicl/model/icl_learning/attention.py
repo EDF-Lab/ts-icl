@@ -9,6 +9,7 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
+from ..encoder.blocks.attention import sdpa
 from .rope import RotaryEmbedding
 
 
@@ -50,13 +51,15 @@ def sdpa_with_flattened_batch(
         original batch dimensions of the input
     """
 
-    q_shape = q.shape
+    q_shape = q.shape # (b, nh, seq_len, d)
     q = q.reshape(-1, *q.shape[-3:])
     k = k.reshape(-1, *k.shape[-3:])
     v = v.reshape(-1, *v.shape[-3:])
     if attn_mask is not None:
         attn_mask = attn_mask.reshape(-1, *attn_mask.shape[-3:])
-    out = F.scaled_dot_product_attention(q, k, v, attn_mask, dropout_p)
+    # every leading batch dim is flattened into one, which can exceed the CUDA grid cap of the fused kernels:
+    # `sdpa` splits the batch when needed (see its comment)
+    out = sdpa(q, k, v, attn_mask, dropout_p)
 
     return out.view(q_shape)
 
@@ -75,6 +78,7 @@ def multi_head_attention_forward(
     key_padding_mask: Optional[Tensor] = None,
     attn_mask: Optional[Tensor | int] = None,
     rope: Optional[RotaryEmbedding] = None,
+    pos: Optional[Tensor] = None,
 ) -> Tensor:
     """Multi-head attention with support for rotary position embeddings
     as well as specialized processing when attn_mask is an integer.
@@ -136,7 +140,7 @@ def multi_head_attention_forward(
 
     if isinstance(attn_mask, int):
         assert key_padding_mask is None, "key_padding_mask is not supported with attn_mask as int"
-        assert rope is None, "Rotary position embedding is not supported with attn_mask as int"
+        assert (rope is None) or (pos is not None), "Rotary position embedding is not supported with attn_mask as int"
 
     # Extract shape information, supporting arbitrary batch dimensions
     *batch_shape, tgt_len, embed_dim = query.shape
@@ -156,8 +160,12 @@ def multi_head_attention_forward(
 
     # Apply rotary position embeddings if provided
     if rope is not None:
-        q = rope.rotate_queries_or_keys(q)
-        k = rope.rotate_queries_or_keys(k)
+        # pos --> (batch_shape, seq_len, 1)
+        if isinstance(attn_mask, int):
+            assert pos is not None
+            pos = pos.squeeze(-1) # (batch_shape, seq_len)
+        q = rope.rotate_queries_or_keys(q, pos=pos)
+        k = rope.rotate_queries_or_keys(k, pos=pos)
 
     # Disable dropout during evaluation
     if not training:

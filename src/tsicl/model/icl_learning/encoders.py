@@ -56,6 +56,7 @@ class Encoder(nn.Module):
         norm_first: bool = True,
         use_rope: bool = False,
         rope_base: int = 100000,
+        bias: bool = True,
     ):
         super().__init__()
 
@@ -71,18 +72,21 @@ class Encoder(nn.Module):
                     dropout         = dropout,
                     activation      = activation,
                     norm_first      = norm_first,
+                    bias            = bias
                 )
                 for _ in range(num_blocks)
             ]
         )
 
         self.rope = RotaryEmbedding(dim=d_model // nhead, theta=rope_base) if use_rope else None
+        self.use_rope = use_rope
 
     def forward(
         self,
         src: Tensor,
         key_padding_mask: Optional[Tensor] = None,
         attn_mask: Optional[Tensor | int] = None,
+        pos : Optional[Tensor] = None
     ) -> Tensor:
         """Process input through the stacked blocks.
 
@@ -110,8 +114,17 @@ class Encoder(nn.Module):
         Tensor
             Output tensor of shape (..., seq_len, d_model)
         """
+        pos = pos if self.use_rope and isinstance(attn_mask, int) else None
+
+        kwargs = dict(
+            key_padding_mask = key_padding_mask,
+            attn_mask        = attn_mask,
+            rope             = self.rope,
+            pos              = pos if self.use_rope and isinstance(attn_mask, int) else None
+        )
+
         out = src
         for block in self.blocks:
-            out = block(q=out, key_padding_mask=key_padding_mask, attn_mask=attn_mask, rope=self.rope)
+            out = block(q=out, **kwargs)
 
         return out

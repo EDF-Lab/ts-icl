@@ -12,9 +12,30 @@ datasets: 'all_datasets'
 batch_size: 64
 terms: ['short', 'medium', 'long']
 quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-context_length: 4096
+context_length: auto
 
 make_plots: False
 nb_plots: 3
 
 seed: 42
+# results folder name (keeps the results of different checkpoints apart):
+# forecasting: results/forecasting/<results_name> (default ts-icl), imputation: results/imputation[/<results_name>]
+results_name: null
+
+# context_length (forecasting): an int (capped at the checkpoint's maximum) or auto (the checkpoint's maximum).
+# Imputation uses a context per term (256 / 1024 / 4096, utils/imputation.py).
+
+# input normalization, auto: as stored in the checkpoint
+detrend_threshold: auto
+constant_std_to_one: auto
+
+# test-time adaptation (src/tsicl/utils/tta.py): none | lite | all, then tta_<op>: true / false
+# (ops: sign_flip sort_quantiles clip_nonneg round_int). When unset, each script keeps the pipeline's default:
+# lite for forecasting, none for imputation.
+tta: lite
+
+# inference options (the presets of TSICL, bench/inference_options.py): the FAST preset (precision auto = bf16 on
+# GPU / fp32 on CPU, token_budget=auto, group_ragged, nan_fill=duplicates), each can be overridden, e.g.
+# `++inference=legacy` or `++inference_precision=fp32`:
+#   inference_precision: auto | fp32 | bf16      compile: true | false        token_budget: auto | int | null
+#   group_ragged: true | false            nan_fill: batch | duplicates     cov_repair: true | false

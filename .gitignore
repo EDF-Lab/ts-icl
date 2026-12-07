@@ -44,4 +44,7 @@ MANIFEST
 
 # Documentation
 docs/build
+docs/_build
 docs/autoapi
+docs/README.md
+docs/README_quickstart.md

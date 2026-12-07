@@ -11,11 +11,26 @@ hydra:
 num_tasks: null
 batch_size: 64
 quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-context_length: 4096
+context_length: auto
 
 to_univariate: True
-use_covariates: False
+use_covariates: True
 use_static_covariates: False
 past_only: False
 
 seed: 42
+
+# input normalization, auto: as stored in the checkpoint
+detrend_threshold: auto
+constant_std_to_one: auto
+
+# test-time adaptation (src/tsicl/utils/tta.py): none | lite | all, then tta_<op>: true / false
+# (ops: cat_encoding sign_flip sort_quantiles clip_nonneg round_int). All but cat_encoding (applied to the inputs) are
+# applied by TSICL.forecast.
+tta: lite
+
+# inference options (the presets of TSICL, bench/inference_options.py): the FAST preset (precision auto = bf16 on
+# GPU / fp32 on CPU, token_budget=auto = half of the RAM on CPU, group_ragged, nan_fill=duplicates), each can be
+# overridden, e.g. `++inference_precision=fp32`:
+#   inference_precision: auto | fp32 | bf16      compile: true | false        token_budget: auto | int | null
+#   group_ragged: true | false            nan_fill: batch | duplicates cov_repair: true | false

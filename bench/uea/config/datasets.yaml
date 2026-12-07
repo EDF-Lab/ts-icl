@@ -1,0 +1,30 @@
+# The 26 equal-length multivariate datasets of the UEA archive (aeon.datasets.tsc_datasets.multivariate_equal_length),
+# the multivariate benchmark of the TS-ICL v2 technical report. The largest in memory: DuckDuckGeese (1345
+# channels), PEMS-SF (963), FaceDetection (144); see `max_memory_gb` in uea.yaml.
+datasets:
+- ArticularyWordRecognition
+- AtrialFibrillation
+- BasicMotions
+- Cricket
+- DuckDuckGeese
+- EigenWorms
+- Epilepsy
+- ERing
+- EthanolConcentration
+- FaceDetection
+- FingerMovements
+- HandMovementDirection
+- Handwriting
+- Heartbeat
+- Libras
+- LSST
+- MotorImagery
+- NATOPS
+- PEMS-SF
+- PenDigits
+- PhonemeSpectra
+- RacketSports
+- SelfRegulationSCP1
+- SelfRegulationSCP2
+- StandWalkJump
+- UWaveGestureLibrary
