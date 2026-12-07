@@ -4,7 +4,7 @@ from pathlib import Path
 from time import time
 
 import hydra
-from omegaconf import DictConfig
+from omegaconf import DictConfig, OmegaConf
 from dotenv import load_dotenv
 
 import numpy as np
@@ -15,8 +15,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from gluonts.time_feature import get_seasonality
 
-sys.path.insert(0, os.getcwd())
+# root of the repo, for `bench` (whatever the working directory):
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from bench import inference_options
+from bench.TIME.utils.utils import load_model, tta_options
 from bench.TIME.utils.utils import get_available_terms
 from bench.TIME.utils.imputation import (
     build_default_imputation_scenarios,
@@ -40,7 +43,7 @@ DEFAULT_QUANTILES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
 def run_tsicl_experiment(
     dataset_name: str,
-    model_path: Path | str,
+    model: TSICL,
     storage_path: Path | str,
     terms: list[str] | None = None,
     output_dir: str | Path | None = None,
@@ -50,9 +53,11 @@ def run_tsicl_experiment(
     quantile_levels: list[float] | None = None,
     missing_seed: int = 42,
     make_plots: bool = False,
-    max_nb_plots: int = 3
+    max_nb_plots: int = 3,
+    tta: dict | None = None,
 ):
-    """Run TS_ICL imputation experiments over multiple masking scenarios."""
+    """Run TS_ICL imputation experiments over multiple masking scenarios. `tta`: options of `TSICL.impute`
+    (`tta_options`), None = the pipeline's."""
 
     # Set CUDA device
     device_map = "cuda" if torch.cuda.is_available() else "cpu"
@@ -90,13 +95,6 @@ def run_tsicl_experiment(
             f"  Config: {prediction_length=}, {test_length=}, {val_length=}"
         )
 
-        # instantiate model
-        print("  Initializing model pipeline...")
-        model = TSICL(
-            model_path          = model_path,
-            allow_auto_download = False
-        )
-
         # Dataset Initialization
         dataset = Dataset(
             name              = dataset_name,
@@ -114,8 +112,8 @@ def run_tsicl_experiment(
         total_items = len(eval_input_list)
         num_windows = dataset.windows
 
-        # determine context length:
-        context_length = get_max_context_length(term)
+        # determine context length (per term, capped at the checkpoint's maximum):
+        context_length = min(get_max_context_length(term), int(model.max_context_length))
 
         # prepare imputation task:
         scenarios = build_default_imputation_scenarios(context_length)
@@ -140,7 +138,8 @@ def run_tsicl_experiment(
                 f"block_size={sc.get("block_size", 0)}"
             )
 
-        original_stderr = sys.stderr
+        # the pipeline sizes and groups the batches itself under a token budget: hand it everything then
+        chunk = inference_options.chunk(model.inference_options, batch_size)
 
         season_length = get_seasonality(dataset.freq)
 
@@ -164,8 +163,8 @@ def run_tsicl_experiment(
 
             t0 = time()
 
-            for start in range(0, total_items, batch_size):
-                end = min(start + batch_size, total_items)
+            for start in range(0, total_items, chunk):
+                end = min(start + chunk, total_items)
                 # Load context only for current batch
                 batch_items = [
                     prepare_context(
@@ -190,28 +189,28 @@ def run_tsicl_experiment(
                     for x in batch_items
                 ]   # (c, t)
 
+                missing_count += int(sum(int(x[2].sum()) for x in batch_items))
+
                 # predict:
-                try:
-                    with torch.no_grad():
-                        _, batch_q = model.impute(
-                            inputs            = batch_contexts,
-                            batch_size        = batch_size,
-                            quantile_levels   = quantile_levels,
-                            device            = torch.device(device_map),
-                            denormalize       = True,
-                            squeeze_output    = False
-                        )
-                        if isinstance(batch_q, torch.Tensor):
-                            batch_q = rearrange(batch_q, "b c t q -> b q c t").cpu().numpy()
-                            batch_q = [
-                                batch_q[idx] for idx in range(len(batch_q))
-                            ] # (q c t)
-                        else:
-                            batch_q = [
-                                rearrange(x, "c t q -> q c t").cpu().numpy() for x in batch_q
-                            ]
-                finally:
-                    sys.stderr = original_stderr
+                with torch.no_grad():
+                    _, batch_q = model.impute(
+                        inputs            = batch_contexts,
+                        batch_size        = batch_size,
+                        quantile_levels   = quantile_levels,
+                        device            = torch.device(device_map),
+                        denormalize       = True,
+                        squeeze_output    = False,
+                        **(tta or {}),
+                    )
+                if isinstance(batch_q, torch.Tensor):
+                    batch_q = rearrange(batch_q, "b c t q -> b q c t").float().cpu().numpy()
+                    batch_q = [
+                        batch_q[idx] for idx in range(len(batch_q))
+                    ] # (q c t)
+                else:
+                    batch_q = [
+                        rearrange(x, "c t q -> q c t").float().cpu().numpy() for x in batch_q
+                    ]
 
                 # store forecasts:
                 pred_quantiles_instances.extend(batch_q)
@@ -365,8 +364,11 @@ def main(cfg: DictConfig):
     model_path = Path( os.environ.get("TSICL_PATH", "not_found") )
     assert model_path.exists()
 
-    # build output path:
+    # build output path (`results_name` keeps the results of different checkpoints apart):
+    results_name = OmegaConf.select(cfg, "results_name", default=None)
     output_path = Path( this_file_dir ) / "results" / "imputation"
+    if results_name:
+        output_path = output_path / str(results_name)
     output_path.mkdir(exist_ok=True, parents=True)
 
     # Handle dataset list or "all_datasets"
@@ -385,6 +387,12 @@ def main(cfg: DictConfig):
             datasets = [datasets]
         assert isinstance(datasets, list)
 
+    # model, built once for every dataset and term:
+    print("  Initializing model pipeline...")
+    model = load_model(cfg, model_path)
+    tta = tta_options(cfg, default="none")
+    print(f"  tta={tta}, inference={model.inference_options}")
+
     # Iterate over all datasets with progress logging
     total_datasets = len(datasets)
     for idx, dataset_name in enumerate(datasets, 1):
@@ -396,7 +404,7 @@ def main(cfg: DictConfig):
             run_tsicl_experiment(
                 dataset_name    = dataset_name,
                 terms           = None,
-                model_path      = model_path,
+                model           = model,
                 storage_path    = time_repo,
                 output_dir      = output_path,
                 batch_size      = getattr(cfg, "batch_size", 64),
@@ -407,7 +415,8 @@ def main(cfg: DictConfig):
                 ),
                 missing_seed    = getattr(cfg, "missing_seed", 42),
                 make_plots      = getattr(cfg, "make_plots", False),
-                max_nb_plots    = getattr(cfg, "nb_plots", 3)
+                max_nb_plots    = getattr(cfg, "nb_plots", 3),
+                tta             = tta,
             )
         except Exception as e:
             print(f"ERROR: Failed to run experiment for {dataset_name}: {e}")

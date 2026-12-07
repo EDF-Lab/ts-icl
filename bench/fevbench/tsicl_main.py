@@ -35,6 +35,7 @@ from tsicl.pipeline import TSICL
 from tsicl.plot import plot_sample_forecast
 from tsicl.utils import tta as tta_mod
 from bench import inference_options
+from bench.fevbench.utils import report
 
 
 # ---------------------------------------------------------------------------
@@ -212,10 +213,12 @@ def _predict_window(
     max_context_length: int,
     batch_size: int = 64,
     device_map: str = "cuda",
-    tta_options: dict | None = None
+    tta_options: dict | None = None,
+    stats: dict | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return (quantiles[N, T, Q], means[N, T]) for a single FEV window. `tta_options`: the test-time adaptation
-    options of `TSICL.forecast` (clip_nonnegative, integer_round, sign_flip, sort_quantiles)."""
+    options of `TSICL.forecast` (clip_nonnegative, integer_round, sign_flip, sort_quantiles). `stats["all_nan"]`
+    counts the target variates with no observed value (set to 0)."""
     
     # alloc some space:
     list_quantiles, list_means = [],[]
@@ -225,7 +228,8 @@ def _predict_window(
         mask: torch.Tensor
     ) -> Dict[str, torch.Tensor]:
         if mask.sum() > 0:
-            print("found all nans, replace")
+            if stats is not None:
+                stats["all_nan"] = stats.get("all_nan", 0) + int(mask.sum())
             x["target"][:,mask] = 0.0
         return x
     
@@ -316,6 +320,7 @@ def run_tsicl_experiment(
     predictions_per_window = []
     nb_samples = 0
     plot_idx = 0
+    stats: dict = {}     # for the console report only (report.py)
 
     # loop through all windows:
     for window in task.iter_windows():
@@ -325,8 +330,6 @@ def run_tsicl_experiment(
             convert_fev_window_to_list_of_dicts_input(window=window, as_univariate=as_univariate,
                                                       cat_encoding=tta["cat_encoding"])
         )
-        print(f"Infos: {target_columns=}, {past_dynamic_columns=}, {known_dynamic_columns=}")
-
         if past_only:
             past_dynamic_columns = [col for col in known_dynamic_columns if col in past_dynamic_columns]
             known_dynamic_columns = []
@@ -344,6 +347,11 @@ def run_tsicl_experiment(
             inputs = [{"target": x["target"]} for x in inputs]
             past_dynamic_columns, known_dynamic_columns = [], []
 
+        # past-only and known-future covariates given to the model (columns of the task)
+        stats.setdefault("covariates", (len([c for c in past_dynamic_columns if c not in known_dynamic_columns]),
+                                        len(known_dynamic_columns)))
+        stats.setdefault("series_per_window", len(inputs))
+
         num_variates: int = len(target_columns) + len(past_dynamic_columns) + len(known_dynamic_columns)
         if batch_size < num_variates:
             batch_size = num_variates
@@ -358,7 +366,8 @@ def run_tsicl_experiment(
             max_context_length    = max_context_length,
             batch_size            = batch_size,
             device_map            = device_map,
-            tta_options           = tta_options
+            tta_options           = tta_options,
+            stats                 = stats
         )[0]
         # point forecast = mean of the quantiles, as before
         means_np = quantiles_np.mean(axis=-1)
@@ -458,7 +467,13 @@ def run_tsicl_experiment(
             "constant_std_to_one"   : model.constant_std_to_one,
             "inference"             : inference,
         },
-        "nb_samples" : nb_samples
+        "nb_samples" : nb_samples,
+        report.REPORT_KEY : {
+            "series_per_window" : stats.get("series_per_window"),
+            "covariates"        : stats.get("covariates"),
+            "notes"             : [f"{stats['all_nan']} target(s) with no observed value, set to 0"]
+                                  if stats.get("all_nan") else [],
+        },
     }
     return predictions_per_window, inference_time, extra_info
 
@@ -490,7 +505,7 @@ def main(cfg : DictConfig):
     # (precision "auto": bf16 on GPU, fp32 on CPU; token_budget "auto": half of the RAM on CPU, both by the pipeline)
     inference = inference_options.read(cfg)
 
-    print("  Initializing model pipeline...")
+    print("Loading the model...", flush=True)
     model = TSICL(
         model_path          = model_path,
         allow_auto_download = True,
@@ -514,10 +529,6 @@ def main(cfg : DictConfig):
     # test-time adaptation: tta = none | lite (default) | all, then tta_<op>=true/false
     tta = tta_mod.read(lambda k, d: OmegaConf.select(cfg, k, default=d))
 
-    print(f"[Config] context_length={context_length} detrend_threshold={model.detrend_threshold} "
-          f"constant_std_to_one={model.constant_std_to_one}")
-    print(f"[Config] inference: {inference}")
-    print(f"[Config] tta: {[k for k in tta_mod.KEYS if tta[k]] or 'off'}")
 
     # build output path:
     output_path = Path( this_file_dir ) / "results" / "tsicl"
@@ -543,58 +554,66 @@ def main(cfg : DictConfig):
     if only:
         only = [str(t).strip() for t in (only if isinstance(only, (list, tuple)) or OmegaConf.is_list(only) else str(only).split(",")) if str(t).strip()]
         requested_tasks = [t for t in requested_tasks if t.dataset_config in only]
-        print(f"[Config] tasks_only: {[t.dataset_config for t in requested_tasks]}")
 
     # get list of tasks:
     tasks: list[fev.Task] = []
+    missing: list[str] = []      # no local snapshot in FEV_BENCH_REPO
     for task in requested_tasks:
         task.dataset_path = str(fev_repo)
         try:
             task.load_full_dataset()
             tasks.append(task)
         except Exception:
-            warnings.warn(
-                f"[Data] Skipping task '{task.dataset_config}': no local snapshot at "
-                f"{fev_repo / (task.dataset_config or "")}"
-            )
-    print(
-        f"[Config] Running {len(tasks)} of {len(benchmark.tasks)} FEV tasks "
-        f"(requested {len(requested_tasks)}, missing {len(requested_tasks) - len(tasks)})"
-    )
+            missing.append(str(task.dataset_config))
 
     # set expe parameters:
     use_covariates     = bool(OmegaConf.select(cfg, "use_covariates", default=True))
     use_static_covariates = bool(
         OmegaConf.select(cfg, "use_static_covariates", default=False)
     )
-    print(
-        f"[Config] use_covariates={use_covariates} "
-        f"use_static_covariates={use_static_covariates}"
-    )
+    past_only = bool(getattr(cfg, "past_only", False))
+    as_univariate = bool(getattr(cfg, "to_univariate", True))
+
+    auto_context = str(OmegaConf.select(cfg, "context_length", default="auto")).lower() in ("auto", "none")
+    tasks_line = f"{len(tasks)} / {len(benchmark.tasks)}"
+    if only:
+        tasks_line += " (tasks_only)"
+    if missing:
+        tasks_line += f" · missing locally: {report.names(missing)}"
+    report.header(f"TS-ICL on fev-bench · {model_path.name}", [
+        ("context",    f"{context_length}{' (auto)' if auto_context else ''} · detrend {model.detrend_threshold}"
+                       f" · constant std → 1 {model.constant_std_to_one}"),
+        ("inference",  report.inference_line(model.inference, inference)),
+        ("tta",        report.tta_line(OmegaConf.select(cfg, "tta", default="lite"),
+                                       [k for k in tta_mod.KEYS if tta[k]])),
+        ("covariates", "off (to_univariate: each target variate alone)" if as_univariate else
+                       f"{'on' if use_covariates else 'off'} (static {'on' if use_static_covariates else 'off'}, "
+                       f"past_only {'on' if past_only else 'off'})"),
+        ("tasks",      tasks_line),
+        ("results",    str(output_path.relative_to(Path.cwd()) if output_path.is_relative_to(Path.cwd())
+                           else output_path)),
+    ])
 
     out_csv = output_path / "fevbench_tsicl.csv"
 
     summaries = []
 
-    # Iterate over all datasets with progress logging
-    for task_idx, task in enumerate(tasks, 1):
-        task_label = task.dataset_config or task.task_name or f"task_{task_idx}"
-        
-        print(f"\n{'#' * 60}")
-        print(f"# Task {task_idx}/{len(tasks)}: {task_label} (horizon={task.horizon})")
-        print(f"{'#' * 60}")
+    # Iterate over all datasets, one line each (report.py)
+    labels = [str(t.dataset_config or t.task_name or f"task_{i}") for i, t in enumerate(tasks, 1)]
+    progress = report.TaskReport(labels)
+    for task_idx, (task, task_label) in enumerate(zip(tasks, labels), 1):
 
         try:
             predictions_per_window, inference_time, extra_info = run_tsicl_experiment(
                 task                  = task,
                 model                 = model,
                 output_dir            = output_path,
-                as_univariate         = bool(getattr(cfg, "to_univariate", True)),
+                as_univariate         = as_univariate,
                 batch_size            = getattr(cfg, "batch_size", 64),
                 max_context_length    = context_length,
                 use_covariates        = use_covariates,
                 use_static_covariates = use_static_covariates,
-                past_only             = bool(getattr(cfg, "past_only", False)),
+                past_only             = past_only,
                 quantile_levels       = list(
                     getattr(cfg, "quantiles", [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
                 ),
@@ -605,11 +624,12 @@ def main(cfg : DictConfig):
             )
 
         except Exception as e:
-            print(f"ERROR: Failed to run experiment for {task_label}: {e}")
             import traceback
             traceback.print_exc()
+            progress.fail(task_idx, task_label, e)
             continue
-        
+
+        stats = report.pop_stats(extra_info)
         evaluation_summary = task.evaluation_summary(
             predictions_per_window,
             model_name       = "TS-ICL v2",
@@ -636,7 +656,7 @@ def main(cfg : DictConfig):
             "WQL",
             "inference_time_s"
         ]]
-        print(metrics.iloc[-1])
+        progress.task(task_idx, task_label, evaluation_summary, stats, inference_time)
 
         metrics = metrics.sort_values(
             by=["task_name"],
@@ -658,6 +678,10 @@ def main(cfg : DictConfig):
         
         metrics.to_csv(out_csv)
 
+    progress.footer()
+    if not progress.done:
+        return
+
     shutil.copy(output_path / "all_metrics.csv", leaderboard_path / "tsicl_v2.csv")
     
     less_than_100_tasks = [
@@ -673,17 +697,13 @@ def main(cfg : DictConfig):
             baseline_model = "Seasonal Naive"
         )
         df_bench.to_csv( output_path / "leaderboard.csv" )
-        print(df_bench.head())
+        report.leaderboard(df_bench, model_name="TS-ICL v2")
+        print(f"\nResults: {out_csv} · {output_path / 'leaderboard.csv'}")
     except ValueError as e:
-        warnings.warn(
-            f"[Leaderboard] Skipped the comparison to the fev baselines: {e}\n"
-            f"[Leaderboard] Put the baselines' summaries (e.g. 'Seasonal Naive') in {leaderboard_path} to build it. "
-            f"The metrics of TS-ICL are in {output_path / 'all_metrics.csv'}"
-        )
-
-    print(f"\n{'#'*60}")
-    print(f"# All {len(tasks)} task(s) completed!")
-    print(f"{'#'*60}")
+        reason = str(e).splitlines()[0].split(". ")[0][:100]
+        print(f"\nLeaderboard skipped ({reason}). It needs the baselines' summaries (e.g. 'Seasonal Naive') and "
+              f"one file per model in {leaderboard_path}")
+        print(f"Results: {out_csv}")
 
 
 if __name__ == "__main__":

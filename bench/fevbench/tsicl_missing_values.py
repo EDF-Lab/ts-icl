@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import cast
 import os
 import sys
-import warnings
 from pathlib import Path
 from time import time
 from unittest.mock import patch
@@ -23,8 +22,11 @@ import fev
 import torch
 from einops import rearrange
 
-sys.path.insert(0, os.getcwd())
+# root of the repo, for `bench` (whatever the working directory):
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from bench import inference_options
+from bench.fevbench.utils import report
 from bench.fevbench.utils.missing_values import apply_pointwise_mask, derive_series_rng
 from tsicl.pipeline import TSICL
 
@@ -214,26 +216,29 @@ def _predict_window_missing(
     quantile_levels: list[float],
     max_context_length: int,
     batch_size: int = 64,
-    device_map: str = "cuda"
+    device_map: str = "cuda",
+    stats: dict | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return (quantiles[N, T, Q], means[N, T]) for a single FEV window."""
+    """Return (quantiles[N, T, Q], means[N, T]) for a single FEV window. `stats["unobserved"]` counts the series
+    with no observed value after masking (forecast 0)."""
     
     # alloc some space:
     list_quantiles, list_means = [],[]
 
-    # loop through all the inputs:
-    for batch in batchify(inputs, batch_size=batch_size):
+    # the pipeline sizes and groups the batches itself under a token budget: hand it the whole window then
+    chunk = inference_options.chunk(model.inference_options, batch_size)
+    for batch in batchify(inputs, batch_size=chunk):
 
-        not_full_nans = np.array(
-            [(~torch.Tensor(x["target"]).squeeze(-1).isnan()).sum(0) > 0 for x in batch]
-        )
-        batch_clean = [x for x in batch if (~torch.Tensor(x["target"]).isnan()).sum(0) > 0]
-
-        try:
-            # model inference:
+        # series left with no observed value after masking get a zero forecast
+        observed = np.array([bool((~torch.as_tensor(x["target"]).isnan()).any()) for x in batch])
+        if stats is not None:
+            stats["unobserved"] = stats.get("unobserved", 0) + int((~observed).sum())
+        c = torch.as_tensor(batch[0]["target"]).shape[-1]
+        batch_q = torch.full((len(batch), c, horizon, len(quantile_levels)), float("nan"))
+        if observed.any():
             with torch.no_grad():
-                _, batch_q = model.forecast(
-                        inputs            = batch_clean,
+                _, q_obs = model.forecast(
+                        inputs            = [x for x, o in zip(batch, observed) if o],
                         prediction_length = horizon,
                         batch_size        = batch_size,
                         quantile_levels   = quantile_levels,
@@ -242,27 +247,14 @@ def _predict_window_missing(
                         denormalize       = True,
                         squeeze_output    = False
                 )
-                # since fev tasks are homogenous, we can safely stack the list of tensors into a single tensor
-                if isinstance(batch_q, list):
-                    batch_q = torch.stack(batch_q, dim=0) # (b c t q)
-                if len(batch_q) < len(batch):
-                    output = np.nan * torch.ones((len(batch), *batch_q.shape[1:]))
-                    output[not_full_nans] = batch_q.clone()
-                    batch_q = output.clone()
-                assert isinstance(batch_q, torch.Tensor)
+            # since fev tasks are homogenous, we can safely stack the list of tensors into a single tensor
+            if isinstance(q_obs, list):
+                q_obs = torch.stack(q_obs, dim=0) # (b c t q)
+            batch_q[torch.from_numpy(observed)] = q_obs.float().cpu()
+        batch_q = torch.nan_to_num(batch_q, nan=0.0)
 
-                # 
-                bs, c, t, q = batch_q.shape
-                batch_q = rearrange(batch_q, "b c t q -> (b c t) q")
-                all_nans_mask = (~batch_q.isnan()).sum(-1) == 0 # (b,)
-                batch_q[all_nans_mask] = 0.0
-                batch_q = rearrange(batch_q, "(b c t) q -> b c t q", b=bs,t=t,c=c)
-
-                quantiles_np = batch_q.cpu().numpy() # (bs, num_variates, horizon, num_quantiles)
-                mean_np = quantiles_np.mean(axis=-1, keepdims=False) # (bs, num_variates, horizon)
-
-        finally:
-            sys.stderr = sys.stderr
+        quantiles_np = batch_q.numpy()                 # (bs, num_variates, horizon, num_quantiles)
+        mean_np = quantiles_np.mean(axis=-1)           # (bs, num_variates, horizon)
 
         # append all forecasts:
         list_quantiles.append(quantiles_np)
@@ -277,7 +269,7 @@ def _predict_window_missing(
 
 def run_tsicl_experiment_missing(
     task,
-    model_path: Path | str,
+    model: TSICL,
     masking_ratio: float,
     task_idx: int,
     base_seed: int,
@@ -300,18 +292,12 @@ def run_tsicl_experiment_missing(
     assert output_dir is not None
     Path(output_dir).mkdir(exist_ok=True)
     
-    # instantiate model:
-    print("  Initializing model pipeline...")
-    model = TSICL(
-        model_path          = model_path,
-        allow_auto_download = False
-    )
-
     inference_time = 0.0
     predictions_per_window = []
     nb_samples = 0
 
     # loop through all windows:
+    stats: dict = {}     # for the console report only (report.py)
     for window_idx, window in enumerate(task.iter_windows()):
         
         # prepare data (chronos2 utils):
@@ -327,6 +313,8 @@ def run_tsicl_experiment_missing(
             )
         )
         
+        stats.setdefault("series_per_window", len(inputs))
+
         num_variates: int = len(target_columns) + len(past_dynamic_columns) + len(known_dynamic_columns)
         if batch_size < num_variates:
             batch_size = num_variates
@@ -340,7 +328,8 @@ def run_tsicl_experiment_missing(
             quantile_levels       = quantile_levels,
             max_context_length    = max_context_length,
             batch_size            = batch_size,
-            device_map            = device_map
+            device_map            = device_map,
+            stats                 = stats
         )
         inference_time += time() - t0
         nb_samples += len(quantiles_np)
@@ -383,8 +372,16 @@ def run_tsicl_experiment_missing(
             "quantile_levels"       : quantile_levels,
             "use_covariates"        : use_covariates,
             "use_static_covariates" : use_static_covariates,
+            "masking_ratio"         : masking_ratio,
+            "inference"             : dict(model.inference_options),
         },
-        "nb_samples" : nb_samples
+        "nb_samples" : nb_samples,
+        report.REPORT_KEY : {
+            "series_per_window" : stats.get("series_per_window"),
+            "covariates"        : None,
+            "notes"             : [f"{stats['unobserved']} series with no observed value after masking, forecast 0"]
+                                  if stats.get("unobserved") else [],
+        },
     }
     return predictions_per_window, inference_time, extra_info
 
@@ -421,6 +418,22 @@ def main(cfg : DictConfig):
     assert config_path.exists()
 
     # get masking ratios:
+    # model, built once for every task and ratio (bench/inference_options.py: preset and option overrides):
+    print("Loading the model...", flush=True)
+    model = TSICL(
+        model_path          = model_path,
+        allow_auto_download = False,
+        detrend_threshold   = OmegaConf.select(cfg, "detrend_threshold", default="auto"),     # type: ignore
+        constant_std_to_one = OmegaConf.select(cfg, "constant_std_to_one", default="auto"),   # type: ignore
+        **inference_options.read(cfg),
+    )
+
+    # context length: `auto` = the longest the checkpoint supports, an int is capped at it:
+    context_length = OmegaConf.select(cfg, "context_length", default="auto")
+    if context_length is None or str(context_length).lower() == "auto":
+        context_length = model.max_context_length
+    context_length = min(int(context_length), model.max_context_length)
+
     masking_ratios = list(
         OmegaConf.select(cfg, "masking_ratios", default=DEFAULT_MASKING_RATIOS)
     )
@@ -434,32 +447,43 @@ def main(cfg : DictConfig):
     )
 
     # get list of tasks:
-    tasks: list[fev.Task] = []
-    for task in requested_tasks:
+    # (position in the benchmark, task): the masks are seeded by the position, so a task missing locally does not
+    # change the masks of the others
+    tasks: list[tuple[int, fev.Task]] = []
+    missing: list[str] = []      # no local snapshot in FEV_BENCH_REPO
+    for position, task in enumerate(requested_tasks, 1):
         task.dataset_path = str(fev_repo)
         try:
             task.load_full_dataset()
-            tasks.append(task)
-        except:            
-            warnings.warn(
-                f"[Data] Skipping task '{task.dataset_config}': no local snapshot at "
-                f"{fev_repo / (task.dataset_config or '')}"
-            )
-    print(
-        f"[Config] Running {len(tasks)} of {len(benchmark.tasks)} FEV tasks "
-        f"(requested {len(requested_tasks)}, missing {len(requested_tasks) - len(tasks)})"
-    )
+            tasks.append((position, task))
+        except Exception:
+            missing.append(str(task.dataset_config))
 
     # set expe parameters:
     use_covariates     = bool(OmegaConf.select(cfg, "use_covariates", default=False))
     use_static_covariates = bool(
         OmegaConf.select(cfg, "use_static_covariates", default=False)
     )
-    print(
-        f"[Config] use_covariates={use_covariates} "
-        f"use_static_covariates={use_static_covariates}"
-    )
 
+    auto_context = str(OmegaConf.select(cfg, "context_length", default="auto")).lower() in ("auto", "none")
+    tasks_line = f"{len(tasks)} / {len(benchmark.tasks)}"
+    if missing:
+        tasks_line += f" · missing locally: {report.names(missing)}"
+    report.header(f"TS-ICL on fev-bench with missing values · {model_path.name}", [
+        ("missing",    ", ".join(f"{int(round(float(r) * 100))}%" for r in masking_ratios)
+                       + f" of the context, pointwise (seed {base_seed})"),
+        ("context",    f"{context_length}{' (auto)' if auto_context else ''} · detrend {model.detrend_threshold}"
+                       f" · constant std → 1 {model.constant_std_to_one}"),
+        ("inference",  report.inference_line(model.inference, dict(model.inference_options))),
+        ("tta",        "lite: sort_quantiles, clip_nonneg, round_int (TSICL.forecast default)"),
+        ("covariates", "off (to_univariate: each target variate alone)"),
+        ("tasks",      tasks_line),
+        ("results",    str(output_path.relative_to(Path.cwd()) if output_path.is_relative_to(Path.cwd())
+                           else output_path)),
+    ])
+
+    labels = [str(t.dataset_config or t.task_name or f"task_{i}") for i, t in tasks]
+    per_ratio: list[tuple[int, report.TaskReport]] = []
 
     for ratio in masking_ratios:
         ratio = float(ratio)
@@ -469,26 +493,23 @@ def main(cfg : DictConfig):
 
         summaries = []
 
-        # Iterate over all datasets with progress logging
-        for task_idx, task in enumerate(tasks, 1):
-            task_label = task.dataset_config or task.task_name or f"task_{task_idx}"
-            
-            
-            print(f"\n{'#' * 60}")
-            print(f"# Task {task_idx}/{len(tasks)}: {task_label} (horizon={task.horizon})")
-            print(f"{'#' * 60}")
+        # one line per task (report.py)
+        print(f"── {ratio_pct}% missing " + "─" * 40, flush=True)
+        progress = report.TaskReport(labels)
+        per_ratio.append((ratio_pct, progress))
+        for run_idx, ((task_idx, task), task_label) in enumerate(zip(tasks, labels), 1):
 
             try:
                 predictions_per_window, inference_time, extra_info = run_tsicl_experiment_missing(
                     task                  = task,
-                    model_path            = model_path,
+                    model                 = model,
                     output_dir            = output_path,
                     masking_ratio         = ratio,
                     task_idx              = task_idx,
                     base_seed             = base_seed,
                     as_univariate         = True,
                     batch_size            = getattr(cfg, "batch_size", 64),
-                    max_context_length    = getattr(cfg, "context_length", 2048),
+                    max_context_length    = context_length,
                     use_covariates        = use_covariates,
                     use_static_covariates = use_static_covariates,
                     quantile_levels       = list(
@@ -497,10 +518,12 @@ def main(cfg : DictConfig):
                 )
 
             except Exception as e:
-                print(f"ERROR: Failed to run experiment for {task_label}: {e}")
                 import traceback
                 traceback.print_exc()
+                progress.fail(run_idx, task_label, e)
                 continue
+
+            stats = report.pop_stats(extra_info)
 
             evaluation_summary = task.evaluation_summary(
                 predictions_per_window,
@@ -513,7 +536,7 @@ def main(cfg : DictConfig):
         
             # Show and save the results
             summary_df = pd.DataFrame(summaries)
-            summary_df.to_csv(output_path / "all_metrics.csv", index=False)
+            summary_df.to_csv(output_path / f"all_metrics_{ratio_pct}.csv", index=False)
 
             metrics = summary_df[[
                 "dataset_config",
@@ -527,7 +550,7 @@ def main(cfg : DictConfig):
                 "WQL",
                 "inference_time_s"
             ]]
-            print(metrics.iloc[-1])
+            progress.task(run_idx, task_label, evaluation_summary, stats, inference_time)
 
             metrics = metrics.sort_values(
                 by=["task_name"],
@@ -549,9 +572,12 @@ def main(cfg : DictConfig):
             
             metrics.to_csv(out_csv)
 
-        print(f"\n{'#'*60}")
-        print(f"# All {len(tasks)} task(s) completed!")
-        print(f"{'#'*60}")
+        progress.footer(f"Done ({ratio_pct}% missing)")
+        print(f"Results: {out_csv}\n", flush=True)
+
+    # the masking ratios side by side
+    if len(per_ratio) > 1:
+        report.ratios(per_ratio)
     
 
 
