@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/logo-tsicl.jpeg" alt="TS-ICL architecture" width="30%" />
 </div>
 
-# TS-ICL: a Time-Indexed Foundation Model for Time Series Forecasting & Imputation via In-Context Learning
+# TS-ICL: a Time-Indexed Foundation Model for Time Series Forecasting, Classification & Imputation via In-Context Learning
 
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg)](https://arxiv.org/abs/2606.05878)
@@ -10,7 +10,7 @@
 [![test](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml/badge.svg)](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/)
 
-**TS-ICL papers:** v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - **v2** &rarr; [Technical report]()
+**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; Technical report, *soon***
 
 **TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
@@ -102,13 +102,13 @@ A single checkpoint (`tsicl-v2.ckpt`) contains two specialised components — on
 TS-ICL is highly competitive with the best forecasting foundation models, while being **fast** at inference. TS-ICL  **efficiently leverages covariate** (when relevant) and is also **robust to sparse look-back windows**.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/fevbench-v2.png" alt="fev-bench results" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fevbench-v2.png" alt="fev-bench results" width="80%" />
 </div>
 
 *Example — day-ahead electricity prices (fev-bench `epf_de`, `epf_pjm`), forecast with and without the load and generation forecasts as known covariates:*
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/forecast-epf-covariates.png" alt="Electricity price forecasts with and without covariates" width="90%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/forecast-epf-covariates.png" alt="Electricity price forecasts with and without covariates" width="90%" />
 </div>
 
 
@@ -117,13 +117,13 @@ TS-ICL is highly competitive with the best forecasting foundation models, while 
 TS-ICL achieves **state-of-the-art imputation** across 132 univariate and 24 covariate-aware tasks, outperforming the best tabular foundation model baseline while being **~50× faster** at inference.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/fm-impute-bench-v2.png" alt="fm-impute-bench results" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/fm-impute-bench-v2.png" alt="fm-impute-bench results" width="80%" />
 </div>
 
 *Example — a missing week of regional wind power, imputed with and without wind speed as a covariate (NMAE 0.21 vs 0.40, median over 60 weeks):*
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/impute-wind-long-gap.png" alt="A missing week of wind power imputed with and without wind speed" width="90%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/impute-wind-long-gap.png" alt="A missing week of wind power imputed with and without wind speed" width="90%" />
 </div>
 
 
@@ -132,13 +132,13 @@ TS-ICL achieves **state-of-the-art imputation** across 132 univariate and 24 cov
 With the network **frozen**, TS-ICL classifies time series from the pooled hidden states of its imputer, combined with MiniRocket features and a kernel ridge classifier tuned by exact leave-one-out. On the **UCR archive** (112 datasets, 30 resamples), it reaches **89.3% mean accuracy** and the **best mean rank among 32 classifiers**.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/cls-acc-vs-time.png" alt="UCR classification: error vs compute time" width="70%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/cls-acc-vs-time.png" alt="UCR classification: error vs compute time" width="70%" />
 </div>
 
 *Example — t-SNE maps of two UCR gesture datasets, coloured by class: raw series, MiniRocket and TS-ICL representations (5-NN: accuracy of the 5 nearest neighbours in the map):*
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/v2/docs/contents/cls-tsne.png" alt="t-SNE maps of TS-ICL representations on two UCR gesture datasets" width="80%" />
+  <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/cls-tsne.png" alt="t-SNE maps of TS-ICL representations on two UCR gesture datasets" width="80%" />
 </div>
 
 ---
