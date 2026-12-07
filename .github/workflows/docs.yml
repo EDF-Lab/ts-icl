@@ -2,7 +2,16 @@ name: Documentation
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
+  pull_request:
+    branches: [main, v2]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy built HTML to GitHub Pages (gh-pages)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -14,14 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      
+
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      TSICL_DOCS_BRANCH: ${{ github.head_ref || github.ref_name }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-      
+
       - name: Install uv
         uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
 
@@ -33,21 +43,29 @@ jobs:
 
       - name: Install pandoc
         run: sudo apt-get update && sudo apt-get install -y pandoc
-  
+
       - name: Run notebook preparation script (path fix)
         run: |
           chmod +x docs/src/prepare_ressources.sh
           ./docs/src/prepare_ressources.sh
-   
+
       - name: Build HTML documentation
         run: uv run sphinx-build -b html docs docs/build/html
 
+      - name: Upload built HTML documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsicl-docs-html
+          path: docs/build/html
+
       - id: deployment
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
         uses: sphinx-notes/pages@v3
         with:
           publish: false
-      
+
       - name: Deploy to GitHub Pages
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

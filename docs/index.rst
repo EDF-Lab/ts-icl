@@ -1,6 +1,6 @@
-======================================================================================
+==========================================================================================
 TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context Learning
-======================================================================================
+==========================================================================================
 
 .. |arXiv| image:: https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg
    :target: https://arxiv.org/abs/2606.05878
@@ -17,15 +17,16 @@ TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context
 
 |arXiv| |PyPI| |test| |Python|
 
-TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies forecasting and imputation in a single zero-shot architecture, requiring no task-specific training or fine-tuning.
+TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies forecasting, imputation, and representation-based classification in a single time-indexed architecture, requiring no task-specific training or fine-tuning.
 
 .. toctree::
-    :maxdepth: 1 
+    :maxdepth: 1
     :hidden:
 
     Quickstart <README_quickstart>
     Forecasting <pages/01_get_started_forecasting>
     Imputation <pages/02_get_started_imputation>
+    Classification <pages/03_get_started_classification>
     API Reference </autoapi/index.rst>
 
 .. raw:: html
@@ -34,7 +35,7 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
         .bd-main .bd-content .bd-article-container{
             max-width:80%;
         }
-        .vertical-legend-timestep,  
+        .vertical-legend-timestep,
         .vertical-legend-customer {
             writing-mode: vertical-rl;
             text-orientation: mixed;
@@ -57,7 +58,7 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
 
    <br>
 
-.. grid:: 1 1 1 4
+.. grid:: 1 1 2 5
     :gutter: 2 2 2 2
 
     .. grid-item-card::
@@ -115,6 +116,24 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
             To the imputation quickstart
 
     .. grid-item-card::
+        :img-top: _static/classify-ucr_nolegend.png
+        :text-align: center
+
+        Classification
+        ^^^
+
+        Check out the TS-ICL classification guide.
+
+        +++
+
+        .. button-ref:: pages/03_get_started_classification
+            :expand:
+            :color: secondary
+            :click-parent:
+
+            To the classification quickstart
+
+    .. grid-item-card::
         :img-top: _static/index_api.svg
         :text-align: center
 
@@ -134,7 +153,7 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
             To the reference guide
 
 .. raw:: html
-   
+
    <br>
 
 **Paper:** `TS-ICL: A Flexible Time-Indexed Foundation Model for Time

@@ -5,12 +5,13 @@ that its linear kernel has a diagonal of about 1; for multivariate series a bloc
 per-channel kernels. Kernels of several blocks are mixed by weighted averages:
 
 The three modes, representations (a), (b), (c) of the TS-ICL v2 technical report:
-    last         (a) the last layer's mean token alone (the usual frozen-embedding baseline)
-    combined     (b) combined layers: TS = (dG * G + dP * P + a_weight * dA * A) / (dG + dP + a_weight * dA)
-                 (d = block dimension)
-    auto         (c) combined layers + random convolutions: C = (TS + MiniRocket) / 2, unless one of G, P, A,
-                 MiniRocket or TS alone has a leave-one-out training accuracy higher by at least max(3 series, 5 % of
-                 the training set): then that one (default; the choice is in `pick_`)
+
+- ``last``: (a) the last layer's mean token alone (the usual frozen-embedding baseline)
+- ``combined``: (b) combined layers: ``TS = (dG * G + dP * P + a_weight * dA * A) / (dG + dP + a_weight * dA)``
+  (``d`` = block dimension)
+- ``auto``: (c) combined layers + random convolutions: ``C = (TS + MiniRocket) / 2``, unless one of ``G``, ``P``, ``A``,
+  ``MiniRocket`` or ``TS`` alone has a leave-one-out training accuracy higher by at least ``max(3 series, 5 % of
+  the training set)``: then that one (default; the choice is in ``pick_``)
 
 The only fitted parts are the scalers, MiniRocket's quantiles and the ridge; alpha and the ``auto`` choice use the
 exact leave-one-out on the training set. The test set is never used for any choice.

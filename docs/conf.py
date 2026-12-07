@@ -6,23 +6,27 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import shutil
-
 # -- Path setup --------------------------------------------------------------
-sys.path.insert(0, os.path.abspath(".."))
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
+sys.path.insert(0, str(ROOT_DIR / "src"))
 
-tsicl_path = str(Path.cwd().parent / "src/tsicl")
-
+tsicl_path = str(ROOT_DIR / "src" / "tsicl")
 print(tsicl_path)
 
-project = 'TS-ICL'
+about: dict[str, str] = {}
+with open(ROOT_DIR / "src" / "tsicl" / "__about__.py", encoding="utf-8") as _f:
+    exec(_f.read(), about)
+
+project = "TS-ICL"
 copyright = f"{datetime.now().year}, EDF"
-author = 'Etienne Le Naour (EDF), Tahar Nabil (EDF), Adrien Petralia (EDF)'
-release = '0.1.0'
+author = "Etienne Le Naour (EDF), Tahar Nabil (EDF), Nicolas Vautier (EDF), Adrien Petralia (EDF)"
+release = about.get("__version__", "0.2.1")
+
+GITHUB_BRANCH = os.environ.get("TSICL_DOCS_BRANCH", "main")
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
-
 
 extensions = [
     "autoapi.extension",
@@ -34,17 +38,22 @@ extensions = [
     "sphinx_design",
     "alabaster",
     "myst_parser",
-    "sphinx_design",
     "nbsphinx",          # renders .ipynb files
     "nbsphinx_link",     # allows notebooks outside source root
     "sphinxcontrib.lightbox2",
 ]
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+# Exclude build outputs and docs/src/ copies (rendered via docs/pages/*.nblink)
+exclude_patterns = ["_build", "build", "src", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
 
+# Pre-executed notebooks are committed with outputs; never re-execute in CI
+nbsphinx_execute = "never"
 
-# language = "fr"
+suppress_warnings = [
+    "myst.header",
+    "design.card_legacy",
+]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
@@ -71,13 +80,12 @@ autoapi_keep_files = True
 autoapi_generate_api_docs = True
 
 autoapi_options = [
-    "members",  # Public members
-    "undoc-members",  # Undocumented members
-    # "private-members",    # Private members
-    "special-members",  # Special members (e.g., __init__)
-    "inherited-members",  # Inherited members (e.g., parent class)
-    "imported_members",  # Imported members
-    "show-module-summary",  # Module summary at the top of page
+    "members",             # Public members
+    "undoc-members",       # Undocumented members
+    "special-members",     # Special members (e.g., __init__)
+    "inherited-members",   # Inherited members (e.g., parent class)
+    "imported_members",    # Imported members
+    "show-module-summary", # Module summary at the top of page
 ]
 
 napoleon_google_docstring = True
@@ -94,7 +102,6 @@ html_theme_options = {
         "**": ["page-toc"],
         "index": [],
     },
-    # "navbar_align": "left"
 }
 
 html_css_files = ["custom.css"]
@@ -103,15 +110,16 @@ html_sidebars = {"**": [], "autoapi/index": ["sidebar-nav-bs"]}
 
 pygments_style = "sphinx"
 
-def replace_licence_by_abs_path(content):
-    return content.replace('(LICENSE)', '(https://github.com/EDF-Lab/ts-icl/blob/main/LICENSE)')
 
-def replace_nb_paths_by_abs_path(content):
-    return content.replace('(notebooks/', '(https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/')
+def replace_licence_by_abs_path(content: str) -> str:
+    return content.replace("(LICENSE)", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/LICENSE)")
 
 
+def replace_nb_paths_by_abs_path(content: str) -> str:
+    return content.replace("(notebooks/", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/notebooks/")
 
-def prepare_readme_cut_for_main_page(content):
+
+def prepare_readme_cut_for_main_page(content: str) -> str:
     parts = content.split("## Installation", 1)
     if len(parts) > 1:
         content = "## Installation" + parts[1]
@@ -119,7 +127,8 @@ def prepare_readme_cut_for_main_page(content):
     content = replace_nb_paths_by_abs_path(content)
     return content
 
-def prepare_readme_cut_for_quickstart_page(content):
+
+def prepare_readme_cut_for_quickstart_page(content: str) -> str:
     parts = content.split("**Paper:**", 1)
     if len(parts) > 1:
         content = "# Quickstart\n\n\n**Paper:**" + parts[1]
@@ -133,25 +142,17 @@ def setup(app):
     Auto-syncs Markdown files from the repository root to the Sphinx source directory
     before compilation. Enforces the 'Docs as Code' Mirror Architecture.
     """
-    
-    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    print(f"\n[Auto-Sync] Building documentation silently...")
+    print("\n[Auto-Sync] Building documentation silently...")
 
     filename = "README.md"
+    rm_path = ROOT_DIR / filename
+    dst_rm_main_path = Path(app.srcdir) / filename
+    dst_rm_quickstart_path = Path(app.srcdir) / "README_quickstart.md"
 
-    rm_path = os.path.join(root_dir, filename)
-    dst_rm_main_path = os.path.join(app.srcdir, filename)
-    dst_rm_quickstart_path = os.path.join(app.srcdir, filename.replace('.md', '_quickstart.md'))
-    
-    with open(rm_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    
+    content = rm_path.read_text(encoding="utf-8")
+
     main_content = prepare_readme_cut_for_main_page(content)
     quickstart_content = prepare_readme_cut_for_quickstart_page(content)
-    
-    contents = [main_content, quickstart_content]
-    outpaths = [dst_rm_main_path, dst_rm_quickstart_path]
 
-    for content, dst_path in zip(contents, outpaths):
-        with open(dst_path, 'w', encoding='utf-8') as f:
-            f.write(content)
+    for text, dst_path in ((main_content, dst_rm_main_path), (quickstart_content, dst_rm_quickstart_path)):
+        dst_path.write_text(text, encoding="utf-8")
