@@ -14,73 +14,14 @@ from hydra.utils import instantiate
 from .model.network import TSICLNetwork
 from .utils import batchify, complete_nans, make_grid
 from .utils.cov_repair import repair_covariates
-from .utils.data_adapter import validate_covar_inputs, validate_target_inputs
-from .utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler, LinearDetrender
+from .utils.data_adapter import check_dict_covariate_lengths, validate_covar_inputs, validate_target_inputs
+from .utils.inference import (
+    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, cast_for_inference,
+    cpu_token_budget, resolve_inference,
+)
+from .utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler, LinearDetrender, znorm_nan
+from .utils.tta import pipeline_options as resolve_tta
 from .utils.task_utils import prepare_context_tensors
-
-
-INFERENCE_DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
-AUTO_TOKEN_BUDGET = 2 ** 22
-_KEEP_FP32 = ("NeRFEncoding", "MultiScaleNeRFEncoding", "GaussianEncoding", "RotaryEmbedding")
-
-
-def _znorm_nan(
-    x: torch.Tensor,
-    min_std: float | None = None,
-    eps: float = 1e-7
-) -> torch.Tensor:
-    """z-normalization of covariates `(bs, C, T, 1)` along time, ignoring NaN (unobserved values)."""
-    mean = torch.nanmean(x, dim=-2, keepdim=True)
-    var = torch.nanmean((x - mean) ** 2, dim=-2, keepdim=True)
-    std = torch.sqrt(torch.nan_to_num(var, nan=0.0)) + eps
-    if min_std is not None:
-        std = torch.where(std < min_std, torch.ones_like(std), std)
-    return (x - torch.nan_to_num(mean, nan=0.0)) / std
-
-
-def _cast_for_inference(
-    model: torch.nn.Module,
-    dtype: torch.dtype
-) -> None:
-    """Cast `model` in place as at training (`cast_model`), plus the output projection of the
-    head in fp32 with its input upcast: the quantiles (and `sinh` after them) leave the model in
-    fp32 instead of being rounded to bf16 -- same weights, only the last rounding is gone."""
-    model.to(dtype)
-    for module in model.modules():
-        if type(module).__name__ in _KEEP_FP32:
-            module.float()
-    decoder = getattr(getattr(model, "tf_icl", None), "decoder", None)
-    if isinstance(decoder, torch.nn.Sequential) and isinstance(decoder[-1], torch.nn.Linear):
-        decoder[-1].float()
-        decoder[-1].register_forward_pre_hook(lambda _m, args: tuple(a.float() for a in args))
-
-
-def _check_dict_covariate_lengths(inputs, prediction_length: int) -> None:
-    """EDF-Lab/ts-icl issue #13: dictionary inputs whose past / future covariate lengths are wrong were accepted as
-    long as their sum matched context + horizon, turning declared future values into history. Every sample is now
-    checked on its own: each past covariate has the length of its target, each future covariate the horizon, and a
-    known-future covariate also has a history."""
-    if not (isinstance(inputs, list) and len(inputs) and isinstance(inputs[0], dict)):
-        return
-    for i, x in enumerate(inputs):
-        if "target" not in x:
-            continue
-        T = int(torch.as_tensor(np.asarray(x["target"], dtype=np.float32) if not torch.is_tensor(x["target"]) else x["target"]).shape[0])
-        past, future = x.get("past_covariates") or {}, x.get("future_covariates") or {}
-        for kind, covs, n in (("past_covariates", past, T), ("future_covariates", future, prediction_length)):
-            if not isinstance(covs, dict):
-                continue
-            for k, v in covs.items():
-                L = int((v if torch.is_tensor(v) else torch.as_tensor(np.asarray(v, dtype=np.float32))).shape[0])
-                if L != n:
-                    raise ValueError(
-                        f"sample {i}: {kind}['{k}'] has {L} values, expected {n} "
-                        f"({'the target history' if kind == 'past_covariates' else 'prediction_length'})"
-                    )
-        if isinstance(past, dict) and isinstance(future, dict):
-            orphans = [k for k in future if k not in past]
-            if orphans:
-                raise ValueError(f"sample {i}: future_covariates {orphans} have no history in past_covariates")
 
 
 class TSICL:
@@ -109,6 +50,34 @@ class TSICL:
         Specifies which version of the pre-trained model checkpoint to use when `model_path`
         is `None` or points to a non-existent file (and `allow_auto_download` is true).
         Checkpoints are downloaded from https://huggingface.co/taharnbl/TS-ICL.
+
+    inference : {'fast', 'legacy'}, default='fast'
+        Preset of the inference options below (`INFERENCE_PRESETS`); each option given overrides it.
+        `fast`: `precision='auto'`, `token_budget='auto'`, `group_ragged=True`, `nan_fill='duplicates'`.
+        `legacy`: the former inference, `precision='fp32'`, `token_budget=None`, `group_ragged=False`,
+        `nan_fill='batch'`.
+
+    precision : {'auto', 'fp32', 'bf16'}, optional
+        Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU).
+        Chosen once, when the model is loaded.
+
+    compile : bool, optional
+        `torch.compile` the networks (experimental).
+
+    token_budget : int, 'auto' or None, default: the preset's
+        Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`: 2^22 tokens on GPU (halved at
+        each CUDA out-of-memory error), half of the RAM on CPU (`cpu_token_budget`), chosen at each call from its
+        device. An int applies on any device.
+
+    group_ragged : bool, optional
+        Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
+
+    nan_fill : {'batch', 'duplicates'}, optional
+        Forecasting: NaNs of the context filled by observed values of the same series (`duplicates`), or dropped up
+        to the fewest NaNs of the batch (`batch`, the former behaviour: a forecast depends on its batch).
+
+    cov_repair : bool, optional
+        Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
     """
 
     # inference options
@@ -118,6 +87,8 @@ class TSICL:
     _compile_failed: bool = False
     token_budget: int | str | None = None
     _budget: int | None = None
+    _cpu_budget: int | None = None
+    _feature_cache = None              # tsicl.classification.FeatureCache of `classify`
     group_ragged: bool = False
     nan_fill: str = "batch"
     cov_repair: bool = False
@@ -130,12 +101,13 @@ class TSICL:
         allow_auto_download: bool = True,
         detrend_threshold: float | None | Literal["auto"] = "auto",
         constant_std_to_one: bool | str = "auto",
-        precision: Literal["fp32", "bf16"] = "fp32",
-        compile: bool = False,
-        token_budget: int | Literal["auto"] | None = None,
-        group_ragged: bool = False,
-        nan_fill: Literal["batch", "duplicates"] = "batch",
-        cov_repair: bool = False,
+        inference: Literal["fast", "legacy"] = "fast",
+        precision: Literal["auto", "fp32", "bf16"] | None = None,
+        compile: bool | None = None,
+        token_budget: int | Literal["auto", "preset"] | None = "preset",
+        group_ragged: bool | None = None,
+        nan_fill: Literal["batch", "duplicates"] | None = None,
+        cov_repair: bool | None = None,
         cov_min_span: int | None = None,
         hf_repo_id: str | None = None
     ):
@@ -148,12 +120,21 @@ class TSICL:
         # load model:
         self._load_model()
 
-        self._setup_inference(precision, compile, token_budget, group_ragged)
-        
-        if nan_fill not in ("batch", "duplicates"):
-            raise ValueError(f"nan_fill should be 'batch' or 'duplicates', received {nan_fill!r}")
-        self.nan_fill = nan_fill
-        self.cov_repair = bool(cov_repair)
+        # inference options: the preset, with the options given instead
+        o = resolve_inference(
+            inference, precision=precision, compile=compile, token_budget=token_budget, group_ragged=group_ragged,
+            nan_fill=nan_fill, cov_repair=cov_repair
+        )
+        if o["precision"] == "bf16" and not torch.cuda.is_available():
+            warn("TSICL(precision='bf16') without CUDA: about 10x slower than fp32 on CPU")
+        self.inference = str(inference).lower()
+        self.inference_options = o
+        self._setup_inference(o["precision"], o["compile"], o["token_budget"], o["group_ragged"])
+
+        if o["nan_fill"] not in ("batch", "duplicates"):
+            raise ValueError(f"nan_fill should be 'batch' or 'duplicates', received {o['nan_fill']!r}")
+        self.nan_fill = o["nan_fill"]
+        self.cov_repair = bool(o["cov_repair"])
         self.cov_min_span = cov_min_span
 
         self.detrend_threshold: float | None = (
@@ -319,7 +300,7 @@ class TSICL:
         self.inference_dtype = INFERENCE_DTYPES[precision]
         if self.inference_dtype != torch.float32:
             for model in (self.forecaster, self.imputer):
-                _cast_for_inference(model, self.inference_dtype)
+                cast_for_inference(model, self.inference_dtype)
 
         self.compile = bool(compile)
         self._compiled: Dict[int, Callable] = {}
@@ -338,6 +319,8 @@ class TSICL:
         self._budget: int | None = (
             None if token_budget is None else AUTO_TOKEN_BUDGET if token_budget == "auto" else int(token_budget)
         )
+        # `auto` on CPU: a share of the RAM (computed at the first call on CPU)
+        self._cpu_budget: int | None = None
         self.group_ragged = bool(group_ragged)
 
     def _call_model(self, model: TSICLNetwork, **kwargs):
@@ -357,11 +340,21 @@ class TSICL:
                 warn(f"torch.compile failed ({type(err).__name__}: {err}), eager mode from now on")
         return model(**kwargs)
 
+    def _active_budget(self) -> int | None:
+        """Token budget of the current call: `auto` is half of the RAM on CPU, the (CUDA) budget otherwise."""
+        device = getattr(self, "_device", None)
+        if self.token_budget == "auto" and device is not None and torch.device(device).type == "cpu":
+            if self._cpu_budget is None:
+                self._cpu_budget = cpu_token_budget()
+            return self._cpu_budget
+        return self._budget
+
     def _units_per_batch(self, tokens_per_unit: int, default: int) -> int:
         """Number of units (series, or samples of a joint forecast) per batch."""
-        if self._budget is None:
+        budget = self._active_budget()
+        if budget is None:
             return max(1, int(default))
-        return max(1, self._budget // max(1, int(tokens_per_unit)))
+        return max(1, budget // max(1, int(tokens_per_unit)))
 
     def _run_batches(
         self,
@@ -456,14 +449,16 @@ class TSICL:
         return int(np.abs(grid - 0.5).argmin())
 
     def _get_device(self, device: torch.device | str | None) -> torch.device:
+        """The device of a call (CPU without CUDA, else `device`, CUDA by default), kept for the token budget."""
 
         if not torch.cuda.is_available():
-            return torch.device("cpu")
-
-        if device is None:
-            return torch.device("cuda")
-
-        return torch.device(device)
+            device = torch.device("cpu")
+        elif device is None:
+            device = torch.device("cuda")
+        else:
+            device = torch.device(device)
+        self._device = device
+        return device
     
     # ---------------
     # ADAPTER UTILS
@@ -624,7 +619,8 @@ class TSICL:
                 series_c = imputed_lookback.to(series_c.device).squeeze(1)
                 # imputed_lookback has shape (b c t 1) with c=1
                 # (c is already in batch dim at this stage)
-            if isinstance(covariates, torch.Tensor) and covariates.isnan().any() and not self._cov_rows:
+            # (rows-mode checkpoints, v2, read NaN covariates as they are, but completing them is asked for here)
+            if isinstance(covariates, torch.Tensor) and covariates.isnan().any():
                 list_imputed_covar = []
                 for c in range(covariates.shape[-3]):
                     imputed_covariates, _ = self.impute(
@@ -755,7 +751,8 @@ class TSICL:
             )
 
         # optionally, use TS-ICL to fill missing values in the covariates:
-        if allow_auto_complete and isinstance(covariates, torch.Tensor) and covariates.isnan().any() and not self._cov_rows:
+        # (rows-mode checkpoints, v2, read NaN covariates as they are, but completing them is asked for here)
+        if allow_auto_complete and isinstance(covariates, torch.Tensor) and covariates.isnan().any():
             list_imputed_covar = []
             for c in range(covariates.shape[-3]):
                 imputed_covariates, _ = self.impute(
@@ -804,6 +801,10 @@ class TSICL:
         Encoder-level latent tokens of each series: the output of the Perceiver encoder (the `num_latents` latent
         tokens after its self-attention layers), before the in-context transformer. Token-level and unpooled.
 
+        .. deprecated::
+            `extract_latent` will be removed in a future release. For representations of time series (e.g.
+            classification), use `extract_features`.
+
         Unlike `extract_features`, which pools the hidden states of the imputer's in-context transformer for
         classification, this works with either network (`setting`), takes covariates and a prediction length, and
         keeps the pipeline's preprocessing (detrending and scaling as configured).
@@ -836,6 +837,13 @@ class TSICL:
             On CPU, in float32. With covariates, the tokens of the series only (the covariates' own tokens are
             dropped).
         """
+
+        warn(
+            "TSICL.extract_latent is deprecated and will be removed in a future release; use "
+            "TSICL.extract_features for representations of time series",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         if setting not in ["imputation", "forecasting"]:
             raise ValueError(
@@ -931,10 +939,11 @@ class TSICL:
         allow_auto_complete: bool = False,
         allow_covar_forecast: bool = False,
         squeeze_output: bool = True,
-        clip_nonnegative: bool = False,
-        integer_round: bool = False,
-        sign_flip: bool = False,
-        sort_quantiles: bool = False,
+        tta: Literal["none", "lite", "all"] | None = "lite",
+        clip_nonnegative: bool | None = None,
+        integer_round: bool | None = None,
+        sign_flip: bool | None = None,
+        sort_quantiles: bool | None = None,
     ) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]:
         """
         Forecast future values for the given time series.
@@ -1024,6 +1033,24 @@ class TSICL:
         squeeze_output : bool
             If `True` squeeze all unit dims in the outputs.
 
+        tta : {'none', 'lite', 'all'}, optional
+            Preset of model-free test-time adaptation (see `tsicl.utils.tta`), all off by default.
+            `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`.
+            Each option below, when given, overrides the preset.
+
+        clip_nonnegative : bool, optional
+            Quantiles clipped at 0 for the series whose observed context has no negative value.
+
+        integer_round : bool, optional
+            Quantiles rounded for the series whose observed context is integer-valued.
+
+        sign_flip : bool, optional
+            Forecast averaged with the mapped-back forecast of the negated series, its covariates negated too:
+            `y_q = (F_q(x) - F_{1-q}(-x)) / 2`. Twice the compute.
+
+        sort_quantiles : bool, optional
+            Quantiles of every step sorted (the quantile head can cross them), before the sign-flip average.
+
         Returns
         -------
         mean : torch.Tensor or List[torch.Tensor]
@@ -1042,7 +1069,7 @@ class TSICL:
                 f"arg `prediction_length` should be a positive ìnt, received {prediction_length} instead"
             )
 
-        _check_dict_covariate_lengths(inputs, prediction_length)
+        check_dict_covariate_lengths(inputs, prediction_length)
 
         device = self._get_device(device)
 
@@ -1052,6 +1079,10 @@ class TSICL:
             self.this_context_length = self.max_context_length
         else:
             self.this_context_length = min(self.max_context_length, context_length)
+
+        clip_nonnegative, integer_round, sign_flip, sort_quantiles = resolve_tta(
+            tta, clip_nonnegative, integer_round, sign_flip, sort_quantiles
+        )
 
         if self.cov_repair and isinstance(inputs, list) and len(inputs) and isinstance(inputs[0], dict):
             return self._forecast_cov_repaired(
@@ -1139,7 +1170,12 @@ class TSICL:
         point_estimator: Literal["mean", "median"] = "mean",
         allow_auto_complete: bool = False,
         replace_by_gt: bool = False,
-        squeeze_output: bool = True
+        squeeze_output: bool = True,
+        tta: Literal["none", "lite", "all"] | None = None,
+        clip_nonnegative: bool | None = None,
+        integer_round: bool | None = None,
+        sign_flip: bool | None = None,
+        sort_quantiles: bool | None = None,
     ) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]:
         """
         Impute missing values in the given time series.
@@ -1207,6 +1243,24 @@ class TSICL:
         squeeze_output : bool
             If `True` squeeze all unit dims in the outputs.
 
+        tta : {'none', 'lite', 'all'}, optional
+            Preset of model-free test-time adaptation, as in `forecast`, all off by default. `lite`: `sort_quantiles`,
+            `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`. Each option below, when given,
+            overrides the preset.
+
+        clip_nonnegative : bool, optional
+            Quantiles clipped at 0 for the series whose observed values have no negative value.
+
+        integer_round : bool, optional
+            Quantiles rounded for the series whose observed values are integer-valued.
+
+        sign_flip : bool, optional
+            Reconstruction averaged with the mapped-back reconstruction of the negated series, its covariates negated
+            too: `y_q = (F_q(x) - F_{1-q}(-x)) / 2`. Twice the compute.
+
+        sort_quantiles : bool, optional
+            Quantiles of every step sorted (the quantile head can cross them), before the sign-flip average.
+
         Returns
         -------
         mean : torch.Tensor or List[torch.Tensor]
@@ -1224,6 +1278,10 @@ class TSICL:
     
         pred_fn = self._rollout_i
 
+        clip_nonnegative, integer_round, sign_flip, sort_quantiles = resolve_tta(
+            tta, clip_nonnegative, integer_round, sign_flip, sort_quantiles
+        )
+
         mean, quantiles = self._predict_main(
             pred_fn             = pred_fn,
             inputs              = inputs,
@@ -1235,7 +1293,11 @@ class TSICL:
             denormalize         = denormalize,
             point_estimator     = point_estimator,
             allow_auto_complete = allow_auto_complete,
-            replace_by_gt       = replace_by_gt
+            replace_by_gt       = replace_by_gt,
+            clip_nonnegative    = clip_nonnegative,
+            integer_round       = integer_round,
+            sign_flip           = sign_flip,
+            sort_quantiles      = sort_quantiles,
         )
 
         if squeeze_output:
@@ -1291,19 +1353,29 @@ class TSICL:
         train_inputs,
         train_labels,
         test_inputs,
-        variant: Literal["auto", "combined", "last"] = "auto",
+        variant: Literal["auto", "combined", "last"] | List[str] = "auto",
         multivariate: Literal["cov", "ind"] = "cov",
+        max_cov: int = 24,
+        max_len: int | None = None,
         return_scores: bool = False,
+        return_info: bool = False,
         device: torch.device | str | None = None,
         random_state: int = 0,
+        cache_gb: float | None = 4.0,
+        stream_above_gb: float | None = 8.0,
     ):
         """
         Classify time series with the frozen imputer, without training the network.
 
         The imputer's hidden states are pooled into feature blocks (`extract_features`), and a
         kernel ridge classifier is fitted on the labelled `train_inputs`, its regularization chosen
-        by exact leave-one-out on them; `test_inputs` are never used for any choice. For several test
-        sets, or to inspect the fitted state, use `tsicl.classification.TSICLClassifier`.
+        by exact leave-one-out on them; `test_inputs` are never used for any choice.
+
+        The features of each series are kept in a cache of the pipeline (`cache_gb`), keyed by what
+        the model reads: later calls on the same series (other splits or resamples of a dataset,
+        other variants) do not extract them again. Several variants in one call share one
+        extraction. Multivariate collections whose features would not fit in memory
+        (`stream_above_gb`) are read channel by channel instead, only the kernels being kept.
 
         Parameters
         ----------
@@ -1312,37 +1384,68 @@ class TSICL:
             or a `(n, C, T)` array (multivariate, equal lengths; NaN are interpolated).
         train_labels : array-like of shape `(n_train,)`
             Labels of `train_inputs` (at least two classes).
-        variant : {'auto', 'combined', 'last'}, default='auto'
+        variant : {'auto', 'combined', 'last'} or a list of them, default='auto'
             `last`: mean token of the last layer; `combined`: kernel of the G, P and A blocks;
             `auto`: combined + MiniRocket features of the raw series (needs `aeon`), or one of them
-            alone when its leave-one-out accuracy is clearly higher.
+            alone when its leave-one-out accuracy is clearly higher. A list: the result of each
+            variant, in a dict keyed by variant.
         multivariate : {'cov', 'ind'}, default='cov'
             See `extract_features`; the covariates of each channel are chosen on `train_inputs`.
+        max_cov : int, default=24
+            Covariates per channel in `cov` mode.
+        max_len : int, optional
+            Longer series are average-pooled in time to at most `max_len` steps; by default the
+            model's context limit, `max_context_length`.
         return_scores : bool, default=False
             Also return the ridge scores, `(n_test, n_classes)`, columns in the order of the sorted
             classes.
+        return_info : bool, default=False
+            Also return a dict: `pick` (the kernel used, the choice of `auto`), `loo_accuracies`
+            (`auto`), `cached` (share of the series whose features came from the cache), `streamed`
+            and `cov_channels` (covariates of each channel, `cov` mode).
         device : torch.device or str, optional
             Inference device; CUDA when available by default.
         random_state : int, default=0
             Seed of MiniRocket (`auto`).
+        cache_gb : float or None, default=4.0
+            Host memory of the feature cache (the oldest features are dropped beyond it); None or 0
+            for no cache. `clear_feature_cache()` empties it.
+        stream_above_gb : float or None, default=8.0
+            Multivariate: above this estimate of the features' memory, kernels are built channel by
+            channel (one channel's features in memory at a time, nothing cached); None: never.
 
         Returns
         -------
         labels : np.ndarray of shape `(n_test,)`
-            Predicted labels, or `(labels, scores)` with `return_scores=True`.
+            Predicted labels; `(labels, scores)`, `(labels, info)` or `(labels, scores, info)` with
+            `return_scores` / `return_info`. With a list of variants, a dict of these by variant.
         """
-        from .classification import TSICLClassifier
+        from .classification import classify
 
-        clf = TSICLClassifier(
-            variant      = variant,
-            model        = self,
-            mode         = multivariate,
-            device       = device,
-            random_state = random_state,
-        ).fit(train_inputs, train_labels)
-        scores = clf.decision_function(test_inputs)
-        labels = clf.classes_[scores.argmax(1)]
-        return (labels, scores) if return_scores else labels
+        results = classify(
+            self, train_inputs, train_labels, test_inputs,
+            variant         = variant,
+            multivariate    = multivariate,
+            max_cov         = max_cov,
+            max_len         = max_len,
+            device          = device,
+            random_state    = random_state,
+            cache_gb        = cache_gb,
+            stream_above_gb = stream_above_gb,
+        )
+
+        def pack(labels, scores, info):
+            out = (labels,) + ((scores,) if return_scores else ()) + ((info,) if return_info else ())
+            return out if len(out) > 1 else labels
+
+        if isinstance(variant, str):
+            return pack(*results[variant])
+        return {v: pack(*r) for v, r in results.items()}
+
+    def clear_feature_cache(self) -> None:
+        """Empty the feature cache of `classify`."""
+        if self._feature_cache is not None:
+            self._feature_cache.clear()
 
     # ---------------
     # FORWARD PASS
@@ -1447,7 +1550,10 @@ class TSICL:
         # 2/3 RUN BATCH-WISE INFERENCE
 
         def _predict_rows(series_rows: torch.Tensor, covar_rows: torch.Tensor | None) -> torch.Tensor:
-            """Quantiles `(b, t, Q)` of a batch of series `(b, T, 1)`, covariates `(b, C, T_cov, 1)`."""
+            """`(b, t, Q + 1)` of a batch of series `(b, T, 1)`, covariates `(b, C, T_cov, 1)`: the requested
+            quantiles, then the point forecast. Both are taken on the device from the head's levels (99), and only
+            them are moved to the host: Q + 1 values per step instead of 99 (fm-impute kept 70 GB on the host for
+            LoopSeattle5T in one call), and a transfer about 10x smaller."""
             series_rows = series_rows.to(device)
             covar_rows  = covar_rows.to(device) if covar_rows is not None else None
             grid = make_grid(grid_len, num_samples=len(series_rows)).to(device)
@@ -1460,7 +1566,8 @@ class TSICL:
                 denormalize       = denormalize,
                 **kwargs
             ) # tensor of shape (b, t, num_quantiles)
-            return yhat.cpu().detach()             # every level of the head: the point forecast is taken on them
+            yhat = torch.cat([yhat[..., quantile_indices], estimator(yhat)], dim=-1)
+            return yhat.cpu().detach()
 
         is_forecast = pred_fn == self._rollout_f
         group_ragged = (
@@ -1498,15 +1605,15 @@ class TSICL:
 
         # 3/3 COLLECT FORECASTS
 
-        # compute pointwise estimator + stack all preds when possible:
+        # split the point forecast (last column, see `_predict_rows`) + stack all preds when possible:
         if isinstance(inputs, list):
-            point_forecast = [estimator(x) for x in quantiles] # (c t 1)
-            quantiles = [x[..., quantile_indices] for x in quantiles]
+            point_forecast = [x[..., -1:] for x in quantiles] # (c t 1)
+            quantiles = [x[..., :-1] for x in quantiles]
         else:
             quantiles  = torch.cat(quantiles, 0)
             quantiles  = rearrange(quantiles, "(b c) t q -> b c t q", c=num_var)
-            point_forecast = estimator(quantiles) # (b c t 1)
-            quantiles  = quantiles[..., quantile_indices]
+            point_forecast = quantiles[..., -1:] # (b c t 1)
+            quantiles  = quantiles[..., :-1]
 
         # check dims:
         if is_tensor:
@@ -1641,6 +1748,9 @@ class TSICL:
                 
                 covariates_ii = covariates[...,:series_c.shape[-2]+self.max_target_length,:] if covar_on_future else covariates
 
+            # clip / round flags of the first step, reused by the next ones (see `_predict_batch`)
+            tta_flags: dict = {}
+
             for ii in range(n_rollouts):
 
                 # EDF-Lab/ts-icl PR #1: the covariate window of a step was concatenated along the batch axis (crash),
@@ -1671,6 +1781,7 @@ class TSICL:
                     integer_round        = integer_round,
                     sign_flip            = sign_flip,
                     sort_quantiles       = sort_quantiles,
+                    tta_flags            = tta_flags,
                 )
 
                 yhat.append(yhat_ii)
@@ -1724,9 +1835,10 @@ class TSICL:
         denormalize: bool,
         prediction_length: int = 0,
         allow_auto_complete: bool = False,
-        replace_by_gt: bool = False
+        replace_by_gt: bool = False,
+        **kwargs
     ) -> torch.Tensor:
-        """Imputation wrapper.
+        """Imputation wrapper (`kwargs`: the test-time adaptation options of `_predict_batch`).
 
         Returns
         -------
@@ -1759,7 +1871,8 @@ class TSICL:
                 denormalize         = denormalize,
                 save_scaler         = not denormalize,
                 allow_auto_complete = allow_auto_complete,
-                replace_by_gt       = replace_by_gt
+                replace_by_gt       = replace_by_gt,
+                **kwargs
             )
             
         return yhat
@@ -1951,14 +2064,14 @@ class TSICL:
         # z-normalize covariate series:
         coords_covar = query_coords_for_covar = None
         if (covar_c is not None) and (covar_t is not None):
-            series_covar = _znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std) # (bs, C, max_context_len + query_seq_len, 1)
+            series_covar = znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std) # (bs, C, max_context_len + query_seq_len, 1)
         elif (covar_c is not None) and self._cov_rows:
             # past-only covariates: observed on the context only
-            series_covar = _znorm_nan(covar_c, min_std)
+            series_covar = znorm_nan(covar_c, min_std)
             query_coords_for_covar = coords_c
 
         # if (covar_c is not None) and (covar_t is not None):
-        #     # series_covar = _znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std=min_std)
+        #     # series_covar = znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std=min_std)
         #     scaler_cov = CustomStandardScaler(dim=-2,epsilon=1e-7, min_std=min_std)
         #     scaler_cov.fit(torch.cat([covar_c, covar_t], dim=-2)) # type: ignore
         #     series_covar = scaler_cov.transform(torch.cat([covar_c, covar_t], dim=-2)) # (bs, C, max_context_len + query_seq_len, 1)
@@ -1969,8 +2082,11 @@ class TSICL:
             # covar_c      = scaler_cov.transform(covar_c)         # (bs, C, max_context_len, 1)
             # series_covar = torch.cat([covar_c, covar_t], dim=-2) # (bs, C, max_context_len + query_seq_len, 1)
 
-            if sign_flip:
-                series_covar = torch.cat([series_covar, series_covar])
+        # second half of the sign flip: the covariates negated with the target, as `tsicl.utils.tta` does (the
+        # z-normalization is odd: negating the normalized covariates is normalizing the negated ones). Both branches:
+        # with future covariates the second half was missing (batch mismatch).
+        if sign_flip and series_covar is not None:
+            series_covar = torch.cat([series_covar, -series_covar])
 
         # build query coords:
         query_coords = torch.cat([coords_c, coords_t], dim=1) # [N, T_in+T, 1]
@@ -2035,16 +2151,27 @@ class TSICL:
         if not denormalize:
             return quantiles
         else:
-            bs = len(series_c) // 2 if sign_flip else len(series_c)
-            observed = torch.isfinite(series_c[:bs]) # b t 1
+            # which series are non-negative / integer-valued, from the context the model reads. A forecast rollout
+            # passes the same `tta_flags` dict to every step: the flags of its first step are kept, since the later
+            # contexts end with the mean of the rounded quantiles, which is rarely an integer (rounding would stop
+            # after the first step).
+            tta_flags = kwargs.get("tta_flags")
+            if (clip_nonnegative or integer_round) and not tta_flags:
+                bs = len(series_c) // 2 if sign_flip else len(series_c)
+                observed = torch.isfinite(series_c[:bs]) # b t 1
+                flags = {
+                    "nonnegative": observed.any(dim=-2) & ~(observed & (series_c[:bs] < 0)).any(dim=-2), # b 1
+                    "integers": observed.any(dim=-2) & ~(observed & (series_c[:bs] != series_c[:bs].round())).any(dim=-2),
+                }
+                if tta_flags is not None:
+                    tta_flags.update(flags)
+                tta_flags = flags
 
             if clip_nonnegative:
-                nonnegative = observed.any(dim=-2) & ~(observed & (series_c[:bs] < 0)).any(dim=-2) # b 1
-                quantiles = torch.where(nonnegative[..., None], quantiles.clamp_min(0), quantiles)
+                quantiles = torch.where(tta_flags["nonnegative"][..., None], quantiles.clamp_min(0), quantiles) # type: ignore[index]
 
             if integer_round:
-                integers  = observed.any(dim=-2) & ~(observed & (series_c[:bs] != series_c[:bs].round())).any(dim=-2)
-                quantiles = torch.where(integers[..., None], quantiles.round(), quantiles)
+                quantiles = torch.where(tta_flags["integers"][..., None], quantiles.round(), quantiles) # type: ignore[index]
 
         return quantiles
 

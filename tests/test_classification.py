@@ -158,3 +158,48 @@ def test_restored_after_an_error(model):
     with pytest.raises(RuntimeError), model._feature_mode():
         raise RuntimeError("inside")
     assert model.detrend_threshold == threshold and model._query_last_only is False
+
+
+# ---------------------------------------------------------------------------------------- classify, self-contained
+
+@pytest.mark.parametrize("C", [1, 3])
+def test_classify_cache_variants_and_streaming(model, C):
+    """Several variants in one call; a second call on the same series (another split) reads every feature from the
+    cache and gives the same scores as without it; streamed kernels (multivariate) give the same scores too."""
+    rng = np.random.default_rng(0)
+    shape = (16, 40) if C == 1 else (16, C, 40)
+    X, y = rng.normal(size=shape).astype(np.float32), np.array([0, 1] * 8)
+    itr, ite = np.arange(12), np.arange(12, 16)
+    model.clear_feature_cache()
+    kw = dict(variant=["last", "combined"], return_scores=True, return_info=True, device=CPU)
+    first = model.classify(X[itr], y[itr], X[ite], **kw)
+    assert set(first) == {"last", "combined"}
+    assert first["combined"][2]["cached"] == 0.0 and first["combined"][2]["pick"] == "TS"
+
+    # another split of the same series: all cached, scores as computed without the cache
+    jtr, jte = np.arange(4, 16), np.arange(4)
+    cached = model.classify(X[jtr], y[jtr], X[jte], **kw)
+    fresh = model.classify(X[jtr], y[jtr], X[jte], cache_gb=None, **kw)
+    for v in ("last", "combined"):
+        assert cached[v][2]["cached"] == 1.0 and fresh[v][2]["cached"] == 0.0
+        np.testing.assert_allclose(cached[v][1], fresh[v][1], rtol=1e-6, atol=1e-6)
+
+    if C > 1:
+        streamed = model.classify(X[jtr], y[jtr], X[jte], stream_above_gb=0.0, **kw)
+        for v in ("last", "combined"):
+            assert streamed[v][2]["streamed"]
+            np.testing.assert_allclose(streamed[v][1], fresh[v][1], rtol=1e-6, atol=1e-6)
+
+    # one variant: labels alone, as before
+    labels = model.classify(X[itr], y[itr], X[ite], variant="last", device=CPU)
+    assert isinstance(labels, np.ndarray) and labels.shape == (4,)
+    model.clear_feature_cache()
+    assert len(model._feature_cache) == 0
+
+
+def test_feature_cache_bounded():
+    from tsicl.classification import FeatureCache
+    cache = FeatureCache(max_gb=3 * 400 / 2 ** 30)            # room for three entries of 400 bytes
+    for i in range(5):
+        cache.put(("k", i), {"G": np.zeros(100, np.float32)})
+    assert len(cache) == 3 and cache.get(("k", 0)) is None and cache.get(("k", 4)) is not None

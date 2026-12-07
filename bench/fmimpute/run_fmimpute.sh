@@ -25,8 +25,8 @@ run_covar=true              # with covariates benchmark
 
 # some settings:
 context_len=auto            # max lookback length: auto -> the checkpoint's maximum, or an int
-inference=fast              # univariate: legacy (fp32, batches of batch_size windows) | fast (bf16 + token budget)
-token_budget=default        # univariate: default -> the preset's | auto | <int> tokens per batch | null
+inference=fast              # fast (bf16 on GPU, fp32 on CPU, token budget) | legacy (fp32, batches of batch_size windows)
+token_budget=default        # default -> the preset's | auto | <int> tokens per batch | null
 num_tasks=null              # number of tasks to run, null -> all
 batch_size=16               # batch size
 make_plots=false            # whether to plot some forecasts
@@ -88,6 +88,8 @@ if [ $run_covar = true ]; then
     # run with univariate target and no covariate:
     run covar-none bench/fmimpute/tsicl_covar.py      \
         "context_length=${context_len}"               \
+        "++inference=${inference}"                    \
+        ${token_budget_arg}                           \
         "num_tasks=${num_tasks}"                      \
         "batch_size=${batch_size}"                    \
         "use_covariates=false"                        \
@@ -98,6 +100,8 @@ if [ $run_covar = true ]; then
     # run with sparse covariates:
     run covar-sparse bench/fmimpute/tsicl_covar.py    \
         "context_length=${context_len}"               \
+        "++inference=${inference}"                    \
+        ${token_budget_arg}                           \
         "num_tasks=${num_tasks}"                      \
         "batch_size=${batch_size}"                    \
         "use_covariates=true"                         \
@@ -109,6 +113,8 @@ if [ $run_covar = true ]; then
     # run with covariates:
     run covar bench/fmimpute/tsicl_covar.py           \
         "context_length=${context_len}"               \
+        "++inference=${inference}"                    \
+        ${token_budget_arg}                           \
         "num_tasks=${num_tasks}"                      \
         "batch_size=${batch_size}"                    \
         "use_covariates=true"                         \

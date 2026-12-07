@@ -199,13 +199,8 @@ def main(cfg: DictConfig):
     ]
 
     # inference options of the pipeline (bench/inference_options.py):
-    preset_name = str(OmegaConf.select(cfg, "inference", default="legacy")).lower()
-    presets = {"legacy": inference_options.LEGACY, "fast": inference_options.FAST}
-    if preset_name not in presets:
-        raise ValueError(f"inference={preset_name!r}: expected legacy or fast")
-    inference = inference_options.read(cfg, presets[preset_name])
-    if not torch.cuda.is_available():
-        inference = inference_options.for_cpu(inference)
+    # (precision "auto": bf16 on GPU, fp32 on CPU; token_budget "auto": half of the RAM on CPU, both by the pipeline)
+    tsicl_kwargs = inference_options.read(cfg)
 
     # model, loaded once:
     model_path = Path( os.environ.get("TSICL_PATH", "not_found") )
@@ -213,8 +208,9 @@ def main(cfg: DictConfig):
     model = TSICL(
         model_path          = model_path,
         allow_auto_download = False,
-        **inference_options.tsicl_kwargs(inference),
+        **tsicl_kwargs,
     )
+    inference = dict(model.inference_options)    # as the pipeline resolved them (precision of this machine)
 
     # context length: `auto` = the longest the checkpoint supports:
     context_length = OmegaConf.select(cfg, "context_length", default="auto")
@@ -227,14 +223,15 @@ def main(cfg: DictConfig):
         context_length = min(int(context_length), model.max_context_length)
 
     # windows per call of `impute`: as many as the pipeline can batch itself (token budget), but at most
-    # `chunk_tokens` context steps per call: `impute` keeps the quantiles of every head level (99) of the whole call on
-    # the host, 99 x 4 bytes per step (LoopSeattle5T in one call: 21964 x 8064 steps, about 70 GB)
+    # `chunk_tokens` context steps per call: `impute` returns the whole call at once, (9 quantiles + the point forecast)
+    # x 4 bytes per step (LoopSeattle5T in one call: 21964 x 8064 steps, about 7 GB, twice that at the concatenation;
+    # 70 GB when the pipeline kept its 99 levels on the host)
     chunk = inference_options.chunk(inference, int(cfg.batch_size))
     chunk_tokens = int(OmegaConf.select(cfg, "chunk_tokens", default=1 << 23))
 
     print(f"[Config] context_length={context_length} detrend_threshold={model.detrend_threshold} "
           f"constant_std_to_one={model.constant_std_to_one}")
-    print(f"[Config] inference: {inference} ({preset_name} preset)")
+    print(f"[Config] inference: {inference} ({tsicl_kwargs['inference']} preset)")
 
     # output path:
     # (++results_name=<name> to keep the results of several checkpoints apart, default "univariate")

@@ -31,7 +31,7 @@ import numpy as np
 import torch
 
 from .data import fixed_length, pad_min_length, to_collection
-from .features import FeatureBlocks, TSICLFeatureExtractor
+from .features import FeatureBlocks, FeatureCache, TSICLFeatureExtractor
 from .ridge import ALPHAS, fit_kernel_ridge, one_vs_rest
 
 if TYPE_CHECKING:
@@ -254,3 +254,86 @@ class TSICLClassifier:
 
     def score(self, X, y, features: FeatureBlocks | None = None, kernels: BlockKernels | None = None) -> float:
         return float((self.predict(X, features, kernels) == np.asarray(y)).mean())
+
+
+# feature values per series and channel for a hidden size D: G (4 D), P (32 D), A (26 D), LAST (D)
+VALUES_PER_DIM = 4 + 32 + 26 + 1
+
+
+def memory_estimate_gb(n_series: int, n_channels: int, hidden: int = 512) -> float:
+    """Host memory of the features of `n_series` series (float32) and of a classifier's standardized copy (float64):
+    a rough estimate, to decide between features and kernels built channel by channel."""
+    return n_series * n_channels * VALUES_PER_DIM * hidden * (4 + 8) / 1e9
+
+
+def classify(
+    model: TSICL,
+    train_inputs,
+    train_labels,
+    test_inputs,
+    variant="auto",
+    multivariate: str = "cov",
+    max_cov: int = 24,
+    max_len: int | None = None,
+    device: torch.device | str | None = None,
+    random_state: int = 0,
+    cache_gb: float | None = 4.0,
+    stream_above_gb: float | None = 8.0,
+) -> dict:
+    """`TSICL.classify`: {variant: (labels, scores, info)} for each variant of `variant` (a name or a list of names),
+    from one feature extraction (or one set of kernels) shared by all of them."""
+    variants = [variant] if isinstance(variant, str) else list(variant)
+    for v in variants:
+        if v not in MODES:
+            raise ValueError(f"variant must be one of {MODES}, got {v!r}")
+    y = np.asarray(train_labels)
+    kind_tr, Xtr = to_collection(train_inputs)
+    kind_te, Xte = to_collection(test_inputs)
+    if kind_tr != kind_te:
+        raise ValueError(f"train series are {kind_tr}variate, test series {kind_te}variate")
+    if len(Xtr) != len(y):
+        raise ValueError(f"{len(Xtr)} train series but {len(y)} labels")
+    if kind_tr == "uni":
+        X = Xtr + Xte
+    else:
+        if Xtr.shape[1:] != Xte.shape[1:]:  # type: ignore[union-attr]
+            raise ValueError(f"train series {Xtr.shape[1:]} and test series {Xte.shape[1:]} differ in shape")  # type: ignore[union-attr]
+        X = np.concatenate([Xtr, Xte])
+    itr, ite = np.arange(len(Xtr)), len(Xtr) + np.arange(len(Xte))
+
+    n_channels = 1 if kind_tr == "uni" else X.shape[1]  # type: ignore[union-attr]
+    stream = (kind_tr == "multi" and stream_above_gb is not None
+              and memory_estimate_gb(len(X), n_channels) > stream_above_gb)
+    cache = None
+    if cache_gb and not stream:                      # streamed: the features are dropped channel by channel
+        cache = model._feature_cache
+        if cache is None:
+            cache = model._feature_cache = FeatureCache(cache_gb)
+        cache.max_bytes = int(cache_gb * 2 ** 30)
+
+    extractor = TSICLFeatureExtractor(model, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len,
+                                      cache=cache)
+    extractor.fit(Xtr)                               # covariates of each channel chosen on the train series
+    if stream:
+        kernels, features = block_kernels(extractor, X, itr, ite), None
+    else:
+        kernels, features = None, extractor.transform(X)
+
+    out = {}
+    for v in variants:
+        clf = TSICLClassifier(v, extractor=extractor, random_state=random_state)
+        if stream:
+            clf.fit(Xtr, y, kernels=kernels)
+            scores = clf.decision_function(Xte, kernels=kernels)
+        else:
+            clf.fit(Xtr, y, features=features[itr])  # type: ignore[index]
+            scores = clf.decision_function(Xte, features=features[ite])  # type: ignore[index]
+        info = {
+            "pick": clf.pick_,
+            "loo_accuracies": getattr(clf, "loo_accuracies_", None),
+            "streamed": stream,
+            "cached": extractor.cache_hits_ / max(1, extractor.cache_lookups_) if cache is not None else 0.0,
+            "cov_channels": extractor.cov_channels_,
+        }
+        out[v] = (clf.classes_[scores.argmax(1)], scores, info)
+    return out

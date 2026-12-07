@@ -8,6 +8,20 @@ import torch
 CONSTANT_STD_TOL = 1e-6
 
 
+def znorm_nan(
+    x: torch.Tensor,
+    min_std: float | None = None,
+    eps: float = 1e-7
+) -> torch.Tensor:
+    """z-normalization of covariates `(bs, C, T, 1)` along time, ignoring NaN (unobserved values)."""
+    mean = torch.nanmean(x, dim=-2, keepdim=True)
+    var = torch.nanmean((x - mean) ** 2, dim=-2, keepdim=True)
+    std = torch.sqrt(torch.nan_to_num(var, nan=0.0)) + eps
+    if min_std is not None:
+        std = torch.where(std < min_std, torch.ones_like(std), std)
+    return (x - torch.nan_to_num(mean, nan=0.0)) / std
+
+
 class AbstractCustomScaler(abc.ABC):
 
     @abc.abstractmethod

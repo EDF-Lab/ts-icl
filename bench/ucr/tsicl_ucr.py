@@ -1,9 +1,9 @@
 """UCR classification benchmark of TS-ICL (`TSICL.classify`): the frozen imputer as a feature extractor + kernel ridge.
 
 For each dataset of config/<datasets_file> (datasets.yaml: the 112 equal-length datasets; datasets_128.yaml: all 128,
-unequal lengths and missing values included), the features of all its series (train and test of the official split) are
-extracted once by the imputer, then the classifiers of `variants` are fitted on the train series of each resample and
-scored on its test series. Univariate features depend on the series only, so every resample reuses them.
+unequal lengths and missing values included), each resample is one call of `TSICL.classify` (all the `variants` at
+once, fitted on its train series and scored on its test series): the features of a series are extracted at the first
+resample and read from the pipeline's feature cache afterwards (univariate features depend on the series only).
 
 Resample 0 is the official split; resample i > 0 is the stratified resample of tsml-eval (`random_state=i`), as in the
 TS-ICL v2 technical report (30 resamples). A (dataset, resample) whose `metrics.csv` exists is skipped (resumable).
@@ -33,7 +33,6 @@ from aeon.datasets import load_classification
 
 from bench.ucr.utils.read_results import make_table
 from tsicl import TSICL
-from tsicl.classification import TSICLClassifier, TSICLFeatureExtractor
 
 
 def _univariate(X) -> np.ndarray:
@@ -84,8 +83,10 @@ def run_dataset(
     max_len: int | None,
     random_state: int,
     overwrite: bool,
+    cache_gb: float | None = 4.0,
 ) -> None:
-    """Features once, then every resample not done yet (one `metrics.csv` per resample)."""
+    """Every resample not done yet (one `metrics.csv` per resample), each one call of `TSICL.classify`: the features of
+    a series are extracted at its first resample and taken from the pipeline's cache afterwards."""
 
     todo = [r for r in range(resamples) if overwrite or not (output_dir / f"resample_{r}" / "metrics.csv").exists()]
     if not todo:
@@ -97,31 +98,35 @@ def run_dataset(
     print(f"    {len(ytr)} train / {len(yte)} test series, {describe(X)}, {len(np.unique(y))} classes")
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    extractor = TSICLFeatureExtractor(model, device=device, max_len=max_len)
-    t0 = time()
-    features = extractor.fit_transform(X)
-    t_features = time() - t0
-    print(f"    features of {len(X)} series in {t_features:.1f}s")
-
     for r in todo:
         itr, ite = resample_indices(ytr, yte, r)
         t0 = time()
+        results = model.classify(
+            X[itr], y[itr], X[ite],
+            variant      = variants,
+            max_len      = max_len,
+            return_info  = True,
+            device       = device,
+            random_state = random_state,
+            cache_gb     = cache_gb,
+        )
         row = {"resample": r, "n_train": len(itr), "n_test": len(ite)}
-        for v in variants:
-            clf = TSICLClassifier(v, extractor=extractor, random_state=random_state)
-            clf.fit(X[itr], y[itr], features=features[itr])
-            row[v] = clf.score(X[ite], y[ite], features=features[ite])  # type: ignore
+        for v, (labels, info) in results.items(): # type: ignore
+            row[v] = float((labels == y[ite]).mean()) # type: ignore
             if v == "auto":
-                row["auto_pick"] = clf.pick_  # type: ignore
-        # the time of a resample includes its share of the feature extraction
-        row["Time (s)"] = time() - t0 + t_features * (len(itr) + len(ite)) / len(X)  # type: ignore
+                row["auto_pick"] = info["pick"]
+        row["features_cached"] = info["cached"]   # share of the series whose features came from the cache
+        # wall time of the call: the feature extraction falls on the first resample, the next ones read the cache
+        row["Time (s)"] = time() - t0  # type: ignore
 
         out = output_dir / f"resample_{r}"
         out.mkdir(parents=True, exist_ok=True)
         tmp = out / "metrics.csv.tmp"
         pd.DataFrame([row]).to_csv(tmp, index=False)
         os.replace(tmp, out / "metrics.csv")      # written at once: marks the resample as done
-        print(f"    resample {r}: " + "  ".join(f"{v} {row[v]:.3f}" for v in variants))
+        print(f"    resample {r}: " + "  ".join(f"{v} {row[v]:.3f}" for v in variants)
+              + f"  ({row['Time (s)']:.1f}s, features {100 * info['cached']:.0f}% cached)")
+    model.clear_feature_cache()                   # one dataset in the cache at a time
 
 
 @hydra.main(version_base=None, config_path="config", config_name="ucr")
@@ -166,6 +171,7 @@ def main(cfg: DictConfig):
             max_len      = cfg.get("max_len", None),
             random_state = int(cfg.random_state),
             overwrite    = bool(cfg.get("overwrite", False)),
+            cache_gb     = cfg.get("cache_gb", 4.0),
         )
         table = make_table(expe_path, variants)
         table.to_csv(expe_path / f"ucr_{cfg.results_name}.csv")

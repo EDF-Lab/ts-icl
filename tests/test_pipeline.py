@@ -394,6 +394,31 @@ def test_forecast_rollout_future_covariates(n_chunks, remainder):
 
     return
 
+# check clip / round of the TTA on every rollout step (horizon > max_target_length)
+@pytest.mark.parametrize("tta", ["lite", "all"])
+def test_forecast_rollout_tta_clip_round(tta):
+    """The clip / round flags come from the context of the first step: the later steps read a context that ends with
+    the mean of the rounded quantiles (rarely an integer), which used to switch the rounding off after the first one."""
+
+    model = load_model()
+    torch.manual_seed(0)
+    context, pred_len = 30, 2 * model.max_target_length + 5
+    counts = torch.randint(0, 10, (1, context, 1)).float()          # non-negative integers: clipped and rounded
+    real = torch.randn(1, context, 1)                               # neither
+    _, q = model.forecast(
+        inputs            = torch.cat([counts, real]),
+        prediction_length = pred_len,
+        device            = CPU_DEVICE,
+        squeeze_output    = False,
+        tta               = tta,
+    )
+    q = torch.as_tensor(q)
+    assert q.shape[-2] == pred_len and not q.isnan().any()
+    assert torch.equal(q[0], q[0].round()) and (q[0] >= 0).all()   # every step, not only the first
+    assert not torch.equal(q[1], q[1].round())
+
+    return
+
 # check .extract latent
 @pytest.mark.parametrize(
     "inputs, covars, setting",
@@ -426,17 +451,42 @@ def test_extract_latent_simple(
 
     pred_len = 0 if setting == 'imputation' else 5
 
-    latents = model.extract_latent(
-        inputs,
-        covars,
-        setting           = setting,
-        batch_size        = BATCH_SIZE,
-        device            = GPU_DEVICE,
-        prediction_length = pred_len,
-    )
+    with pytest.warns(FutureWarning, match="extract_latent is deprecated"):
+        latents = model.extract_latent(
+            inputs,
+            covars,
+            setting           = setting,
+            batch_size        = BATCH_SIZE,
+            device            = GPU_DEVICE,
+            prediction_length = pred_len,
+        )
     assert isinstance(latents, torch.Tensor)
     assert latents.ndim == 4
     assert len(latents) == len(inputs)
     assert latents.shape[1] == inputs.shape[-1]
 
     return
+
+@pytest.mark.parametrize("cov_rows", [False, True])
+def test_impute_auto_complete_sparse_covariates(cov_rows: bool):
+    """`allow_auto_complete=True` fills the covariate's NaNs first (median, observed values kept), whatever the
+    covariate mode: same reconstruction as with the covariate completed by hand. Rows-mode checkpoints (v2) used to
+    skip the completion silently."""
+
+    model = load_model()
+    model._cov_rows = cov_rows
+
+    torch.manual_seed(0)
+    x = torch.randn(4, 60).cumsum(1)
+    x[:, 20:35] = float("nan")
+    cov = torch.randn(4, 60).cumsum(1)
+    sparse = cov.clone()
+    sparse[:, torch.arange(60) % 3 != 0] = float("nan")
+
+    _, q_auto = model.impute(x, covars=sparse, allow_auto_complete=True, device=GPU_DEVICE)
+    completed, _ = model.impute(sparse, point_estimator="median", replace_by_gt=True, device=GPU_DEVICE)
+    _, q_hand = model.impute(x, covars=completed, device=GPU_DEVICE)
+    _, q_raw = model.impute(x, covars=sparse, device=GPU_DEVICE)
+
+    assert torch.allclose(q_auto, q_hand, atol=1e-5)
+    assert not torch.allclose(q_auto, q_raw, atol=1e-5)   # the completion did change the input

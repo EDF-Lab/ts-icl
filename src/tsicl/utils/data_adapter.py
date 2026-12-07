@@ -358,3 +358,30 @@ def validate_covar_inputs(
     
     return is_cov_tensor, covars
 
+
+def check_dict_covariate_lengths(inputs, prediction_length: int) -> None:
+    """EDF-Lab/ts-icl issue #13: dictionary inputs whose past / future covariate lengths are wrong were accepted as
+    long as their sum matched context + horizon, turning declared future values into history. Every sample is now
+    checked on its own: each past covariate has the length of its target, each future covariate the horizon, and a
+    known-future covariate also has a history."""
+    if not (isinstance(inputs, list) and len(inputs) and isinstance(inputs[0], dict)):
+        return
+    for i, x in enumerate(inputs):
+        if "target" not in x:
+            continue
+        T = int(torch.as_tensor(np.asarray(x["target"], dtype=np.float32) if not torch.is_tensor(x["target"]) else x["target"]).shape[0])
+        past, future = x.get("past_covariates") or {}, x.get("future_covariates") or {}
+        for kind, covs, n in (("past_covariates", past, T), ("future_covariates", future, prediction_length)):
+            if not isinstance(covs, dict):
+                continue
+            for k, v in covs.items():
+                L = int((v if torch.is_tensor(v) else torch.as_tensor(np.asarray(v, dtype=np.float32))).shape[0])
+                if L != n:
+                    raise ValueError(
+                        f"sample {i}: {kind}['{k}'] has {L} values, expected {n} "
+                        f"({'the target history' if kind == 'past_covariates' else 'prediction_length'})"
+                    )
+        if isinstance(past, dict) and isinstance(future, dict):
+            orphans = [k for k in future if k not in past]
+            if orphans:
+                raise ValueError(f"sample {i}: future_covariates {orphans} have no history in past_covariates")

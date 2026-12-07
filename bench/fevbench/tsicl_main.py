@@ -7,11 +7,16 @@ import shutil
 import warnings
 from pathlib import Path
 from time import time
-from unittest.mock import patch
 
 import hydra
 from omegaconf import DictConfig, OmegaConf
+
+# load env variables (TSICL_PATH, FEV_BENCH_REPO) before hydra initializes:
 from dotenv import load_dotenv
+load_dotenv()
+
+# root of the repo, for `bench.inference_options` (whatever the working directory):
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import random
 import numpy as np
@@ -26,10 +31,10 @@ from fev import leaderboard
 import torch
 from einops import rearrange
 
-sys.path.insert(0, os.getcwd())
-
 from tsicl.pipeline import TSICL
 from tsicl.plot import plot_sample_forecast
+from tsicl.utils import tta as tta_mod
+from bench import inference_options
 
 
 # ---------------------------------------------------------------------------
@@ -74,8 +79,10 @@ def _cast_fev_features(
 
 
 def convert_fev_window_to_list_of_dicts_input(
-    window: "fev.EvaluationWindow", as_univariate: bool
+    window: "fev.EvaluationWindow", as_univariate: bool, cat_encoding: bool = False
 ) -> tuple[list[dict[str, torch.Tensor | dict[str, torch.Tensor]]], list[str], list[str], list[str]]:
+    """Inputs of `TSICL.forecast` for one fev window. Categorical covariates (strings) are dropped, or with
+    `cat_encoding` replaced by their smoothed target encoding over the context (src/tsicl/utils/tta.py)."""
 
     if as_univariate:
         past_data, future_data = fev.convert_input_data(window, adapter="datasets", as_univariate=True)
@@ -121,18 +128,31 @@ def convert_fev_window_to_list_of_dicts_input(
             "target": torch.Tensor(rearrange(target_tensor_i,"c t -> t c"))
         }
 
+        # categorical covariates: target encoding over the context (same encoding for the past and the future
+        # of a known covariate), or dropped
+        encoded: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
+        if cat_encoding and len(dynamic_columns) > 0:
+            z = None
+            past_covariate_row = past_covariate_data[idx]
+            future_known_row = future_known_data[idx] if len(known_dynamic_columns) > 0 else None
+            for col in dynamic_columns:
+                if past_covariate_row[col].dtype.kind not in "fuib":
+                    z = tta_mod.target_mean(target_tensor_i.T) if z is None else z
+                    fut = future_known_row[col] if (future_known_row is not None and col in known_dynamic_columns) else None
+                    encoded[col] = tta_mod.target_encode(z, past_covariate_row[col], fut)
+
         if len(dynamic_columns) > 0:
             past_covariate_row = past_covariate_data[idx]
             entry["past_covariates"] = {
-                col: torch.Tensor(rearrange(past_covariate_row[col], "t -> t 1"))
-                for col in dynamic_columns if past_covariate_row[col].dtype.kind in "fuib"
+                col: torch.Tensor(rearrange(encoded[col][0] if col in encoded else past_covariate_row[col], "t -> t 1"))
+                for col in dynamic_columns if col in encoded or past_covariate_row[col].dtype.kind in "fuib"
             }
 
         if len(known_dynamic_columns) > 0:
             future_known_row = future_known_data[idx]
             entry["future_covariates"] = {
-                col: torch.Tensor(rearrange(future_known_row[col], "t -> t 1"))
-                for col in known_dynamic_columns if future_known_row[col].dtype.kind in "fuib"
+                col: torch.Tensor(rearrange(encoded[col][1] if col in encoded else future_known_row[col], "t -> t 1"))
+                for col in known_dynamic_columns if col in encoded or future_known_row[col].dtype.kind in "fuib"
             }
 
         inputs.append(entry)
@@ -191,9 +211,11 @@ def _predict_window(
     quantile_levels: list[float],
     max_context_length: int,
     batch_size: int = 64,
-    device_map: str = "cuda"
+    device_map: str = "cuda",
+    tta_options: dict | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return (quantiles[N, T, Q], means[N, T]) for a single FEV window."""
+    """Return (quantiles[N, T, Q], means[N, T]) for a single FEV window. `tta_options`: the test-time adaptation
+    options of `TSICL.forecast` (clip_nonnegative, integer_round, sign_flip, sort_quantiles)."""
     
     # alloc some space:
     list_quantiles, list_means = [],[]
@@ -203,46 +225,39 @@ def _predict_window(
         mask: torch.Tensor
     ) -> Dict[str, torch.Tensor]:
         if mask.sum() > 0:
+            print("found all nans, replace")
             x["target"][:,mask] = 0.0
         return x
     
-    # loop through all the inputs:
-    for batch in batchify(inputs, batch_size=batch_size):
+    # loop through all the inputs: the whole window at once when the pipeline sizes the batches
+    # itself (token budget) or groups series of different lengths
+    chunk = len(inputs) if (getattr(model, "token_budget", None) is not None or getattr(model, "group_ragged", False)) else batch_size  # noqa: E501
+    for batch in batchify(inputs, batch_size=chunk):
 
         mask = [((~torch.Tensor(x["target"]).isnan()).sum(0) == 0) for x in batch]
         batch_clean = [_nan_var_to_num(x,m) for x,m in zip(batch, mask)]
 
-        try:
-            # model inference:
-            with torch.no_grad():
-                _, batch_q = model.forecast(
-                        inputs            = batch_clean,
-                        prediction_length = horizon,
-                        batch_size        = batch_size,
-                        quantile_levels   = quantile_levels,
-                        context_length    = max_context_length,
-                        device            = torch.device(device_map),
-                        denormalize       = True,
-                        squeeze_output    = False
-                )
-                # since fev tasks are homogenous, we can safely stack the list of tensors into a single tensor
-                if isinstance(batch_q, list):
-                    batch_q = torch.stack(batch_q, dim=0) # (b c t q)
-                assert isinstance(batch_q, torch.Tensor)
+        # model inference:
+        with torch.no_grad():
+            _, batch_q = model.forecast(
+                    inputs            = batch_clean,
+                    prediction_length = horizon,
+                    batch_size        = batch_size,
+                    quantile_levels   = quantile_levels,
+                    context_length    = max_context_length,
+                    device            = torch.device(device_map),
+                    denormalize       = True,
+                    squeeze_output    = False,
+                    **(tta_options or {})
+            )
+        # since fev tasks are homogenous, we can safely stack the list of tensors into a single tensor
+        if isinstance(batch_q, list):
+            batch_q = torch.stack(batch_q, dim=0) # (b c t q)
+        assert isinstance(batch_q, torch.Tensor)
+        assert not batch_q.isnan().any(), "NaN in the forecast"
 
-                # XXX handle nan outputs / no need?
-                bs, c, t, _ = batch_q.shape
-                batch_q = rearrange(batch_q, "b c t q -> (b c t) q")
-                assert not batch_q.isnan().any()
-                all_nans_mask = (~batch_q.isnan()).sum(-1) == 0 # (b,)
-                batch_q[all_nans_mask] = 0.0
-                batch_q = rearrange(batch_q, "(b c t) q -> b c t q", b=bs,t=t,c=c)
-
-                quantiles_np = batch_q.cpu().numpy()                 # (bs, num_variates, horizon, num_quantiles)
-                mean_np = quantiles_np.mean(axis=-1, keepdims=False) # (bs, num_variates, horizon)
-
-        finally:
-            sys.stderr = sys.stderr
+        quantiles_np = batch_q.float().cpu().numpy()         # (bs, num_variates, horizon, num_quantiles)
+        mean_np = quantiles_np.mean(axis=-1, keepdims=False) # (bs, num_variates, horizon)
 
         # append all forecasts:
         list_quantiles.append(quantiles_np)
@@ -257,8 +272,8 @@ def _predict_window(
 
 def run_tsicl_experiment(
     task,
-    model_path: Path | str,
-    output_dir: str | Path | None = None,
+    model: TSICL,
+    output_dir: str | Path,
     as_univariate: bool = True,
     batch_size: int = 32,
     max_context_length: int = 2048,
@@ -267,28 +282,30 @@ def run_tsicl_experiment(
     past_only: bool = False,
     quantile_levels: list[float] | None = None,
     make_plots: bool = False,
-    max_nb_plots: int = 3
+    max_nb_plots: int = 3,
+    tta: dict | None = None,
+    inference: dict | None = None,
 ) -> tuple[list[datasets.DatasetDict], float, dict]:
-    """ Run TS-ICL experiments."""
+    """Runs TS-ICL on every window of a fev task.
+
+    `tta`: test-time adaptation options (src/tsicl/utils/tta.py), None = all off.
+    `inference`: inference options of the pipeline (bench/inference_options.py), only recorded in the results.
+    """
+    tta = dict(tta_mod.OFF if tta is None else tta)
+    # sign flip, sorting, clipping and rounding by the pipeline (TSICL.forecast); cat_encoding when building the inputs
+    tta_options = dict(clip_nonnegative=tta["clip_nonneg"], integer_round=tta["round_int"],
+                       sign_flip=tta["sign_flip"], sort_quantiles=tta["sort_quantiles"])
 
     # Set CUDA device
     device_map = "cuda" if torch.cuda.is_available() else "cpu"
-    
+
     if quantile_levels is None:
         quantile_levels = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
-    assert output_dir is not None
     Path(output_dir).mkdir(exist_ok=True)
-    
+
     # plot dir:
     task_name = str(task.task_name)
-
-    # instantiate model:
-    print("  Initializing model pipeline...")
-    model = TSICL(
-        model_path          = model_path,
-        allow_auto_download = True,
-    )
 
     if make_plots:
         plot_path = Path(output_dir) / "inference_plots"
@@ -305,7 +322,8 @@ def run_tsicl_experiment(
         
         # prepare data (chronos2 utils):
         inputs, target_columns, past_dynamic_columns, known_dynamic_columns = (
-            convert_fev_window_to_list_of_dicts_input(window=window, as_univariate=as_univariate)
+            convert_fev_window_to_list_of_dicts_input(window=window, as_univariate=as_univariate,
+                                                      cat_encoding=tta["cat_encoding"])
         )
         print(f"Infos: {target_columns=}, {past_dynamic_columns=}, {known_dynamic_columns=}")
 
@@ -320,21 +338,30 @@ def run_tsicl_experiment(
                 } for x in inputs
             ]
         
+        # univariate evaluation (e.g. a model trained without covariates): the covariates of
+        # the task are not given to the model. `use_covariates` was only recorded before.
+        if not use_covariates:
+            inputs = [{"target": x["target"]} for x in inputs]
+            past_dynamic_columns, known_dynamic_columns = [], []
+
         num_variates: int = len(target_columns) + len(past_dynamic_columns) + len(known_dynamic_columns)
         if batch_size < num_variates:
             batch_size = num_variates
 
         t0 = time()
         # run forward pass on every input in the window:
-        quantiles_np, means_np = _predict_window(
+        quantiles_np = _predict_window(
             model                 = model,
             inputs                = inputs,
             horizon               = task.horizon,
             quantile_levels       = quantile_levels,
             max_context_length    = max_context_length,
             batch_size            = batch_size,
-            device_map            = device_map
-        )
+            device_map            = device_map,
+            tta_options           = tta_options
+        )[0]
+        # point forecast = mean of the quantiles, as before
+        means_np = quantiles_np.mean(axis=-1)
         inference_time += time() - t0
         nb_samples += len(quantiles_np)
 
@@ -406,7 +433,7 @@ def run_tsicl_experiment(
                         quantile_levels = quantile_levels,
                         plot_iqr        = True,
                         iqr_bands       = ((0.1, 0.9), (0.3,0.7)),
-                        model_name      = "TS-ICL",
+                        model_name      = "TS-ICL v2",
                     )
                     fig.tight_layout()
                     fig.savefig(
@@ -420,11 +447,16 @@ def run_tsicl_experiment(
 
     extra_info = {
         "model_config": {
-            "model_name"            : "TS-ICL",
+            "model_name"            : "TS-ICL v2",
             "context_length"        : max_context_length,
             "quantile_levels"       : quantile_levels,
             "use_covariates"        : use_covariates,
+            "multivariate"          : "variate by variate",
             "use_static_covariates" : use_static_covariates,
+            "tta"                   : [k for k in tta_mod.KEYS if tta[k]],
+            "detrend_threshold"     : model.detrend_threshold,
+            "constant_std_to_one"   : model.constant_std_to_one,
+            "inference"             : inference,
         },
         "nb_samples" : nb_samples
     }
@@ -433,8 +465,6 @@ def run_tsicl_experiment(
 
 @hydra.main(version_base=None, config_path="config", config_name="fevbench")
 def main(cfg : DictConfig):
-
-    load_dotenv()
 
     _force_offline_mode()
     _install_list_feature_compat()
@@ -451,6 +481,43 @@ def main(cfg : DictConfig):
     # get model ckpt path:
     model_path = Path( os.environ.get("TSICL_PATH", "not_found") )
     assert model_path.exists()
+
+    # input normalization, `auto` = as stored in the checkpoint (the setting it was trained with):
+    detrend_threshold   = OmegaConf.select(cfg, "detrend_threshold", default="auto")
+    constant_std_to_one = OmegaConf.select(cfg, "constant_std_to_one", default="auto")
+
+    # inference options of the pipeline (bench/inference_options.py):
+    # (precision "auto": bf16 on GPU, fp32 on CPU; token_budget "auto": half of the RAM on CPU, both by the pipeline)
+    inference = inference_options.read(cfg)
+
+    print("  Initializing model pipeline...")
+    model = TSICL(
+        model_path          = model_path,
+        allow_auto_download = True,
+        detrend_threshold   = detrend_threshold,   # type: ignore
+        constant_std_to_one = constant_std_to_one, # type: ignore
+        **inference,
+    )
+    # the options as the pipeline resolved them (precision of this machine), recorded in the results
+    inference = dict(model.inference_options)
+
+    # context length: `auto` = the longest the checkpoint supports, an int is capped at it:
+    context_length = OmegaConf.select(cfg, "context_length", default="auto")
+    if context_length is None or str(context_length).lower() == "auto":
+        context_length = model.max_context_length
+    elif int(context_length) > model.max_context_length:
+        warnings.warn(f"context_length={context_length} is longer than the checkpoint's maximum, "
+                      f"capped at {model.max_context_length}")
+        context_length = model.max_context_length
+    context_length = int(context_length)
+
+    # test-time adaptation: tta = none | lite (default) | all, then tta_<op>=true/false
+    tta = tta_mod.read(lambda k, d: OmegaConf.select(cfg, k, default=d))
+
+    print(f"[Config] context_length={context_length} detrend_threshold={model.detrend_threshold} "
+          f"constant_std_to_one={model.constant_std_to_one}")
+    print(f"[Config] inference: {inference}")
+    print(f"[Config] tta: {[k for k in tta_mod.KEYS if tta[k]] or 'off'}")
 
     # build output path:
     output_path = Path( this_file_dir ) / "results" / "tsicl"
@@ -471,6 +538,12 @@ def main(cfg : DictConfig):
     requested_tasks = (
         benchmark.tasks if num_tasks is None else benchmark.tasks[: int(num_tasks)]
     )
+    # a subset of the tasks by dataset_config (FEV_TASKS), for a quick check: its own results suffix
+    only = OmegaConf.select(cfg, "tasks_only", default=None)
+    if only:
+        only = [str(t).strip() for t in (only if isinstance(only, (list, tuple)) or OmegaConf.is_list(only) else str(only).split(",")) if str(t).strip()]
+        requested_tasks = [t for t in requested_tasks if t.dataset_config in only]
+        print(f"[Config] tasks_only: {[t.dataset_config for t in requested_tasks]}")
 
     # get list of tasks:
     tasks: list[fev.Task] = []
@@ -479,7 +552,7 @@ def main(cfg : DictConfig):
         try:
             task.load_full_dataset()
             tasks.append(task)
-        except:            
+        except Exception:
             warnings.warn(
                 f"[Data] Skipping task '{task.dataset_config}': no local snapshot at "
                 f"{fev_repo / (task.dataset_config or "")}"
@@ -511,23 +584,24 @@ def main(cfg : DictConfig):
         print(f"# Task {task_idx}/{len(tasks)}: {task_label} (horizon={task.horizon})")
         print(f"{'#' * 60}")
 
-        make_plots = getattr(cfg, "make_plots", False)
-
         try:
             predictions_per_window, inference_time, extra_info = run_tsicl_experiment(
                 task                  = task,
-                model_path            = model_path,
+                model                 = model,
                 output_dir            = output_path,
                 as_univariate         = bool(getattr(cfg, "to_univariate", True)),
                 batch_size            = getattr(cfg, "batch_size", 64),
-                max_context_length    = getattr(cfg, "context_length", 2048),
+                max_context_length    = context_length,
                 use_covariates        = use_covariates,
                 use_static_covariates = use_static_covariates,
+                past_only             = bool(getattr(cfg, "past_only", False)),
                 quantile_levels       = list(
                     getattr(cfg, "quantiles", [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
                 ),
                 make_plots            = getattr(cfg, "make_plots", False),
-                max_nb_plots          = getattr(cfg, "nb_plots", 3)
+                max_nb_plots          = getattr(cfg, "nb_plots", 3),
+                tta                   = tta,
+                inference             = inference,
             )
 
         except Exception as e:
@@ -538,10 +612,11 @@ def main(cfg : DictConfig):
         
         evaluation_summary = task.evaluation_summary(
             predictions_per_window,
-            model_name       = "TS-ICL",
+            model_name       = "TS-ICL v2",
             inference_time_s = inference_time,
             extra_info       = extra_info,
         )
+        evaluation_summary["dataset_path"] = "autogluon/fev_datasets"
         evaluation_summary["nb_chunks"] = extra_info["nb_samples"]
         summaries.append(evaluation_summary)
     
@@ -583,7 +658,7 @@ def main(cfg : DictConfig):
         
         metrics.to_csv(out_csv)
 
-    shutil.copy(output_path / "all_metrics.csv", leaderboard_path / "tsicl.csv")
+    shutil.copy(output_path / "all_metrics.csv", leaderboard_path / "tsicl_v2.csv")
     
     less_than_100_tasks = [
         "autoarima", "autoets", "deepar", "stat_ensemble", "tabpfn-ts"
@@ -599,9 +674,12 @@ def main(cfg : DictConfig):
         )
         df_bench.to_csv( output_path / "leaderboard.csv" )
         print(df_bench.head())
-
-    finally:
-        sys.stderr = sys.stderr
+    except ValueError as e:
+        warnings.warn(
+            f"[Leaderboard] Skipped the comparison to the fev baselines: {e}\n"
+            f"[Leaderboard] Put the baselines' summaries (e.g. 'Seasonal Naive') in {leaderboard_path} to build it. "
+            f"The metrics of TS-ICL are in {output_path / 'all_metrics.csv'}"
+        )
 
     print(f"\n{'#'*60}")
     print(f"# All {len(tasks)} task(s) completed!")

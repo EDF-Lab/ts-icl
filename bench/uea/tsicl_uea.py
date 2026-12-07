@@ -1,17 +1,16 @@
 """UEA multivariate classification benchmark of TS-ICL (`TSICL.classify`): the frozen imputer as a feature extractor +
 kernel ridge.
 
-For each dataset of config/datasets.yaml and each resample, the covariates of each channel are chosen on the train
-series ("cov" mode: at most `max_cov`, the most correlated with it), then the classifiers of `variants` are fitted on
-the train series and scored on the test series. The features of a series only depend on the series and on that
-choice: they are extracted for all the series of the dataset and reused by every resample with the same choice (always
+For each dataset of config/datasets.yaml, each resample is one call of `TSICL.classify` (all the `variants` at once):
+the covariates of each channel are chosen on its train series ("cov" mode: at most `max_cov`, the most correlated with
+it), the classifiers are fitted on the train series and scored on the test series. The features of a series only depend
+on the series and on that choice: they come from the pipeline's feature cache when the choice does not change (always
 the case with at most max_cov + 1 channels, and in "ind" mode).
 
 Many channels (DuckDuckGeese: 1345, PEMS-SF: 963): all the features would take tens of GB of host memory. Above
-`stream_above_gb` (estimate), the kernels of the classifier are built channel by channel instead
-(`tsicl.classification.block_kernels`: one channel's features in memory at a time), for each resample: no feature is
-kept, so nothing is reused, but these datasets change their covariates at every resample anyway (more than max_cov + 1
-channels). Same kernels, up to the order of the sums.
+`stream_above_gb` (estimate), `TSICL.classify` builds the kernels of the classifier channel by channel instead (one
+channel's features in memory at a time): nothing is cached, but these datasets change their covariates at every
+resample anyway (more than max_cov + 1 channels). Same kernels, up to the order of the sums.
 
 Resample 0 is the official split; resample i > 0 is the stratified resample of tsml-eval (`random_state=i`), as in the
 TS-ICL v2 technical report (30 resamples). A (dataset, resample) whose `metrics.csv` exists is skipped (resumable).
@@ -41,26 +40,16 @@ from aeon.datasets import load_classification
 from bench.ucr.tsicl_ucr import resample_indices
 from bench.ucr.utils.read_results import make_table
 from tsicl import TSICL
-from tsicl.classification import TSICLClassifier, TSICLFeatureExtractor, block_kernels
-from tsicl.classification.features import FeatureBlocks
-
-# feature values per series and channel: G (4 x 512), P (32 x 512), A (26 x 512), LAST (512)
-FEATURES_PER_CHANNEL = (4 + 32 + 26 + 1) * 512
+from tsicl.classification import memory_estimate_gb
 
 
 def load_dataset(name: str, data_dir: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Official train / test split of a UEA dataset, as (n, C, T) float32 arrays and string labels."""
-    Xtr, ytr = load_classification(name, split="train", extract_path=str(data_dir))
-    Xte, yte = load_classification(name, split="test", extract_path=str(data_dir))
+    Xtr, ytr = load_classification(name, split="train", extract_path=str(data_dir)) # type:ignore
+    Xte, yte = load_classification(name, split="test", extract_path=str(data_dir))  # type:ignore
     if not (isinstance(Xtr, np.ndarray) and isinstance(Xte, np.ndarray)):
         raise ValueError(f"{name}: series of unequal lengths, not supported for multivariate classification")
     return Xtr.astype(np.float32), np.asarray(ytr), Xte.astype(np.float32), np.asarray(yte)
-
-
-def memory_estimate_gb(n_series: int, n_channels: int) -> float:
-    """Host memory of the features of all the series (float32) and of a classifier's standardized copy of the train
-    features (float64): a rough estimate."""
-    return n_series * n_channels * FEATURES_PER_CHANNEL * (4 + 8) / 1e9
 
 
 def run_dataset(
@@ -77,9 +66,11 @@ def run_dataset(
     max_memory_gb: float | None,
     overwrite: bool,
     stream_above_gb: float | None = None,
+    cache_gb: float | None = 4.0,
 ) -> None:
-    """Every resample not done yet (one `metrics.csv` per resample), features reused across resamples when the choice
-    of covariates does not change."""
+    """Every resample not done yet (one `metrics.csv` per resample), each one call of `TSICL.classify`: features read
+    from the pipeline's cache when the choice of covariates does not change, kernels built channel by channel above
+    `stream_above_gb`."""
 
     todo = [r for r in range(resamples) if overwrite or not (output_dir / f"resample_{r}" / "metrics.csv").exists()]
     if not todo:
@@ -100,48 +91,32 @@ def run_dataset(
         return
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    cached_key: tuple | None = None
-    cached_features: FeatureBlocks | None = None
-
     for r in todo:
         itr, ite = resample_indices(ytr, yte, r)
         t0 = time()
-
-        # the covariates of each channel are chosen on the train series of this resample
-        extractor = TSICLFeatureExtractor(model, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len)
-        extractor.fit(X[itr])
-        if stream:
-            t1 = time()
-            kernels = block_kernels(extractor, X, itr, ite)
-            print(f"    kernels of {len(X)} series ({n_channels} channels) in {time() - t1:.1f}s")
-            row = {"resample": r, "n_train": len(itr), "n_test": len(ite), "features_reused": False}
-            for v in variants:
-                clf = TSICLClassifier(v, extractor=extractor, random_state=random_state)
-                clf.fit(X[itr], y[itr], kernels=kernels)
-                row[v] = clf.score(X[ite], y[ite], kernels=kernels)
-                if v == "auto":
-                    row["auto_pick"] = clf.pick_
-            row["Time (s)"] = time() - t0
-            _write(output_dir, r, row, variants, reused=False)
-            continue
-        key = None if extractor.cov_channels_ is None else tuple(map(tuple, extractor.cov_channels_))
-        reused = cached_features is not None and key == cached_key
-        if not reused:
-            cached_features = None                   # one set of features in memory at a time
-            t1 = time()
-            cached_key, cached_features = key, extractor.transform(X)
-            print(f"    features of {len(X)} series in {time() - t1:.1f}s")
-        features = cached_features
-
-        row = {"resample": r, "n_train": len(itr), "n_test": len(ite), "features_reused": reused}
-        for v in variants:
-            clf = TSICLClassifier(v, extractor=extractor, random_state=random_state)
-            clf.fit(X[itr], y[itr], features=features[itr])
-            row[v] = clf.score(X[ite], y[ite], features=features[ite])
+        # the covariates of each channel are chosen on the train series of this resample, inside classify
+        results = model.classify(
+            X[itr], y[itr], X[ite],
+            variant         = variants,
+            multivariate    = multivariate,  # type: ignore[arg-type]
+            max_cov         = max_cov,
+            max_len         = max_len,
+            return_info     = True,
+            device          = device,
+            random_state    = random_state,
+            cache_gb        = cache_gb,
+            stream_above_gb = stream_above_gb,
+        )
+        row = {"resample": r, "n_train": len(itr), "n_test": len(ite)}
+        for v, (labels, info) in results.items():     # type:ignore
+            row[v] = float((labels == y[ite]).mean()) # type:ignore
             if v == "auto":
-                row["auto_pick"] = clf.pick_
-        row["Time (s)"] = time() - t0             # includes the feature extraction when it ran for this resample
+                row["auto_pick"] = info["pick"]
+        reused = info["cached"] == 1.0
+        row["features_reused"] = reused
+        row["Time (s)"] = time() - t0             # type:ignore #includes the feature extraction when it ran for this resample
         _write(output_dir, r, row, variants, reused)
+    model.clear_feature_cache()                   # one dataset in the cache at a time
 
 
 def _write(output_dir: Path, r: int, row: dict, variants: list[str], reused: bool) -> None:
@@ -200,6 +175,7 @@ def main(cfg: DictConfig):
             max_memory_gb = cfg.get("max_memory_gb", None),
             overwrite     = bool(cfg.get("overwrite", False)),
             stream_above_gb = cfg.get("stream_above_gb", None),
+            cache_gb        = cfg.get("cache_gb", 4.0),
         )
         if expe_path.exists():
             make_table(expe_path, variants).to_csv(expe_path / f"uea_{cfg.results_name}.csv")

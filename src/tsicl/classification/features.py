@@ -12,6 +12,10 @@ head ("final") pool the context tokens on the device as they are computed (the t
 (D = hidden size, 512 for the released checkpoints.) The hooks are attached for one extraction and removed after it,
 so the same ``TSICL`` instance imputes and forecasts as before.
 
+Feature cache: the features of a series only depend on what the model reads (the target channel and its covariates,
+after cleaning and pooling), so a ``FeatureCache`` keyed by a hash of these inputs lets later extractions reuse them
+(``TSICL.classify``: the resamples and variants of a dataset are extracted once).
+
 Multivariate series, two modes:
     cov   (default) each channel is the target and the other channels are given as covariates (at most ``max_cov``, the
           most correlated with it on the training series): the target's tokens see the other channels.
@@ -19,6 +23,8 @@ Multivariate series, two modes:
 """
 from __future__ import annotations
 
+import hashlib
+from collections import OrderedDict
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -49,6 +55,48 @@ class FeatureBlocks:
 
     def __getitem__(self, idx) -> FeatureBlocks:
         return FeatureBlocks({k: v[idx] for k, v in self.blocks.items()})
+
+
+class FeatureCache:
+    """Features of single series (one channel and its covariates), keyed by a hash of the model's inputs, bounded in
+    host memory: the oldest entries are dropped beyond `max_gb`."""
+
+    def __init__(self, max_gb: float = 4.0):
+        self.max_bytes = int(max_gb * 2 ** 30)
+        self.nbytes = 0
+        self._items: OrderedDict = OrderedDict()
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    @staticmethod
+    def key(prefix: tuple, target: np.ndarray, cov: np.ndarray | None) -> tuple:
+        h = hashlib.sha1(np.ascontiguousarray(target).tobytes())
+        if cov is not None:
+            h.update(np.ascontiguousarray(cov).tobytes())
+        return prefix + (target.shape, None if cov is None else cov.shape, h.hexdigest())
+
+    def get(self, key: tuple) -> dict | None:
+        f = self._items.get(key)
+        if f is not None:
+            self._items.move_to_end(key)
+        return f
+
+    def put(self, key: tuple, features: dict) -> None:
+        if key in self._items:
+            return
+        size = sum(v.nbytes for v in features.values())
+        if size > self.max_bytes:
+            return
+        self._items[key] = features
+        self.nbytes += size
+        while self.nbytes > self.max_bytes:
+            _, old = self._items.popitem(last=False)
+            self.nbytes -= sum(v.nbytes for v in old.values())
+
+    def clear(self) -> None:
+        self._items.clear()
+        self.nbytes = 0
 
 
 def _segment_means(c: torch.Tensor, k: int = N_SEGMENTS) -> torch.Tensor:
@@ -115,6 +163,7 @@ class TSICLFeatureExtractor:
     max_len : longer series are average-pooled in time to at most max_len steps; None = the model's context limit
         (``max_context_length``: 8192 steps for the TS-ICL v2 imputer).
     tokens : tokens per forward batch (lower it if the GPU runs out of memory).
+    cache : a ``FeatureCache``: the features of the series it holds are not extracted again, the others are added.
     """
 
     def __init__(
@@ -124,7 +173,8 @@ class TSICLFeatureExtractor:
         mode: str = "cov",
         max_cov: int = 24,
         max_len: int | None = None,
-        tokens: int = 1 << 19
+        tokens: int = 1 << 19,
+        cache: FeatureCache | None = None
     ):
         if mode not in ("cov", "ind"):
             raise ValueError(f"mode must be 'cov' or 'ind', got {mode!r}")
@@ -132,6 +182,8 @@ class TSICLFeatureExtractor:
         self.device = torch.device(device) if device else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.max_len_ = int(max_len or getattr(model, "max_context_length", 8192))
         self.cov_channels_: list | None = None
+        self.cache = cache
+        self.cache_hits_ = self.cache_lookups_ = 0     # series (x channels) found in the cache / looked up
 
     @torch.no_grad()
     def _channel(self, G: np.ndarray, cov: np.ndarray | None) -> dict:
@@ -156,6 +208,23 @@ class TSICLFeatureExtractor:
                 "A": np.concatenate([o[f"{d}_{k}"] for d in ALL for k in ("ppv", "max")], 1),
                 "LAST": o["final_m1"]}
 
+    def _channel_cached(self, G: np.ndarray, cov: np.ndarray | None) -> dict:
+        """`_channel` through the cache: only the series it does not hold go through the model."""
+        if self.cache is None:
+            return self._channel(G, cov)
+        prefix = (str(self.model.inference_dtype), self.device.type)
+        keys = [FeatureCache.key(prefix, G[i], None if cov is None else cov[i]) for i in range(len(G))]
+        found = [self.cache.get(k) for k in keys]
+        miss = [i for i, f in enumerate(found) if f is None]
+        self.cache_lookups_ += len(G)
+        self.cache_hits_ += len(G) - len(miss)
+        if miss:
+            new = self._channel(np.ascontiguousarray(G[miss]), None if cov is None else np.ascontiguousarray(cov[miss]))
+            for j, i in enumerate(miss):
+                found[i] = {k: v[j].copy() for k, v in new.items()}
+                self.cache.put(keys[i], found[i])   # type: ignore[arg-type]
+        return {k: np.stack([f[k] for f in found]) for k in found[0]}   # type: ignore[index]
+
     # ------------------------------------------------------------------------------------------------ public API
     def fit(self, X) -> TSICLFeatureExtractor:
         """Choose the covariates of each channel ("cov" mode) on the training series. Nothing else is fitted."""
@@ -177,7 +246,7 @@ class TSICLFeatureExtractor:
             for L in np.unique(lens):                   # one call per length
                 idx = np.where(lens == L)[0]
                 G = pool_time(np.stack([C[j] for j in idx]), self.max_len_).astype(np.float32)
-                for k, v in self._channel(np.ascontiguousarray(G), None).items():
+                for k, v in self._channel_cached(np.ascontiguousarray(G), None).items():
                     out.setdefault(k, np.zeros((len(C), 1, v.shape[1]), np.float32))[idx, 0] = v
             return FeatureBlocks(out)
         out = {}
@@ -202,7 +271,7 @@ class TSICLFeatureExtractor:
             raise RuntimeError("call fit(X_train) first: the covariates of each channel are chosen on the training series")
         for c in range(nc):
             cov = np.ascontiguousarray(Xp[:, self.cov_channels_[c]].transpose(0, 2, 1)) if cov_mode else None #type: ignore
-            yield c, self._channel(np.ascontiguousarray(Xp[:, c]), cov)
+            yield c, self._channel_cached(np.ascontiguousarray(Xp[:, c]), cov)
 
     def fit_transform(self, X) -> FeatureBlocks:
         return self.fit(X).transform(X)

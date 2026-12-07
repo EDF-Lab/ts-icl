@@ -5,7 +5,7 @@ from pathlib import Path
 from time import time
 
 import hydra
-from omegaconf import DictConfig
+from omegaconf import DictConfig, OmegaConf
 import yaml
 from dotenv import load_dotenv
 
@@ -17,6 +17,7 @@ import torch
 
 sys.path.insert(0, os.getcwd())
 
+from bench import inference_options
 from bench.fmimpute.utils.metrics import initialize_gluonts_metrics, update_gluonts_metrics
 from bench.fmimpute.utils.read_results import make_table
 from bench.fmimpute.utils.load import load_ts_data
@@ -43,8 +44,11 @@ def run_tsicl_experiment(
     use_sparse_covariates: bool = False,
     make_plots: bool = False,
     max_nb_plots: int = 3,
-    freq: str = "1H"
+    freq: str = "1H",
+    inference: dict | None = None
 ):
+    """`inference`: keyword arguments of `TSICL` from `bench.inference_options.read` (preset and options), the
+    pipeline's defaults (fast) when None."""
     
     # Set CUDA device
     device_map = "cuda" if torch.cuda.is_available() else "cpu"
@@ -52,7 +56,8 @@ def run_tsicl_experiment(
     # instantiate model:
     model = TSICL(
         model_path          = model_path,
-        allow_auto_download = False
+        allow_auto_download = False,
+        **(inference or {}),
     )
 
     if quantile_levels is None:
@@ -203,6 +208,11 @@ def main(cfg: DictConfig):
     use_covariates        = cfg.use_covariates
     use_sparse_covariates = getattr(cfg, "use_sparse_covariates", False)
 
+    # inference options of the pipeline (bench/inference_options.py), as the univariate script: `inference` = fast
+    # (default) | legacy, then each option overridable
+    inference = inference_options.read(cfg)
+    print(f"[Config] inference: {inference}")
+
     if use_sparse_covariates:
         use_covariates = True
 
@@ -291,7 +301,8 @@ def main(cfg: DictConfig):
                 use_sparse_covariates = use_sparse_covariates,
                 make_plots            = getattr(cfg, "make_plots", False),
                 max_nb_plots          = getattr(cfg, "nb_plots", 3),
-                freq                  = sampling_freq
+                freq                  = sampling_freq,
+                inference             = inference
             )
 
             # export results:
