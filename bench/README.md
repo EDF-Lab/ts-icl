@@ -1,6 +1,6 @@
 ## Benchmarks
 
-This folder contains codes for reproducing TS-ICL's zero-shot performances on four extensive benchmarks:
+This folder contains codes for reproducing TS-ICL's zero-shot performances on six extensive benchmarks:
 
 1. **[Forecasting]** *FEV-BENCH* is a benchmark of 100 forecasting tasks across seven domains.
 30 tasks include *known dynamic covariates*.
@@ -22,17 +22,34 @@ Four imputation settings are considered (2 pointwise + 2 block scenarios), resul
 **Total: 440k windows** to impute.
 Details: [TS-ICL paper](https://arxiv.org/abs/2606.05878).
 
+5. **[Classification]** *UCR* is the archive of univariate classification datasets: the 112 equal-length ones by default (`config/datasets.yaml`), or all 128 with `datasets_file=datasets_128.yaml` (unequal lengths and missing values included).
+The frozen TS-ICL imputer is used as a feature extractor, followed by a kernel ridge classifier (`TSICL.classify`),
+without training the network. Official train / test splits, or 30 stratified resamples as in the technical report.
+Details: [UCR archive](https://www.cs.ucr.edu/~eamonn/time_series_data_2018/).
+
+6. **[Classification]** *UEA* is the archive of multivariate classification datasets; the 26 equal-length ones are
+used, with the same classifier as UCR. Each channel is read with the other channels as covariates (`cov`) or alone
+(`ind`). Details: [UEA archive paper](https://arxiv.org/abs/1811.00075).
+
 
 ### Installation
 
-Running the scripts requires additionnal dependencies gathered in the `bench` group.
+Running the scripts requires additional dependencies gathered in the `bench` group.
 Install, e.g. with:
 
 ```bash
 pip install tsicl[bench]
 ```
 
+or 
+
+```
+uv sync --extra bench --extra classification
+```
+
 The installed dependencies are *datasets<4.0*, *fev>=0.7.0*, *gluonts>=0.16.2*.
+The UCR and UEA benchmarks need the `classification` group instead (`pip install tsicl[classification]`: *aeon*, for the
+datasets and MiniRocket).
 
 ### Guidelines
 
@@ -43,6 +60,9 @@ The installed dependencies are *datasets<4.0*, *fev>=0.7.0*, *gluonts>=0.16.2*.
     - `FEV_BENCH_REPO`: path to *fev-bench* datasets downloaded at step 2.
     - `TIME_REPO`: path to *TIME* datasets downloaded at step 2.
     - `FM_IMPUTE_REPO`: path to *fm-impute-bench* datasets downloaded at step 2.
+    - `UCR_REPO`: folder of the *UCR* datasets. They are downloaded there on first use, or beforehand with
+    `bash bench/ucr/run_ucr.sh --prefetch`.
+    - `UEA_REPO`: folder of the *UEA* datasets, likewise (`bash bench/uea/run_uea.sh --prefetch`).
 
 > `.env` follows the `key=value` syntax, similarly to a bash file.
 4. Run the desired benchmarks using the scripts `run_<benchmark_name>.sh` in `bench/<benchmark_name>`
