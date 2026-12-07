@@ -46,7 +46,7 @@ class TSICL:
         Whether to allow automatic download if the pretrained checkpoint cannot be found at the
         specified `model_path`.
 
-    checkpoint_version : str, default='tsicl-v1.ckpt'
+    checkpoint_version : str, default='tsicl-v2.ckpt'
         Specifies which version of the pre-trained model checkpoint to use when `model_path`
         is `None` or points to a non-existent file (and `allow_auto_download` is true).
         Checkpoints are downloaded from https://huggingface.co/taharnbl/TS-ICL.
@@ -97,7 +97,7 @@ class TSICL:
     def __init__(
         self,
         model_path: str | Path | None = None,
-        checkpoint_version: str = "tsicl-v1.ckpt",
+        checkpoint_version: str = "tsicl-v2.ckpt",
         allow_auto_download: bool = True,
         detrend_threshold: float | None | Literal["auto"] = "auto",
         constant_std_to_one: bool | str = "auto",

@@ -27,6 +27,8 @@ max_cov: 24
 
 max_len: null               # longer series are average-pooled in time to this length; null -> the model's context limit
 random_state: 0             # seed of MiniRocket (auto)
+cache_gb: 4                 # feature cache of TSICL.classify (host memory, GB): features reused across resamples
+                            # while the covariates do not change; null -> no cache
 stream_above_gb: 8          # features above this (estimate, GB): kernels built channel by channel instead, one
                             # channel's features in memory at a time (DuckDuckGeese ~52 GB, PEMS-SF ~164 GB); null -> never
 max_memory_gb: null         # without streaming: skip a dataset whose features would take more (estimate); null -> no limit
