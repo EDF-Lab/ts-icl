@@ -6,7 +6,8 @@ readme = "README.md"
 authors = [
     { name = "Etienne Le Naour" },
     { name = "Tahar Nabil" } ,
-    { name = "Adrien Petralia" }
+    { name = "Adrien Petralia" } ,
+    { name = "Nicolas Vautier" }
 ]
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
