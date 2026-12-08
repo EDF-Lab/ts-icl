@@ -1655,7 +1655,9 @@ class TSICL:
         context length, number of missing values of each variate and covariate shape: within a
         group, the context preparation pads no series (`prepare_context_tensors` pads to the
         fewest missing values of the batch) and the NaN completion is seeded per series, so a
-        series gets the same forecast as alone. Batches hold whole series only. Returns the
+        series gets the same forecast as alone. Groups are batched at variate granularity whenever
+        variates are independent (`nan_fill="duplicates"` or uniform per-variate NaN counts) so
+        `token_budget` and OOM halving can split single high-variate series. Returns the
         quantiles `(c, H, Q)` of every series, in input order.
         """
         H, ctx = prediction_length, self.this_context_length
@@ -1700,12 +1702,25 @@ class TSICL:
             x_g = torch.cat([cut[i][0] for i in group])                                  # (n c, L, 1)
             c_g = torch.cat([cut[i][1] for i in group]) if cut[group[0]][1] is not None else None
             c = cut[group[0]][0].shape[0]                                               # variates per series
-            tokens = c * (1 + (c_g.shape[1] if c_g is not None else 0)) * (x_g.shape[1] + H)
-            per_batch = self._units_per_batch(tokens, max(1, batch_size // c))
-            parts = self._run_batches(
-                len(group), per_batch, tokens,
-                lambda a, b: predict_rows(x_g[a * c:b * c], c_g[a * c:b * c] if c_g is not None else None)
-            )
+            key0 = keys[group[0]]
+            # Batch at variate granularity so token_budget / OOM halving can split high-variate
+            # series (e.g. 1 series with 50-100 variates); keep whole-series batches only when
+            # `nan_fill="batch"` mixes differing per-variate NaN counts or for malformed inputs.
+            split_variates = key0[0] != "alone" and (self.nan_fill == "duplicates" or len(set(key0[1])) <= 1)
+            if split_variates:
+                tokens = (1 + (c_g.shape[1] if c_g is not None else 0)) * (x_g.shape[1] + H)
+                per_batch = self._units_per_batch(tokens, batch_size)
+                parts = self._run_batches(
+                    len(x_g), per_batch, tokens,
+                    lambda a, b: predict_rows(x_g[a:b], c_g[a:b] if c_g is not None else None)
+                )
+            else:
+                tokens = c * (1 + (c_g.shape[1] if c_g is not None else 0)) * (x_g.shape[1] + H)
+                per_batch = self._units_per_batch(tokens, max(1, batch_size // c))
+                parts = self._run_batches(
+                    len(group), per_batch, tokens,
+                    lambda a, b: predict_rows(x_g[a * c:b * c], c_g[a * c:b * c] if c_g is not None else None)
+                )
             q = torch.cat(parts)                                                        # (n c, H, Q)
             for j, i in enumerate(group):
                 out[i] = q[j * c:(j + 1) * c]
