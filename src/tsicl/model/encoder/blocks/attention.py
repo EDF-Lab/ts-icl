@@ -149,6 +149,11 @@ class CrossAttention(nn.Module):
         q, k, v = map(lambda t: rearrange(t, "b n (h d) -> b h n d", h=h), (q, k, v))
 
         # compute dot-product attention:
+        has_observations = None
+        if mask is not None:
+            # EDF-Lab/ts-icl PR #24 / issue #8 (reported by @lenzone91): a row with no valid
+            # observations must output exact 0.0 (suppressing `to_out.bias` as well).
+            has_observations = mask.bool().flatten(1).any(dim=-1).view(-1, 1, 1)
         out = sdpa(q, k, v, attn_mask=mask) # (bs n_heads seq_len dim_head)
 
         if self.gating:
@@ -158,7 +163,10 @@ class CrossAttention(nn.Module):
         else:
             out = rearrange(out, "b h n d -> b n (h d)", h=h) # (bs, seq_len, d_model)
 
-        return self.resid_drop(self.to_out(out))    # (bs, seq_len, query_dim)
+        out = self.resid_drop(self.to_out(out))    # (bs, seq_len, query_dim)
+        if has_observations is not None:
+            out = out.masked_fill(~has_observations, 0.0)
+        return out
 
 
 class MultiScaleAttention(nn.Module):

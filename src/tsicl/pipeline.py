@@ -78,6 +78,10 @@ class TSICL:
 
     cov_repair : bool, optional
         Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
+
+    hf_repo_id : str, optional, default='taharnbl/TS-ICL'
+        Hugging Face Hub repository identifier used when resolving or downloading `checkpoint_version`
+        (EDF-Lab/ts-icl PR #2, @lenzone91). Ignored when `model_path` points to an existing local file.
     """
 
     # inference options
@@ -246,7 +250,8 @@ class TSICL:
                         filename = filename,
                         local_dir = model_path.parent
                     )
-                    Path(cache_path).rename(model_path)
+                    if Path(cache_path).resolve() != model_path.resolve():
+                        Path(cache_path).rename(model_path)
                     self._count_hub_download(hf_repo_ID)
                     checkpoint = torch.load(model_path, map_location="cpu", weights_only=True)
                 else:
@@ -511,8 +516,14 @@ class TSICL:
         # make sure covariates are in covars. EDF-Lab/ts-icl issue #11: only the first sample was looked at, so
         # covariates given for later samples were silently ignored (or an assertion failed, in the other order)
         if isinstance(inputs, list) and isinstance(inputs[0], dict):
-            flags = [any(k in x for k in ("past_covariates", "future_covariates")) for x in inputs]
+            flags = [any(k in x for k in ("past_covariates", "future_covariates")) for x in inputs if isinstance(x, dict)]
             if any(flags):
+                # EDF-Lab/ts-icl issue #12 (reported by @lenzone91): reject conflicting covariate sources
+                # instead of silently overwriting `covars`.
+                if covars is not None:
+                    raise ValueError(
+                        "Provide covariates either through dictionary `inputs` or through `covars`, not both."
+                    )
                 if not all(flags):
                     missing = [i for i, f in enumerate(flags) if not f]
                     raise ValueError(
@@ -646,16 +657,18 @@ class TSICL:
 
         # handle covar:
         if has_covar:
+            # EDF-Lab/ts-icl issue #14 (reported by @lenzone91): validate both shorter and longer
+            # covariate sequences explicitly before indexing.
+            cov_len = covariates.shape[-2]
+            src_len = series_c.shape[-2]
+            if cov_len not in (src_len, src_len + horizon_len):
+                raise ValueError(
+                    f"Covariate of seq len {cov_len} does not match context len {src_len} "
+                    f"or context+horizon len {src_len + horizon_len}"
+                )
 
             # determine whether the covariates are past-only or fully-observed:
-            covar_on_future = covariates.shape[-2] > series_c.shape[-2]
-
-            # safety check:
-            if covar_on_future:
-                if covariates.shape[-2] != horizon_len + series_c.shape[-2]:
-                    raise ValueError(
-                        f"Covariate of seq len {covariates.shape[-2]} does not match context+horizon len {horizon_len + series_c.shape[-2]}"
-                    )
+            covar_on_future = cov_len > src_len
 
             # get covariates on the horizon only:
             covar_t = covariates[..., -horizon_len:, :] if covar_on_future else None
@@ -688,11 +701,41 @@ class TSICL:
                 covar_on_future = True
                 assert isinstance(covar_t, torch.Tensor)
                 covar_t = covar_t.to(series_c.device)
+            elif covar_on_future and allow_covar_forecast:
+                # EDF-Lab/ts-icl PR #6 / issue #5 (reported by @lenzone91): in a mixed dictionary
+                # with both past-only and known-future covariates, forecast only the channels whose
+                # horizon is completely unobserved (`NaN`), leaving supplied future values untouched.
+                assert isinstance(covar_t, torch.Tensor)
+                past_only_mask = covar_t.isnan().all(dim=-2).squeeze(-1)  # (b, c)
+                if past_only_mask.any():
+                    missing_hist = covariates_c.squeeze(-1)[past_only_mask]  # (n_mis, lookback_len)
+                    saved_context_length = self.this_context_length
+                    try:
+                        pred_mis, _ = self.forecast(
+                            inputs            = missing_hist,
+                            prediction_length = horizon_len,
+                            batch_size        = len(missing_hist),
+                            context_length    = saved_context_length,
+                            device            = self._device,
+                            denormalize       = True,
+                            point_estimator   = "median",
+                            squeeze_output    = False,
+                        )
+                    finally:
+                        self.this_context_length = saved_context_length
+                    assert isinstance(pred_mis, torch.Tensor)
+                    covar_t = covar_t.clone()
+                    covar_t[past_only_mask] = pred_mis.squeeze(1).to(series_c.device)
         else:
             covariates_c, covar_t = None, None
 
         # make sure we don't exceed max context len:
         series_c = series_c[:,-lookback_len:]
+        # EDF-Lab/ts-icl issue #17.9 (reported by @lenzone91): check observation availability after truncation.
+        if ((~series_c.isnan()).sum(dim=1) == 0).any():
+            raise ValueError(
+                f"Selected context window of length {lookback_len} contains at least one sample full of NaNs"
+            )
 
         out = prepare_context_tensors(
             grid        = coords_c,
@@ -1064,9 +1107,17 @@ class TSICL:
             each element of the list has shape `(num_variates, prediction_length, len(quantile_levels))`.
         """
 
-        if prediction_length <= 0:
+        if isinstance(prediction_length, bool) or not isinstance(prediction_length, int) or prediction_length <= 0:
             raise ValueError(
-                f"arg `prediction_length` should be a positive ìnt, received {prediction_length} instead"
+                f"arg `prediction_length` should be a positive int, received {prediction_length!r} instead"
+            )
+        if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size <= 0:
+            raise ValueError(
+                f"arg `batch_size` should be a positive int, received {batch_size!r} instead"
+            )
+        if context_length is not None and (isinstance(context_length, bool) or not isinstance(context_length, int) or context_length <= 0):
+            raise ValueError(
+                f"arg `context_length` should be a positive int or None, received {context_length!r} instead"
             )
 
         check_dict_covariate_lengths(inputs, prediction_length)
@@ -1274,6 +1325,10 @@ class TSICL:
             each element of the list has shape `(num_variates, context_length, len(quantile_levels))`.
         """
 
+        if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size <= 0:
+            raise ValueError(
+                f"arg `batch_size` should be a positive int, received {batch_size!r} instead"
+            )
         device = self._get_device(device)
     
         pred_fn = self._rollout_i
