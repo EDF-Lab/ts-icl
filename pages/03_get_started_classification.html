@@ -423,13 +423,13 @@
 </p></section>
 <section id="Installation">
 <h2>Installation<a class="headerlink" href="#Installation" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">&quot;last&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;combined&quot;</span></code> representation modes work out of the box with <code class="docutils literal notranslate"><span class="pre">tsicl</span></code>. Installing the optional <code class="docutils literal notranslate"><span class="pre">[classification]</span></code> extra adds <code class="docutils literal notranslate"><span class="pre">aeon</span></code> and <code class="docutils literal notranslate"><span class="pre">numba</span></code>, enabling the default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> mode (which complements TS-ICL features with <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions) as well as convenient UCR dataset loaders.</p>
+<p>Classification needs nothing beyond <code class="docutils literal notranslate"><span class="pre">tsicl</span></code>: its dependencies include <code class="docutils literal notranslate"><span class="pre">aeon</span></code> (with <code class="docutils literal notranslate"><span class="pre">numba</span></code>), which provides the <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions of the default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> mode and convenient UCR dataset loaders.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install TS-ICL with optional classification dependencies (skip if already installed)</span>
-<span class="c1"># !pip install "tsicl[classification]" -q</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install TS-ICL (skip if already installed)</span>
+<span class="c1"># !pip install tsicl -q</span>
 </pre></div>
 </div>
 </div>
@@ -524,12 +524,10 @@ Max context length: 8192 timesteps
 <h2>Part 1 — Univariate Time Series Classification on UCR<a class="headerlink" href="#Part-1-—-Univariate-Time-Series-Classification-on-UCR" title="Link to this heading">#</a></h2>
 <details><summary><p>Classification pipeline in brief ▸</p>
 </summary><p>The network is neither trained nor fine-tuned: the <strong>frozen TS-ICL imputer</strong> is a feature extractor, followed by a <strong>kernel ridge</strong> classifier.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>series ──► frozen TS-ICL imputer ──► hidden states (13 depths) ──► G, P, A blocks ──┐
-   │                                                                               ├──► kernel ridge ──► label
-   └──────────────────────► MiniRocket (raw series, `auto` only) ──────────────────┘
-</pre></div>
-</div>
-<ol class="arabic">
+<div align="center"><p><a href="../_images/cls-features.png" data-lightbox="image-set">
+<img alt="The three representations: (a) last layer, (b) combined layers, (c) combined layers + MiniRocket" class="no-scaled-link" src="../_images/cls-features.png" style="width: 80%;" /></a>
+</p>
+</div><ol class="arabic">
 <li><p><strong>Encode.</strong> Each series goes once through the imputer, nothing masked. Forward hooks pool the hidden states of its context tokens, at the 12 in-context blocks and the input of the output head (<span class="math notranslate nohighlight">\(D = 512\)</span>), into feature blocks:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -569,10 +567,7 @@ Max context length: 8192 timesteps
 <li><p><strong>Classify.</strong> A one-vs-rest kernel ridge, whose regularization is chosen by <strong>exact leave-one-out</strong> from a single eigendecomposition of the training kernel. <strong>The test series are never used for any choice.</strong></p></li>
 </ol>
 <p>Multivariate series (<code class="docutils literal notranslate"><span class="pre">multivariate=&quot;cov&quot;</span></code>): each channel is read with its most correlated channels as covariates, and each block’s kernel is averaged over the channels.</p>
-<div align="center"><p><a href="../_images/cls-features.png" data-lightbox="image-set">
-<img alt="The three representations: (a) last layer, (b) combined layers, (c) combined layers + MiniRocket" class="no-scaled-link" src="../_images/cls-features.png" style="width: 90%;" /></a>
-</p>
-</div></details><section id="Key-input-convention">
+</details><section id="Key-input-convention">
 <h3>Key input convention<a class="headerlink" href="#Key-input-convention" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">model.classify(train_inputs,</span> <span class="pre">train_labels,</span> <span class="pre">test_inputs,</span> <span class="pre">...)</span></code> accepts flexible univariate formats:</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1242,7 +1237,7 @@ kernels in bounded RAM.</p></td>
 <section id="Practical-recommendations">
 <h3>Practical recommendations<a class="headerlink" href="#Practical-recommendations" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong>Which variant should I pick?</strong> Use <code class="docutils literal notranslate"><span class="pre">variant=&quot;auto&quot;</span></code> (with <code class="docutils literal notranslate"><span class="pre">aeon</span></code> installed) for peak accuracy across diverse domains: it automatically arbitrates via exact training LOO between TS-ICL’s multi-depth features, <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions, and their kernel average. When <code class="docutils literal notranslate"><span class="pre">aeon</span></code> is not installed or when series have irregular lengths/missingness where pure time-indexed representations are desired, <code class="docutils literal notranslate"><span class="pre">variant=&quot;combined&quot;</span></code> already outperforms <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> on 90 of 128 UCR datasets.</p></li>
+<li><p><strong>Which variant should I pick?</strong> Use <code class="docutils literal notranslate"><span class="pre">variant=&quot;auto&quot;</span></code> for peak accuracy across diverse domains: it automatically arbitrates via exact training LOO between TS-ICL’s multi-depth features, <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> random convolutions, and their kernel average. When series have irregular lengths/missingness where pure time-indexed representations are desired, <code class="docutils literal notranslate"><span class="pre">variant=&quot;combined&quot;</span></code> already outperforms <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> on 90 of 128 UCR datasets.</p></li>
 <li><p><strong>Zero data leakage guarantee:</strong> all standardization scalers, <code class="docutils literal notranslate"><span class="pre">MiniRocket</span></code> quantile biases, ridge regularization <span class="math notranslate nohighlight">\(\alpha\)</span>, and <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> kernel choices are fitted strictly on <code class="docutils literal notranslate"><span class="pre">train_inputs</span></code> / <code class="docutils literal notranslate"><span class="pre">train_labels</span></code>.</p></li>
 <li><p><strong>Memory hygiene across many datasets:</strong> when looping over dozens of datasets (see <code class="docutils literal notranslate"><span class="pre">bench/ucr/tsicl_ucr.py</span></code>), call <code class="docutils literal notranslate"><span class="pre">model.clear_feature_cache()</span></code> after finishing all resamples of a dataset so RAM stays minimal.</p></li>
 </ul>

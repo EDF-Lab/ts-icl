@@ -23,7 +23,7 @@ tsicl.classification.classifier
    The only fitted parts are the scalers, MiniRocket's quantiles and the ridge; alpha and the ``auto`` choice use the
    exact leave-one-out on the training set. The test set is never used for any choice.
 
-   MiniRocket (``auto`` mode only) comes from ``aeon``, imported when needed.
+   MiniRocket (``auto`` mode only) comes from ``aeon`` (a dependency of tsicl), imported when needed.
 
    Many channels: the features of all the channels (n x C x 32k values) may not fit in memory (DuckDuckGeese, PEMS-SF).
    The kernels only need one channel at a time: ``block_kernels`` extracts the channels one by one, standardizes each on

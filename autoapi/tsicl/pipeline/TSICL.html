@@ -454,7 +454,7 @@ or a <cite>(n, C, T)</cite> array (multivariate, equal lengths; NaN are interpol
 or a <cite>(n, C, T)</cite> array (multivariate, equal lengths; NaN are interpolated).</p></li>
 <li><p><strong>train_labels</strong> (array-like of shape <cite>(n_train,)</cite>) – Labels of <cite>train_inputs</cite> (at least two classes).</p></li>
 <li><p><strong>variant</strong> (<em>{'auto'</em><em>, </em><em>'combined'</em><em>, </em><em>'last'}</em><em> or </em><em>a list</em><em> of </em><em>them</em><em>, </em><em>default='auto'</em>) – <cite>last</cite>: mean token of the last layer; <cite>combined</cite>: kernel of the G, P and A blocks;
-<cite>auto</cite>: combined + MiniRocket features of the raw series (needs <cite>aeon</cite>), or one of them
+<cite>auto</cite>: combined + MiniRocket features of the raw series (from <cite>aeon</cite>), or one of them
 alone when its leave-one-out accuracy is clearly higher. A list: the result of each
 variant, in a dict keyed by variant.</p></li>
 <li><p><strong>multivariate</strong> (<em>{'cov'</em><em>, </em><em>'ind'}</em><em>, </em><em>default='cov'</em>) – See <cite>extract_features</cite>; the covariates of each channel are chosen on <cite>train_inputs</cite>.</p></li>

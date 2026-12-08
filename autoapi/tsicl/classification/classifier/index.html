@@ -406,7 +406,7 @@ per-channel kernels. Kernels of several blocks are mixed by weighted averages:</
 </ul>
 <p>The only fitted parts are the scalers, MiniRocket’s quantiles and the ridge; alpha and the <code class="docutils literal notranslate"><span class="pre">auto</span></code> choice use the
 exact leave-one-out on the training set. The test set is never used for any choice.</p>
-<p>MiniRocket (<code class="docutils literal notranslate"><span class="pre">auto</span></code> mode only) comes from <code class="docutils literal notranslate"><span class="pre">aeon</span></code>, imported when needed.</p>
+<p>MiniRocket (<code class="docutils literal notranslate"><span class="pre">auto</span></code> mode only) comes from <code class="docutils literal notranslate"><span class="pre">aeon</span></code> (a dependency of tsicl), imported when needed.</p>
 <p>Many channels: the features of all the channels (n x C x 32k values) may not fit in memory (DuckDuckGeese, PEMS-SF).
 The kernels only need one channel at a time: <code class="docutils literal notranslate"><span class="pre">block_kernels</span></code> extracts the channels one by one, standardizes each on
 the training series and adds its kernel to the mean, then <code class="docutils literal notranslate"><span class="pre">fit</span></code> / <code class="docutils literal notranslate"><span class="pre">score</span></code> take these kernels (<code class="docutils literal notranslate"><span class="pre">kernels=</span></code>) in
