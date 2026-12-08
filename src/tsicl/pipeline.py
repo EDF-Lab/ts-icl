@@ -16,8 +16,8 @@ from .utils import batchify, complete_nans, make_grid
 from .utils.cov_repair import repair_covariates
 from .utils.data_adapter import check_dict_covariate_lengths, validate_covar_inputs, validate_target_inputs
 from .utils.inference import (
-    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, cast_for_inference,
-    cpu_token_budget, resolve_inference,
+    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, cast_for_inference, cpu_token_budget, empty_cache,
+    is_out_of_memory, mps_linear_fix, mps_token_budget, resolve_device, resolve_inference,
 )
 from .utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler, LinearDetrender, znorm_nan
 from .utils.tta import pipeline_options as resolve_tta
@@ -58,16 +58,17 @@ class TSICL:
         `nan_fill='batch'`.
 
     precision : {'auto', 'fp32', 'bf16'}, optional
-        Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU).
-        Chosen once, when the model is loaded.
+        Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU,
+        untested on MPS). Chosen once, when the model is loaded.
 
     compile : bool, optional
         `torch.compile` the networks (experimental).
 
     token_budget : int, 'auto' or None, default: the preset's
-        Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`: 2^22 tokens on GPU (halved at
-        each CUDA out-of-memory error), half of the RAM on CPU (`cpu_token_budget`), chosen at each call from its
-        device. An int applies on any device.
+        Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
+        at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
+        the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
+        out-of-memory error halves the batch and lowers the budget of that device for good.
 
     group_ragged : bool, optional
         Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
@@ -86,8 +87,7 @@ class TSICL:
     compile: bool = False
     _compile_failed: bool = False
     token_budget: int | str | None = None
-    _budget: int | None = None
-    _cpu_budget: int | None = None
+    _budgets: Dict[str, int] | None = None   # token budget per device type (`_active_budget`)
     _feature_cache = None              # tsicl.classification.FeatureCache of `classify`
     group_ragged: bool = False
     nan_fill: str = "batch"
@@ -126,7 +126,7 @@ class TSICL:
             nan_fill=nan_fill, cov_repair=cov_repair
         )
         if o["precision"] == "bf16" and not torch.cuda.is_available():
-            warn("TSICL(precision='bf16') without CUDA: about 10x slower than fp32 on CPU")
+            warn("TSICL(precision='bf16') without CUDA: about 10x slower than fp32 on CPU, untested on MPS")
         self.inference = str(inference).lower()
         self.inference_options = o
         self._setup_inference(o["precision"], o["compile"], o["token_budget"], o["group_ragged"])
@@ -315,16 +315,20 @@ class TSICL:
         if token_budget not in (None, "auto") and not (isinstance(token_budget, int) and token_budget > 0):
             raise ValueError(f"token_budget should be a positive int, 'auto' or None, received {token_budget!r}")
         self.token_budget = token_budget
-        # current budget in tokens; lowered by the out-of-memory errors
-        self._budget: int | None = (
-            None if token_budget is None else AUTO_TOKEN_BUDGET if token_budget == "auto" else int(token_budget)
-        )
-        # `auto` on CPU: a share of the RAM (computed at the first call on CPU)
-        self._cpu_budget: int | None = None
+        # current budget in tokens per device type (cpu, cuda, mps), set at the first call on that device and
+        # lowered by its out-of-memory errors (`_active_budget`)
+        self._budgets: Dict[str, int] = {}
         self.group_ragged = bool(group_ragged)
 
     def _call_model(self, model: TSICLNetwork, **kwargs):
-        """Forward pass of `model`, compiled if `compile=True` (eager after a compilation error)."""
+        """Forward pass of `model`, compiled if `compile=True` (eager after a compilation error). On MPS, within
+        `mps_linear_fix` (wrong `F.linear` results above 65535 rows otherwise)."""
+        if torch.device(getattr(self, "_device", None) or "cpu").type == "mps":
+            with mps_linear_fix():
+                return self._call_model_on_device(model, **kwargs)
+        return self._call_model_on_device(model, **kwargs)
+
+    def _call_model_on_device(self, model: TSICLNetwork, **kwargs):
 
         if self.compile and not self._compile_failed:
             compiled = self.__dict__.setdefault("_compiled", {})
@@ -333,21 +337,32 @@ class TSICL:
                 fn = compiled[id(model)] = torch.compile(model, dynamic=True)
             try:
                 return fn(**kwargs)
-            except torch.cuda.OutOfMemoryError:
-                raise
             except Exception as err:
+                if is_out_of_memory(err):
+                    raise
                 self._compile_failed = True
                 warn(f"torch.compile failed ({type(err).__name__}: {err}), eager mode from now on")
         return model(**kwargs)
 
     def _active_budget(self) -> int | None:
-        """Token budget of the current call: `auto` is half of the RAM on CPU, the (CUDA) budget otherwise."""
-        device = getattr(self, "_device", None)
-        if self.token_budget == "auto" and device is not None and torch.device(device).type == "cpu":
-            if self._cpu_budget is None:
-                self._cpu_budget = cpu_token_budget()
-            return self._cpu_budget
-        return self._budget
+        """Token budget of the device of the current call. `auto`: half of the RAM on CPU, a share of the memory
+        Metal recommends on MPS (`mps_token_budget`), `AUTO_TOKEN_BUDGET` on CUDA; each lowered by the
+        out-of-memory errors on its device (`_run_batches`)."""
+        if self.token_budget is None:
+            return None
+        kind = torch.device(getattr(self, "_device", None) or "cpu").type
+        if self._budgets is None:
+            self._budgets = {}
+        if kind not in self._budgets:
+            if self.token_budget != "auto":
+                self._budgets[kind] = int(self.token_budget)
+            elif kind == "cpu":
+                self._budgets[kind] = cpu_token_budget()
+            elif kind == "mps":
+                self._budgets[kind] = mps_token_budget()
+            else:
+                self._budgets[kind] = AUTO_TOKEN_BUDGET
+        return self._budgets[kind]
 
     def _units_per_batch(self, tokens_per_unit: int, default: int) -> int:
         """Number of units (series, or samples of a joint forecast) per batch."""
@@ -364,22 +379,25 @@ class TSICL:
         fn: Callable[[int, int], torch.Tensor]
     ) -> List[torch.Tensor]:
         """`fn(start, stop)` over `[0, n)` by slices of `per_batch` units; a slice that runs out of
-        CUDA memory is halved and retried (the token budget, if any, is lowered for good)."""
+        CUDA or MPS memory is halved and retried (the token budget of the device, if any, is lowered for good)."""
+        device = getattr(self, "_device", None)
+        kind = torch.device(device or "cpu").type
         out, i = [], 0
         while i < n:
             k = min(per_batch, n - i)
             try:
                 out.append(fn(i, i + k))
                 i += k
-            except torch.cuda.OutOfMemoryError:
-                if k == 1:
+            except RuntimeError as err:     # torch.cuda.OutOfMemoryError is a RuntimeError
+                if k == 1 or not is_out_of_memory(err):
                     raise
-                torch.cuda.empty_cache()
+                empty_cache(device)
                 per_batch = max(1, k // 2)
-                if self._budget is not None:
-                    self._budget = min(self._budget, per_batch * max(1, int(tokens_per_unit)))
-                print(f"[Inference] CUDA out of memory with {k} series ({k * tokens_per_unit:,d} tokens): "
-                      f"retrying by {per_batch}" + (f", token budget now {self._budget:,d}" if self._budget else ""),
+                budget = (self._budgets or {}).get(kind)
+                if budget is not None and self._budgets is not None:
+                    budget = self._budgets[kind] = min(budget, per_batch * max(1, int(tokens_per_unit)))
+                print(f"[Inference] {kind.upper()} out of memory with {k} series ({k * tokens_per_unit:,d} tokens): "
+                      f"retrying by {per_batch}" + (f", token budget now {budget:,d}" if budget else ""),
                       flush=True)
         return out
     
@@ -449,14 +467,10 @@ class TSICL:
         return int(np.abs(grid - 0.5).argmin())
 
     def _get_device(self, device: torch.device | str | None) -> torch.device:
-        """The device of a call (CPU without CUDA, else `device`, CUDA by default), kept for the token budget."""
+        """The device of a call (`resolve_device`: CUDA when available by default, MPS when asked for, CPU
+        otherwise), kept for the token budget."""
 
-        if not torch.cuda.is_available():
-            device = torch.device("cpu")
-        elif device is None:
-            device = torch.device("cuda")
-        else:
-            device = torch.device(device)
+        device = resolve_device(device)
         self._device = device
         return device
     
@@ -824,7 +838,7 @@ class TSICL:
             The batch size used for prediction.
 
         device : torch.device or str, optional
-            Inference device; CUDA when available by default, CPU otherwise.
+            Inference device; CUDA when available by default, CPU otherwise. `'mps'` (Apple GPU): experimental, in development.
 
         prediction_length : int
             Forecast horizon (forecasting only): the time grid then spans context + horizon, as in `forecast`.
@@ -1014,7 +1028,7 @@ class TSICL:
             Defaults to the model maximum length, 4096.
         
         device : torch.device or str
-            Set device for inference run.
+            Set device for inference run. `'mps'` (Apple GPU): experimental, in development.
         
         denormalize : bool
             Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
@@ -1223,7 +1237,7 @@ class TSICL:
             Must be a subset of [0.01, 0.02, ..., 0.99].
 
         device : torch.device or str
-            Set device for inference run.
+            Set device for inference run. `'mps'` (Apple GPU): experimental, in development.
         
         denormalize : bool
             Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
@@ -1336,7 +1350,7 @@ class TSICL:
             Longer series are average-pooled in time to at most `max_len` steps; by default the
             model's context limit, `max_context_length`.
         device : torch.device or str, optional
-            Inference device; CUDA when available by default.
+            Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
 
         Returns
         -------
@@ -1404,7 +1418,7 @@ class TSICL:
             (`auto`), `cached` (share of the series whose features came from the cache), `streamed`
             and `cov_channels` (covariates of each channel, `cov` mode).
         device : torch.device or str, optional
-            Inference device; CUDA when available by default.
+            Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
         random_state : int, default=0
             Seed of MiniRocket (`auto`).
         cache_gb : float or None, default=4.0

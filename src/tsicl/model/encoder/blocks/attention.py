@@ -11,6 +11,26 @@ from .utils import GEGLU
 
 _SDPA_MAX_BATCH = 32_768
 
+# MPS: elements of the attention scores computed at once by `_math_attention` (2^26 fp32 = 256 MB)
+_MPS_MAX_SCORES = 1 << 26
+
+
+def _math_attention(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    attn_mask: torch.Tensor | None = None,
+    dropout_p: float = 0.0
+) -> torch.Tensor:
+    """softmax(q k^T / sqrt(d) + mask) v, as `scaled_dot_product_attention` (boolean mask: True = attend)."""
+    scores = (q @ k.transpose(-2, -1)) * (q.shape[-1] ** -0.5)
+    if attn_mask is not None:
+        scores = scores.masked_fill(~attn_mask, float("-inf")) if attn_mask.dtype == torch.bool else scores + attn_mask
+    weights = torch.softmax(scores, dim=-1)
+    if dropout_p > 0:
+        weights = F.dropout(weights, p=dropout_p)
+    return weights @ v
+
 
 def sdpa(
     q: torch.Tensor,
@@ -19,25 +39,32 @@ def sdpa(
     attn_mask: torch.Tensor | None = None,
     dropout_p: float = 0.0
 ) -> torch.Tensor:
-    """`scaled_dot_product_attention`, split along the batch when it exceeds the CUDA grid cap."""
+    """`scaled_dot_product_attention`, split along the batch when it exceeds the CUDA grid cap.
+
+    On MPS, PyTorch's kernel fails on the 5-D, non-contiguous, broadcast inputs of the decoder cross-attention
+    ("view size is not compatible ..."): a plain attention is used instead, split along the batch so that its scores
+    stay under `_MPS_MAX_SCORES` elements (same results as on CPU to ~2e-6)."""
 
     batch = q.shape[0]
-    if batch <= _SDPA_MAX_BATCH:
-        return F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p)
+    if q.device.type == "mps":
+        attention = _math_attention
+        lead = torch.broadcast_shapes(q.shape[1:-2], k.shape[1:-2])
+        per_row = max(1, int(torch.Size(lead).numel()) * q.shape[-2] * k.shape[-2])
+        # and at most `_SDPA_MAX_BATCH` rows, as on CUDA
+        max_batch = max(1, min(_MPS_MAX_SCORES // per_row, _SDPA_MAX_BATCH))
+    else:
+        attention = F.scaled_dot_product_attention
+        max_batch = _SDPA_MAX_BATCH
+
+    if batch <= max_batch:
+        return attention(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p)
 
     out = []
-    for start in range(0, batch, _SDPA_MAX_BATCH):
-        stop = start + _SDPA_MAX_BATCH
-        # the mask may be broadcast along the batch (size 1), in which case it is shared:
-        mask = attn_mask
-        if mask is not None and mask.shape[0] == batch:
-            mask = mask[start:stop]
-        out.append(
-            F.scaled_dot_product_attention(
-                q[start:stop], k[start:stop], v[start:stop],
-                attn_mask=mask, dropout_p=dropout_p
-            )
-        )
+    for start in range(0, batch, max_batch):
+        stop = start + max_batch
+        # k, v and the mask may be broadcast along the batch (size 1), in which case they are shared:
+        part = lambda t: t[start:stop] if t is not None and t.shape[0] == batch else t  # noqa: E731
+        out.append(attention(q[start:stop], part(k), part(v), attn_mask=part(attn_mask), dropout_p=dropout_p))
     return torch.cat(out, dim=0)
 
 

@@ -1,7 +1,11 @@
-"""Inference options of `TSICL`: dtypes, presets (`TSICL(inference=...)`), token budgets, cast of the networks."""
+"""Inference options of `TSICL`: dtypes, presets (`TSICL(inference=...)`), token budgets, cast of the networks,
+devices (CPU, CUDA, MPS) and their out-of-memory errors."""
 import os
+from collections.abc import Generator
+from contextlib import contextmanager
 
 import torch
+import torch.nn.functional as F
 
 INFERENCE_DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
 _KEEP_FP32 = ("NeRFEncoding", "MultiScaleNeRFEncoding", "GaussianEncoding", "RotaryEmbedding")
@@ -37,6 +41,95 @@ def cpu_token_budget(ram_fraction: float = 0.5) -> int:
         except ImportError:
             ram = 16 * 2 ** 30
     return max(1, int(ram * ram_fraction / CPU_BYTES_PER_TOKEN))
+
+
+# peak MPS memory of a forward pass in fp32, per counted token: ~65-75 KB forecasting, ~80-100 KB imputing (measured
+# with `torch.mps.driver_allocated_memory`, 16 to 64 series of 512 and 2048 steps, Apple M-series, torch 2.9)
+MPS_BYTES_PER_TOKEN = 100_000
+
+
+def mps_token_budget(memory_fraction: float = 0.3) -> int:
+    """Tokens per batch that fit in `memory_fraction` of the memory Metal recommends for this process
+    (`torch.mps.recommended_max_memory`, about 3/4 of the RAM, shared with the CPU; `token_budget="auto"` on MPS).
+    0.3: the MPS allocator keeps blocks across batches (about 1.5x the estimate), and macOS swaps instead of raising an
+    out-of-memory error. On an 18 GB Mac, 0.5 still swapped; 0.3 (43k tokens) did not, at the same speed."""
+    try:
+        memory = torch.mps.recommended_max_memory()
+    except (AttributeError, RuntimeError):
+        return cpu_token_budget(memory_fraction / 2)
+    return max(1, int(memory * memory_fraction / MPS_BYTES_PER_TOKEN))
+
+
+@contextmanager
+def mps_linear_fix() -> Generator[None, None, None]:
+    """Within the block, `torch.nn.functional.linear` flattens the leading dimensions of an input on MPS (> 2-D)
+    before the projection. On MPS (torch 2.9), `F.linear` with a bias returns wrong values, without error, when the
+    first dimension of a >= 3-D input exceeds 65535 (relative error ~1 at (65537, 1, 512)); the 2-D call is right.
+    Covers `nn.Linear`, `F.linear` and the projections inside torch (`_in_projection_packed`), which all look the
+    function up at call time. Used by `TSICL._call_model` on MPS only; not thread-safe (module attribute)."""
+    original = F.linear
+
+    def linear(input, weight, bias=None):
+        if input.device.type == "mps" and input.dim() > 2:
+            return original(input.reshape(-1, input.shape[-1]), weight, bias).reshape(*input.shape[:-1], -1)
+        return original(input, weight, bias)
+
+    F.linear = linear
+    try:
+        yield
+    finally:
+        F.linear = original
+
+
+def default_device() -> torch.device:
+    """CUDA when available, else CPU. MPS (Apple GPU) is used only when asked for (`device="mps"`)."""
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def mps_available() -> bool:
+    backend = getattr(torch.backends, "mps", None)
+    return bool(backend is not None and backend.is_available())
+
+
+_MPS_WARNED = False
+
+
+def resolve_device(device: torch.device | str | None) -> torch.device:
+    """The device of a call: `default_device()` when None; CPU in place of CUDA when CUDA is not available (silently,
+    as before) and in place of MPS when MPS is not available (with a warning). MPS support is experimental: a warning,
+    once per process, when MPS is used."""
+    global _MPS_WARNED
+    if device is None:
+        return default_device()
+    device = torch.device(device)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        return torch.device("cpu")
+    if device.type == "mps":
+        import warnings
+        if not mps_available():
+            warnings.warn("device='mps' but MPS is not available: running on CPU")
+            return torch.device("cpu")
+        if not _MPS_WARNED:
+            _MPS_WARNED = True
+            warnings.warn("MPS (Apple GPU) support is experimental and still in development: results may be wrong or "
+                          "slow on some inputs; check them against device='cpu'.", stacklevel=2)
+    return device
+
+
+def is_out_of_memory(err: BaseException) -> bool:
+    """A CUDA or MPS out-of-memory error (MPS raises a plain RuntimeError, "MPS backend out of memory ...")."""
+    if isinstance(err, torch.cuda.OutOfMemoryError):
+        return True
+    return isinstance(err, RuntimeError) and "out of memory" in str(err) and "MPS" in str(err)
+
+
+def empty_cache(device: torch.device | str | None) -> None:
+    """Release the cached blocks of the allocator of `device` (after an out-of-memory error)."""
+    kind = torch.device(device).type if device is not None else ""
+    if kind == "cuda" and torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    elif kind == "mps" and mps_available():
+        torch.mps.empty_cache()
 
 
 def resolve_inference(inference: str = "fast", **options) -> dict:
