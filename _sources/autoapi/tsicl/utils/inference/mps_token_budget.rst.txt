@@ -1,0 +1,10 @@
+tsicl.utils.inference.mps_token_budget
+======================================
+
+.. py:function:: tsicl.utils.inference.mps_token_budget(memory_fraction: float = 0.3) -> int
+
+   Tokens per batch that fit in `memory_fraction` of the memory Metal recommends for this process
+   (`torch.mps.recommended_max_memory`, about 3/4 of the RAM, shared with the CPU; `token_budget="auto"` on MPS).
+   0.3: the MPS allocator keeps blocks across batches (about 1.5x the estimate), and macOS swaps instead of raising an
+   out-of-memory error. On an 18 GB Mac, 0.5 still swapped; 0.3 (43k tokens) did not, at the same speed.
+

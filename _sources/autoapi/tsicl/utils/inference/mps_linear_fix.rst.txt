@@ -1,0 +1,11 @@
+tsicl.utils.inference.mps_linear_fix
+====================================
+
+.. py:function:: tsicl.utils.inference.mps_linear_fix() -> collections.abc.Generator[None, None, None]
+
+   Within the block, `torch.nn.functional.linear` flattens the leading dimensions of an input on MPS (> 2-D)
+   before the projection. On MPS (torch 2.9), `F.linear` with a bias returns wrong values, without error, when the
+   first dimension of a >= 3-D input exceeds 65535 (relative error ~1 at (65537, 1, 512)); the 2-D call is right.
+   Covers `nn.Linear`, `F.linear` and the projections inside torch (`_in_projection_packed`), which all look the
+   function up at call time. Used by `TSICL._call_model` on MPS only; not thread-safe (module attribute).
+

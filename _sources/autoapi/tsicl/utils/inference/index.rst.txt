@@ -5,7 +5,8 @@ tsicl.utils.inference
 
 .. autoapi-nested-parse::
 
-   Inference options of `TSICL`: dtypes, presets (`TSICL(inference=...)`), token budgets, cast of the networks.
+   Inference options of `TSICL`: dtypes, presets (`TSICL(inference=...)`), token budgets, cast of the networks,
+   devices (CPU, CUDA, MPS) and their out-of-memory errors.
 
 
 
@@ -18,6 +19,7 @@ Attributes
    tsicl.utils.inference.CPU_BYTES_PER_TOKEN
    tsicl.utils.inference.INFERENCE_DTYPES
    tsicl.utils.inference.INFERENCE_PRESETS
+   tsicl.utils.inference.MPS_BYTES_PER_TOKEN
 
 
 Functions
@@ -28,12 +30,26 @@ Functions
 
    /autoapi/tsicl/utils/inference/cast_for_inference
    /autoapi/tsicl/utils/inference/cpu_token_budget
+   /autoapi/tsicl/utils/inference/default_device
+   /autoapi/tsicl/utils/inference/empty_cache
+   /autoapi/tsicl/utils/inference/is_out_of_memory
+   /autoapi/tsicl/utils/inference/mps_available
+   /autoapi/tsicl/utils/inference/mps_linear_fix
+   /autoapi/tsicl/utils/inference/mps_token_budget
+   /autoapi/tsicl/utils/inference/resolve_device
    /autoapi/tsicl/utils/inference/resolve_inference
 
 .. autoapisummary::
 
    tsicl.utils.inference.cast_for_inference
    tsicl.utils.inference.cpu_token_budget
+   tsicl.utils.inference.default_device
+   tsicl.utils.inference.empty_cache
+   tsicl.utils.inference.is_out_of_memory
+   tsicl.utils.inference.mps_available
+   tsicl.utils.inference.mps_linear_fix
+   tsicl.utils.inference.mps_token_budget
+   tsicl.utils.inference.resolve_device
    tsicl.utils.inference.resolve_inference
 
 
@@ -51,4 +67,8 @@ Module Contents
 .. py:data:: INFERENCE_DTYPES
 
 .. py:data:: INFERENCE_PRESETS
+
+.. py:data:: MPS_BYTES_PER_TOKEN
+   :value: 100000
+
 

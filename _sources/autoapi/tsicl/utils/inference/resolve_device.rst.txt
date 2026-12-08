@@ -1,0 +1,9 @@
+tsicl.utils.inference.resolve_device
+====================================
+
+.. py:function:: tsicl.utils.inference.resolve_device(device: torch.device | str | None) -> torch.device
+
+   The device of a call: `default_device()` when None; CPU in place of CUDA when CUDA is not available (silently,
+   as before) and in place of MPS when MPS is not available (with a warning). MPS support is experimental: a warning,
+   once per process, when MPS is used.
+

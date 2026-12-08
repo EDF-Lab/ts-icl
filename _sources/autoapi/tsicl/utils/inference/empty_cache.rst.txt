@@ -1,0 +1,7 @@
+tsicl.utils.inference.empty_cache
+=================================
+
+.. py:function:: tsicl.utils.inference.empty_cache(device: torch.device | str | None) -> None
+
+   Release the cached blocks of the allocator of `device` (after an out-of-memory error).
+

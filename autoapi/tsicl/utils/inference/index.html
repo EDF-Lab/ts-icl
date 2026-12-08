@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
@@ -38,10 +38,10 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -391,7 +391,8 @@
                   
   <section id="module-tsicl.utils.inference">
 <span id="tsicl-utils-inference"></span><h1>tsicl.utils.inference<a class="headerlink" href="#module-tsicl.utils.inference" title="Link to this heading">#</a></h1>
-<p>Inference options of <cite>TSICL</cite>: dtypes, presets (<cite>TSICL(inference=…)</cite>), token budgets, cast of the networks.</p>
+<p>Inference options of <cite>TSICL</cite>: dtypes, presets (<cite>TSICL(inference=…)</cite>), token budgets, cast of the networks,
+devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -406,6 +407,9 @@
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#tsicl.utils.inference.INFERENCE_PRESETS" title="tsicl.utils.inference.INFERENCE_PRESETS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">INFERENCE_PRESETS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tsicl.utils.inference.MPS_BYTES_PER_TOKEN" title="tsicl.utils.inference.MPS_BYTES_PER_TOKEN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPS_BYTES_PER_TOKEN</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -424,7 +428,28 @@
 <tr class="row-even"><td><p><a class="reference internal" href="cpu_token_budget.html#tsicl.utils.inference.cpu_token_budget" title="tsicl.utils.inference.cpu_token_budget"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cpu_token_budget</span></code></a>([ram_fraction]) → int</p></td>
 <td><p>Tokens per batch that fit in <cite>ram_fraction</cite> of the RAM of the machine (<cite>token_budget=&quot;auto&quot;</cite> on CPU: only CUDA</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="resolve_inference.html#tsicl.utils.inference.resolve_inference" title="tsicl.utils.inference.resolve_inference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_inference</span></code></a>([inference]) → dict</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="default_device.html#tsicl.utils.inference.default_device" title="tsicl.utils.inference.default_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_device</span></code></a>() → torch.device</p></td>
+<td><p>CUDA when available, else CPU. MPS (Apple GPU) is used only when asked for (<cite>device=&quot;mps&quot;</cite>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="empty_cache.html#tsicl.utils.inference.empty_cache" title="tsicl.utils.inference.empty_cache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">empty_cache</span></code></a>(device) → None</p></td>
+<td><p>Release the cached blocks of the allocator of <cite>device</cite> (after an out-of-memory error).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="is_out_of_memory.html#tsicl.utils.inference.is_out_of_memory" title="tsicl.utils.inference.is_out_of_memory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_out_of_memory</span></code></a>(err) → bool</p></td>
+<td><p>A CUDA or MPS out-of-memory error (MPS raises a plain RuntimeError, &quot;MPS backend out of memory ...&quot;).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="mps_available.html#tsicl.utils.inference.mps_available" title="tsicl.utils.inference.mps_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mps_available</span></code></a>() → bool</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="mps_linear_fix.html#tsicl.utils.inference.mps_linear_fix" title="tsicl.utils.inference.mps_linear_fix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mps_linear_fix</span></code></a>() → collections.abc.Generator[None, None, None]</p></td>
+<td><p>Within the block, <cite>torch.nn.functional.linear</cite> flattens the leading dimensions of an input on MPS (&gt; 2-D)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="mps_token_budget.html#tsicl.utils.inference.mps_token_budget" title="tsicl.utils.inference.mps_token_budget"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mps_token_budget</span></code></a>([memory_fraction]) → int</p></td>
+<td><p>Tokens per batch that fit in <cite>memory_fraction</cite> of the memory Metal recommends for this process</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="resolve_device.html#tsicl.utils.inference.resolve_device" title="tsicl.utils.inference.resolve_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_device</span></code></a>(device) → torch.device</p></td>
+<td><p>The device of a call: <cite>default_device()</cite> when None; CPU in place of CUDA when CUDA is not available (silently,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="resolve_inference.html#tsicl.utils.inference.resolve_inference" title="tsicl.utils.inference.resolve_inference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_inference</span></code></a>([inference]) → dict</p></td>
 <td><p>The inference options of a preset (<cite>INFERENCE_PRESETS</cite>), with the options given instead (except None, and</p></td>
 </tr>
 </tbody>
@@ -451,6 +476,11 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="tsicl.utils.inference.INFERENCE_PRESETS">
 <span class="sig-prename descclassname"><span class="pre">tsicl.utils.inference.</span></span><span class="sig-name descname"><span class="pre">INFERENCE_PRESETS</span></span><a class="headerlink" href="#tsicl.utils.inference.INFERENCE_PRESETS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tsicl.utils.inference.MPS_BYTES_PER_TOKEN">
+<span class="sig-prename descclassname"><span class="pre">tsicl.utils.inference.</span></span><span class="sig-name descname"><span class="pre">MPS_BYTES_PER_TOKEN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100000</span></span><a class="headerlink" href="#tsicl.utils.inference.MPS_BYTES_PER_TOKEN" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -510,6 +540,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.CPU_BYTES_PER_TOKEN"><code class="docutils literal notranslate"><span class="pre">CPU_BYTES_PER_TOKEN</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.INFERENCE_DTYPES"><code class="docutils literal notranslate"><span class="pre">INFERENCE_DTYPES</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.INFERENCE_PRESETS"><code class="docutils literal notranslate"><span class="pre">INFERENCE_PRESETS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.MPS_BYTES_PER_TOKEN"><code class="docutils literal notranslate"><span class="pre">MPS_BYTES_PER_TOKEN</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -528,8 +559,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -562,7 +593,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
@@ -38,10 +38,10 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=8d9ca4e1" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -402,7 +402,7 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> (<a class="reference internal" href="../../pipeline/TSICL.html#tsicl.pipeline.TSICL" title="tsicl.pipeline.TSICL"><em>TSICL</em></a>) – A loaded pipeline: its imputer reads the series.</p></li>
-<li><p><strong>device</strong> (<em>&quot;cuda&quot;</em><em>, </em><em>&quot;cpu&quot;</em><em>, </em><em>&quot;mps&quot;</em><em> or </em><em>None</em><em> (</em><em>CUDA when available</em><em>)</em><em>.</em>)</p></li>
+<li><p><strong>device</strong> (<em>&quot;cuda&quot;</em><em>, </em><em>&quot;cpu&quot;</em><em>, </em><em>&quot;mps&quot;</em><em> or </em><em>None</em><em> (</em><em>CUDA when available</em><em>, </em><em>else CPU</em><em>)</em><em>.</em>)</p></li>
 <li><p><strong>mode</strong> (<em>&quot;cov&quot;</em><em> or </em><em>&quot;ind&quot;</em><em>, </em><em>for multivariate series</em><em> (</em><em>see the module docstring</em><em>)</em><em>.</em>)</p></li>
 <li><p><strong>max_cov</strong> (<em>covariates per target channel in &quot;cov&quot; mode.</em>)</p></li>
 <li><p><strong>max_len</strong> (<em>longer series are average-pooled in time to at most max_len steps; None = the model's context limit</em>) – (<code class="docutils literal notranslate"><span class="pre">max_context_length</span></code>: 8192 steps for the TS-ICL v2 imputer).</p></li>
@@ -535,8 +535,8 @@ or a (n, C, T) array (multivariate, equal lengths, NaN interpolated).</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -569,7 +569,7 @@ or a (n, C, T) array (multivariate, equal lengths, NaN interpolated).</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

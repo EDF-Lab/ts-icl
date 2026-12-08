@@ -1,0 +1,4 @@
+tsicl.utils.inference.mps_available
+===================================
+
+.. py:function:: tsicl.utils.inference.mps_available() -> bool

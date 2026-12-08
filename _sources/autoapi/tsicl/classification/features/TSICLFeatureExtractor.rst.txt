@@ -8,7 +8,7 @@ tsicl.classification.features.TSICLFeatureExtractor
    :param model: A loaded pipeline: its imputer reads the series.
    :type model: TSICL
    :param device:
-   :type device: "cuda", "cpu", "mps" or None (CUDA when available).
+   :type device: "cuda", "cpu", "mps" or None (CUDA when available, else CPU).
    :param mode:
    :type mode: "cov" or "ind", for multivariate series (see the module docstring).
    :param max_cov:

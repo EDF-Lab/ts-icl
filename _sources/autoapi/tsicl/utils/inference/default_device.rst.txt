@@ -1,0 +1,7 @@
+tsicl.utils.inference.default_device
+====================================
+
+.. py:function:: tsicl.utils.inference.default_device() -> torch.device
+
+   CUDA when available, else CPU. MPS (Apple GPU) is used only when asked for (`device="mps"`).
+

@@ -29,14 +29,15 @@ tsicl.pipeline.TSICL
                      `legacy`: the former inference, `precision='fp32'`, `token_budget=None`, `group_ragged=False`,
                      `nan_fill='batch'`.
    :type inference: {'fast', 'legacy'}, default='fast'
-   :param precision: Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU).
-                     Chosen once, when the model is loaded.
+   :param precision: Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU,
+                     untested on MPS). Chosen once, when the model is loaded.
    :type precision: {'auto', 'fp32', 'bf16'}, optional
    :param compile: `torch.compile` the networks (experimental).
    :type compile: bool, optional
-   :param token_budget: Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`: 2^22 tokens on GPU (halved at
-                        each CUDA out-of-memory error), half of the RAM on CPU (`cpu_token_budget`), chosen at each call from its
-                        device. An int applies on any device.
+   :param token_budget: Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
+                        at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
+                        the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
+                        out-of-memory error halves the batch and lowers the budget of that device for good.
    :type token_budget: int, 'auto' or None, default: the preset's
    :param group_ragged: Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
    :type group_ragged: bool, optional
@@ -86,7 +87,7 @@ tsicl.pipeline.TSICL
                           (`auto`), `cached` (share of the series whose features came from the cache), `streamed`
                           and `cov_channels` (covariates of each channel, `cov` mode).
       :type return_info: bool, default=False
-      :param device: Inference device; CUDA when available by default.
+      :param device: Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str, optional
       :param random_state: Seed of MiniRocket (`auto`).
       :type random_state: int, default=0
@@ -128,7 +129,7 @@ tsicl.pipeline.TSICL
       :param max_len: Longer series are average-pooled in time to at most `max_len` steps; by default the
                       model's context limit, `max_context_length`.
       :type max_len: int, optional
-      :param device: Inference device; CUDA when available by default.
+      :param device: Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str, optional
 
       :returns: **features** -- `features.blocks[name]` is a `(n, C, d)` float32 array, `C = 1` for univariate series.
@@ -156,7 +157,7 @@ tsicl.pipeline.TSICL
       :type setting: Literal['imputation', 'forecasting']
       :param batch_size: The batch size used for prediction.
       :type batch_size: int
-      :param device: Inference device; CUDA when available by default, CPU otherwise.
+      :param device: Inference device; CUDA when available by default, CPU otherwise. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str, optional
       :param prediction_length: Forecast horizon (forecasting only): the time grid then spans context + horizon, as in `forecast`.
       :type prediction_length: int
@@ -228,7 +229,7 @@ tsicl.pipeline.TSICL
       :param context_length: Maximum length used for the lookback window at inference.
                              Defaults to the model maximum length, 4096.
       :type context_length: int, optional
-      :param device: Set device for inference run.
+      :param device: Set device for inference run. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool
@@ -304,7 +305,7 @@ tsicl.pipeline.TSICL
       :param quantile_levels: Quantile levels to compute, by default [0.1, 0.2, ..., 0.9].
                               Must be a subset of [0.01, 0.02, ..., 0.99].
       :type quantile_levels: List[float]
-      :param device: Set device for inference run.
+      :param device: Set device for inference run. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool

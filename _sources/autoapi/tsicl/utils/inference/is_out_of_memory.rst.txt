@@ -1,0 +1,7 @@
+tsicl.utils.inference.is_out_of_memory
+======================================
+
+.. py:function:: tsicl.utils.inference.is_out_of_memory(err: BaseException) -> bool
+
+   A CUDA or MPS out-of-memory error (MPS raises a plain RuntimeError, "MPS backend out of memory ...").
+
