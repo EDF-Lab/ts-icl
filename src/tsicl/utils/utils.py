@@ -2,6 +2,8 @@ from typing import Dict, Generator, List
 
 import torch
 
+from .inference import default_device
+
 
 def batchify(
     x: torch.Tensor | List[torch.Tensor] | None,
@@ -33,7 +35,7 @@ def batchify(
     """
 
     if device is None:
-        device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
+        device = default_device()
 
     if isinstance(x, list):
         batch_size = 1

@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import torch
 
+from ..utils.inference import resolve_device
 from .data import clean, covariate_channels, pool_time, to_collection
 
 if TYPE_CHECKING:
@@ -157,7 +158,7 @@ class TSICLFeatureExtractor:
     ----------
     model : TSICL
         A loaded pipeline: its imputer reads the series.
-    device : "cuda", "cpu", "mps" or None (CUDA when available).
+    device : "cuda", "cpu", "mps" or None (CUDA when available, else CPU).
     mode : "cov" or "ind", for multivariate series (see the module docstring).
     max_cov : covariates per target channel in "cov" mode.
     max_len : longer series are average-pooled in time to at most max_len steps; None = the model's context limit
@@ -179,7 +180,7 @@ class TSICLFeatureExtractor:
         if mode not in ("cov", "ind"):
             raise ValueError(f"mode must be 'cov' or 'ind', got {mode!r}")
         self.model, self.mode, self.max_cov, self.tokens = model, mode, max_cov, tokens
-        self.device = torch.device(device) if device else torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = resolve_device(device)
         self.max_len_ = int(max_len or getattr(model, "max_context_length", 8192))
         self.cov_channels_: list | None = None
         self.cache = cache
