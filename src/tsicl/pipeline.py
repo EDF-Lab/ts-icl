@@ -1400,7 +1400,7 @@ class TSICL:
             Labels of `train_inputs` (at least two classes).
         variant : {'auto', 'combined', 'last'} or a list of them, default='auto'
             `last`: mean token of the last layer; `combined`: kernel of the G, P and A blocks;
-            `auto`: combined + MiniRocket features of the raw series (needs `aeon`), or one of them
+            `auto`: combined + MiniRocket features of the raw series (from `aeon`), or one of them
             alone when its leave-one-out accuracy is clearly higher. A list: the result of each
             variant, in a dict keyed by variant.
         multivariate : {'cov', 'ind'}, default='cov'

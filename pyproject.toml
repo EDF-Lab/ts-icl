@@ -17,12 +17,16 @@ keywords = ["time series", "foundation model", "TS-ICL", "in-context learning"]
 # Runtime dependencies
 # ---------------------------------------------------------------------------
 
+# aeon: MiniRocket of the `auto` variant of TSICL.classify. It needs numba, which
+# supports numpy <= 2.3: this caps numpy for the whole lock file
 dependencies = [
+    "aeon>=1.0",
     "dotenv>=0.9.9",
     "einops>=0.8.0",
     "huggingface-hub>=1.19.0",
     "hydra-core>=1.3.2",
     "matplotlib>=3.9.2",
+    "numba>=0.63.1",
     "numpy>=2.1.3",
     "pandas>=2.2.3",
     "scikit-learn>=1.8.0",
@@ -39,12 +43,6 @@ bench = [
     "datasets<4.0",
     "fev>=0.7.0",
     "gluonts>=0.16.2",
-]
-# classification (src/tsicl/classification): MiniRocket of the `auto` variant of TSICL.classify. aeon needs numba,
-# which supports numpy <= 2.3: this caps numpy for the whole lock file
-classification = [
-    "aeon>=1.0",
-    "numba>=0.63.1",                  # aeon's; without it the lock picks a numba beta to keep numpy 2.4
 ]
 dev = [
     "pytest>=8.0",
