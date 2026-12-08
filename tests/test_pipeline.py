@@ -490,3 +490,36 @@ def test_impute_auto_complete_sparse_covariates(cov_rows: bool):
 
     assert torch.allclose(q_auto, q_hand, atol=1e-5)
     assert not torch.allclose(q_auto, q_raw, atol=1e-5)   # the completion did change the input
+
+
+@pytest.mark.parametrize("nan_fill", ["duplicates", "batch"])
+def test_group_ragged_splits_high_variate_series(nan_fill: str):
+    """`group_ragged=True` must split single high-variate series across variates under `token_budget`
+    so OOM halving works on multivariate tasks (e.g. boomlet_* with 30-100 variates)."""
+
+    torch.manual_seed(0)
+    x = torch.randn(1, 20, 12)  # 1 series, 12 variates, length 20
+    if nan_fill == "duplicates":
+        x[0, 3, 0] = float("nan")
+        x[0, 5:8, 4] = float("nan")
+
+    model = TSICL(model_path=DUMMY_CKPT, group_ragged=True, token_budget=None, nan_fill=nan_fill)
+    ref_p, ref_q = model.forecast(x, prediction_length=4, batch_size=64, device=CPU_DEVICE, squeeze_output=False)
+
+    # 1 variate row = 20 + 4 = 24 tokens; budget=60 allows at most 2 variates per forward pass.
+    model.token_budget = 60
+    model._budgets = None
+    seen_bs: list[int] = []
+    orig_rollout = model._rollout_f
+
+    def spy_rollout(*args, **kwargs):
+        seen_bs.append(kwargs["series_c"].shape[0])
+        return orig_rollout(*args, **kwargs)
+
+    model._rollout_f = spy_rollout  # type: ignore[method-assign]
+    got_p, got_q = model.forecast(x, prediction_length=4, batch_size=64, device=CPU_DEVICE, squeeze_output=False)
+
+    assert seen_bs and max(seen_bs) <= 2
+    assert torch.allclose(got_p, ref_p, atol=1e-5)
+    assert torch.allclose(got_q, ref_q, atol=1e-5)
+
