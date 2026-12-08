@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/EDF-Lab/ts-icl/main/docs/contents/logo-tsicl.jpeg" alt="TS-ICL architecture" width="30%" />
 </div>
 
-# TS-ICL: a Time-Indexed Foundation Model for Time Series Forecasting, Classification & Imputation via In-Context Learning
+# TS-ICL v2: A Continuous Time Series Foundation Model for Forecasting, Imputation and Classification
 
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg)](https://arxiv.org/abs/2606.05878)
@@ -10,7 +10,7 @@
 [![test](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml/badge.svg)](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/)
 
-**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; Technical report, *soon***
+**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://etiennelnr.github.io/assets/files/TS_ICL_v2_Technical_Report.pdf)**
 
 **TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
