@@ -253,73 +253,43 @@ class PerceiverEncoder(nn.Module):
         series_covar: torch.Tensor,
         coords_covar: torch.Tensor,
         mask: torch.Tensor | None = None
-    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        # EDF-Lab/ts-icl PR #24 / issue #8 (reported by @lenzone91): always construct a
+        # per-sample, per-channel availability mask (including when `series` and `series_covar`
+        # already share the same sequence length), so NaN covariate positions replaced with 0.0
+        # are masked out in Perceiver cross-attention instead of attended to as 0.0 observations.
+        target_len = series.shape[1]
+        covar_len = series_covar.shape[2]
+        seq_len = max(target_len, covar_len)
+        target_pad = seq_len - target_len
+        covar_pad = seq_len - covar_len
 
-        b = series.shape[0]
-        missing_len = series_covar.shape[2] - series.shape[1]
+        target_mask = ~series.isnan().squeeze(-1)  # (bs, target_len)
+        if mask is not None:
+            ext = mask.bool().squeeze(-1) if (mask.ndim == 3 and mask.shape[-1] == 1) else mask.bool()
+            if ext.shape == target_mask.shape:
+                target_mask = target_mask & ext
+        target_mask = target_mask.unsqueeze(1)     # (bs, 1, target_len)
+        series = torch.nan_to_num(series, nan=0.0)
 
-        # handle nans in covar:
-        mask_covar   = ~series_covar.isnan().squeeze(-1) # (bs, C-1, covar_seq_len)
-        series_covar = torch.nan_to_num(series_covar, nan = 0.0)
+        mask_covar = ~series_covar.isnan().squeeze(-1)  # (bs, C-1, covar_len)
+        series_covar = torch.nan_to_num(series_covar, nan=0.0)
 
-        if missing_len > 0:
+        if target_pad > 0:
+            series = nn.functional.pad(series, (0, 0, 0, target_pad))
+            coords = nn.functional.pad(coords, (0, 0, 0, target_pad))
+            target_mask = nn.functional.pad(target_mask, (0, target_pad), value=False)
+        if covar_pad > 0:
+            series_covar = nn.functional.pad(series_covar, (0, 0, 0, covar_pad))
+            coords_covar = nn.functional.pad(coords_covar, (0, 0, 0, covar_pad))
+            mask_covar = nn.functional.pad(mask_covar, (0, covar_pad), value=False)
 
-            mask = torch.cat([
-                torch.cat(
-                    [
-                        torch.ones(b, 1, series.shape[1]),
-                        torch.zeros(b, 1, missing_len)
-                    ], dim = 2
-                ).to(series.device),
-                mask_covar
-                # torch.ones(series_covar.shape[1], series_covar.shape[2])
-            ], dim = 1).bool() # (bs, C, seq_len)
-            # XXX merge with existing `mask`?
-
-            series = torch.cat([
-                series,
-                torch.zeros((b, missing_len, 1), dtype=series.dtype, device=series.device)
-            ], dim = 1) # (bs, seq_len, 1)
-
-            coords = torch.cat([
-                coords,
-                torch.zeros((b, missing_len, 1), dtype=coords.dtype, device=coords.device)
-            ], dim = 1) # (bs, seq_len, 1)
-
-        
-        elif missing_len < 0:
-
-            mask = torch.cat([
-                torch.ones(b, 1, series.shape[1]).to(series.device),
-                torch.cat(
-                    [
-                        mask_covar,
-                        # torch.ones(series_covar.shape[1], series_covar.shape[2]),
-                        torch.zeros(b, series_covar.shape[1], abs(missing_len)).to(series.device)
-                    ], dim = 2
-                )
-            ], dim = 1).bool().to(series.device) # (C, seq_len)
-            # XXX merge with existing `mask`?
-
-            series_covar = torch.cat([
-                series_covar,
-                torch.zeros(
-                    (series.shape[0], coords_covar.shape[1], abs(missing_len), 1),
-                    dtype=series_covar.dtype, device=series.device
-                )
-            ], dim = 2)
-            
-            coords_covar = torch.cat([
-                coords_covar,
-                torch.zeros(
-                    (series.shape[0], coords_covar.shape[1], abs(missing_len), 1),
-                    dtype=coords_covar.dtype, device=series.device
-                )
-            ], dim = 2) # (bs, C-1, seq_len, 1)
+        observed_mask = torch.cat([target_mask, mask_covar], dim=1)  # (bs, C, seq_len)
+        if mask is not None and mask.bool().shape == observed_mask.shape:
+            observed_mask = observed_mask & mask.bool()
 
         assert series.shape[1] == series_covar.shape[2] == coords.shape[1] == coords_covar.shape[2]
-
-        return series, coords, series_covar, coords_covar, mask
+        return series, coords, series_covar, coords_covar, observed_mask
 
     def forward(
         self,
