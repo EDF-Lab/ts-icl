@@ -44,12 +44,10 @@ pip install tsicl[bench]
 or 
 
 ```
-uv sync --extra bench --extra classification
+uv sync --extra bench
 ```
 
-The installed dependencies are *datasets<4.0*, *fev>=0.7.0*, *gluonts>=0.16.2*.
-The UCR and UEA benchmarks need the `classification` group instead (`pip install tsicl[classification]`: *aeon*, for the
-datasets and MiniRocket).
+The installed dependencies are *datasets<4.0*, *fev>=0.7.0*, *gluonts>=0.16.2* and *aeon>=1.0*.
 
 ### Guidelines
 

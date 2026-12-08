@@ -16,7 +16,7 @@ The three modes, representations (a), (b), (c) of the TS-ICL v2 technical report
 The only fitted parts are the scalers, MiniRocket's quantiles and the ridge; alpha and the ``auto`` choice use the
 exact leave-one-out on the training set. The test set is never used for any choice.
 
-MiniRocket (``auto`` mode only) comes from ``aeon``, imported when needed.
+MiniRocket (``auto`` mode only) comes from ``aeon`` (a dependency of tsicl), imported when needed.
 
 Many channels: the features of all the channels (n x C x 32k values) may not fit in memory (DuckDuckGeese, PEMS-SF).
 The kernels only need one channel at a time: ``block_kernels`` extracts the channels one by one, standardizes each on
@@ -201,8 +201,8 @@ class TSICLClassifier:
             try:
                 from aeon.transformations.collection.convolution_based import MiniRocket
             except ImportError as e:
-                raise ImportError("the 'auto' variant needs MiniRocket from aeon: pip install aeon "
-                                  "(or use variant='combined' / 'last')") from e
+                raise ImportError("the 'auto' variant needs MiniRocket from aeon, a dependency of tsicl: "
+                                  "reinstall tsicl (or use variant='combined' / 'last')") from e
             kind, Xc = to_collection(X)
             self.mr_len_ = max(len(x) for x in Xc) if kind == "uni" else None
             R = self._raw(X)
