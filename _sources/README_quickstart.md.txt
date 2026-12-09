@@ -1,7 +1,7 @@
 # Quickstart
 
 
-**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://etiennelnr.github.io/assets/files/TS_ICL_v2_Technical_Report.pdf)**
+**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://arxiv.org/pdf/2612.13610)**
 
 **TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
