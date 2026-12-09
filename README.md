@@ -10,7 +10,7 @@
 [![test](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml/badge.svg)](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/)
 
-**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://etiennelnr.github.io/assets/files/TS_ICL_v2_Technical_Report.pdf)**
+**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://arxiv.org/pdf/2612.13610)**
 
 **TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
