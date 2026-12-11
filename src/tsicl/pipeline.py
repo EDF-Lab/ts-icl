@@ -1048,8 +1048,10 @@ class TSICL:
             If `True` squeeze all unit dims in the outputs.
 
         tta : {'none', 'lite', 'all'}, optional
-            Preset of model-free test-time adaptation (see `tsicl.utils.tta`), all off by default.
-            `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`.
+            Preset of model-free test-time adaptation (see `tsicl.utils.tta`), `'lite'` by default.
+            `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`, each applied only where it fits
+            (clipping for series with a non-negative context, rounding for integer-valued ones), at negligible
+            cost; `all`: `lite` and `sign_flip` (twice the compute); `none` (or `None`): raw model quantiles.
             Each option below, when given, overrides the preset.
 
         clip_nonnegative : bool, optional
