@@ -949,7 +949,7 @@ class TSICL:
         context_length: int | None = None,
         device: torch.device | str | None = None,
         denormalize: bool = True,
-        point_estimator: Literal["mean", "median"] = "mean",
+        point_estimator: Literal["mean", "median"] = "median",
         allow_auto_complete: bool = False,
         allow_covar_forecast: bool = False,
         squeeze_output: bool = True,
@@ -1034,7 +1034,7 @@ class TSICL:
             Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
         
         point_estimator : Literal['mean', 'median']:
-            Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
+            Set pointwise estimator as the 0.5 quantile (`'median'`, default) or as the `mean` of all quantiles.
         
         allow_auto_complete : bool
             Allow imputation of both the lookback window and/or the missing covariates, if any,
@@ -1181,7 +1181,7 @@ class TSICL:
         quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
         device: torch.device | str | None = None,
         denormalize: bool = True,
-        point_estimator: Literal["mean", "median"] = "mean",
+        point_estimator: Literal["mean", "median"] = "median",
         allow_auto_complete: bool = False,
         replace_by_gt: bool = False,
         squeeze_output: bool = True,
@@ -1243,7 +1243,7 @@ class TSICL:
             Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
         
         point_estimator : Literal['mean', 'median']:
-            Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
+            Set pointwise estimator as the 0.5 quantile (`'median'`, default) or as the `mean` of all quantiles.
         
         allow_auto_complete : bool
             Allow imputation of the missing covariates, if any, and use the reconstructed covariates
@@ -1476,7 +1476,7 @@ class TSICL:
         quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
         device: torch.device = torch.device("cuda"),
         denormalize: bool = False,
-        point_estimator: Literal["mean", "median"] = "mean",
+        point_estimator: Literal["mean", "median"] = "median",
         **kwargs
     ) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]:
         """
@@ -1509,7 +1509,7 @@ class TSICL:
             Whether the undo z-normalization after predicting.
         
         point_estimator : Literal['mean', 'median']:
-            Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
+            Set pointwise estimator as the 0.5 quantile (`'median'`, default) or as the `mean` of all quantiles.
             
         Returns
         -------

@@ -490,3 +490,15 @@ def test_impute_auto_complete_sparse_covariates(cov_rows: bool):
 
     assert torch.allclose(q_auto, q_hand, atol=1e-5)
     assert not torch.allclose(q_auto, q_raw, atol=1e-5)   # the completion did change the input
+
+
+def test_point_estimator_defaults_to_median():
+    """The pointwise output is the 0.5 quantile unless `point_estimator='mean'` is asked for."""
+    import inspect
+    for fn in (TSICL.forecast, TSICL.impute):
+        assert inspect.signature(fn).parameters["point_estimator"].default == "median"
+    model = load_model()
+    x = torch.randn(200).cumsum(0)
+    p_default, _ = model.forecast(x, prediction_length=12, device=CPU_DEVICE, tta="none")
+    p_median, _ = model.forecast(x, prediction_length=12, device=CPU_DEVICE, tta="none", point_estimator="median")
+    assert torch.equal(torch.as_tensor(p_default), torch.as_tensor(p_median))
