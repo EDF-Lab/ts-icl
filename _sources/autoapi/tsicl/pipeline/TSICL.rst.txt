@@ -170,7 +170,7 @@ tsicl.pipeline.TSICL
 
 
 
-   .. py:method:: forecast(inputs, covars: List[torch.Tensor] | torch.Tensor | numpy.ndarray | None = None, prediction_length: int = 0, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], context_length: int | None = None, device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, allow_covar_forecast: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = 'lite', clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
+   .. py:method:: forecast(inputs, covars: List[torch.Tensor] | torch.Tensor | numpy.ndarray | None = None, prediction_length: int = 0, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], context_length: int | None = None, device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'median', allow_auto_complete: bool = False, allow_covar_forecast: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = 'lite', clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
 
       Forecast future values for the given time series.
 
@@ -233,7 +233,7 @@ tsicl.pipeline.TSICL
       :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool
-      :param point_estimator: Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
+      :param point_estimator: Set pointwise estimator as the 0.5 quantile (`'median'`, default) or as the `mean` of all quantiles.
       :type point_estimator: Literal['mean', 'median']:
       :param allow_auto_complete: Allow imputation of both the lookback window and/or the missing covariates, if any,
                                   and use the reconstructed values as extended context for the target time series.
@@ -243,8 +243,10 @@ tsicl.pipeline.TSICL
       :type allow_covar_forecast: bool
       :param squeeze_output: If `True` squeeze all unit dims in the outputs.
       :type squeeze_output: bool
-      :param tta: Preset of model-free test-time adaptation (see `tsicl.utils.tta`), all off by default.
-                  `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`; `all`: `lite` and `sign_flip`.
+      :param tta: Preset of model-free test-time adaptation (see `tsicl.utils.tta`), `'lite'` by default.
+                  `lite`: `sort_quantiles`, `clip_nonnegative` and `integer_round`, each applied only where it fits
+                  (clipping for series with a non-negative context, rounding for integer-valued ones), at negligible
+                  cost; `all`: `lite` and `sign_flip` (twice the compute); `none` (or `None`): raw model quantiles.
                   Each option below, when given, overrides the preset.
       :type tta: {'none', 'lite', 'all'}, optional
       :param clip_nonnegative: Quantiles clipped at 0 for the series whose observed context has no negative value.
@@ -266,7 +268,7 @@ tsicl.pipeline.TSICL
 
 
 
-   .. py:method:: impute(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'mean', allow_auto_complete: bool = False, replace_by_gt: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = None, clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
+   .. py:method:: impute(inputs, covars: List[torch.Tensor] | torch.Tensor | None = None, batch_size: int = 64, quantile_levels: List[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], device: torch.device | str | None = None, denormalize: bool = True, point_estimator: Literal['mean', 'median'] = 'median', allow_auto_complete: bool = False, replace_by_gt: bool = False, squeeze_output: bool = True, tta: Literal['none', 'lite', 'all'] | None = None, clip_nonnegative: bool | None = None, integer_round: bool | None = None, sign_flip: bool | None = None, sort_quantiles: bool | None = None) -> Tuple[torch.Tensor | List[torch.Tensor], torch.Tensor | List[torch.Tensor]]
 
       Impute missing values in the given time series.
 
@@ -309,7 +311,7 @@ tsicl.pipeline.TSICL
       :type device: torch.device or str
       :param denormalize: Whether to return z-normalized values (`False`) or denormalized values in data space (`True`).
       :type denormalize: bool
-      :param point_estimator: Set pointwise estimator as the `mean` of all quantiles or as the 0.5 quantile (`'median'`).
+      :param point_estimator: Set pointwise estimator as the 0.5 quantile (`'median'`, default) or as the `mean` of all quantiles.
       :type point_estimator: Literal['mean', 'median']:
       :param allow_auto_complete: Allow imputation of the missing covariates, if any, and use the reconstructed covariates
                                   to impute the target time series.
