@@ -9,7 +9,7 @@
 # ridge (TSICL.classify), on the 26 equal-length UEA datasets.
 #
 # Before the first run:
-#   - environment: uv sync --extra classification (aeon, for the datasets and MiniRocket)
+#   - environment: uv sync (aeon, a dependency of tsicl, for the datasets and MiniRocket)
 #   - .env at the root of the repo: TSICL_PATH (checkpoint with an imputer) and UEA_REPO (data folder)
 #   - compute nodes without internet: download the datasets on a login node first
 #

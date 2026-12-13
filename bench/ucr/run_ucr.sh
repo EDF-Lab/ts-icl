@@ -9,7 +9,7 @@
 # (TSICL.classify), on the 112 equal-length UCR datasets (datasets_128.yaml: all 128 univariate).
 #
 # Before the first run:
-#   - environment: uv sync --extra classification (aeon, for the datasets and MiniRocket)
+#   - environment: uv sync (aeon, a dependency of tsicl, for the datasets and MiniRocket)
 #   - .env at the root of the repo: TSICL_PATH (checkpoint with an imputer) and UCR_REPO (data folder)
 #   - compute nodes without internet: download the datasets on a login node first
 #

@@ -125,6 +125,21 @@ def test_extract_features_shapes(model, inputs, C, multivariate):
         assert np.isfinite(F.blocks[name]).all()
 
 
+@pytest.mark.parametrize("C", [1, 2])
+def test_extract_features_from_the_forecaster(model, C):
+    """source="forecaster": same blocks, other values (the forecaster's weights), hooks removed afterwards."""
+    x = np.random.default_rng(5).normal(size=(3, 40) if C == 1 else (3, C, 40))
+    F = model.extract_features(x, device=CPU, source="forecaster").blocks
+    I = model.extract_features(x, device=CPU).blocks
+    for name, d in EXPECTED_DIMS.items():
+        assert F[name].shape == (3, C, d) and np.isfinite(F[name]).all()
+    assert not np.allclose(F["G"], I["G"])
+    net = model.forecaster.tf_icl
+    assert all(not b._forward_hooks for b in net.tf_icl.blocks) and not net.decoder._forward_pre_hooks
+    with pytest.raises(ValueError):
+        model.extract_features(x, device=CPU, source="decoder")
+
+
 @pytest.mark.parametrize("variant", ["last", "combined"])
 @pytest.mark.parametrize("C", [1, 2])
 def test_classify(model, variant, C):
