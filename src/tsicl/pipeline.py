@@ -81,6 +81,22 @@ class TSICL:
 
     cov_repair : bool, optional
         Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
+
+    backend : {'auto', 'torch', 'mlx'}, default='auto'
+        `'auto'`: `'mlx'` on Apple silicon when MLX is installed (`pip install 'tsicl[mlx]'`), with fp32 and
+        without `compile`, and when the MLX code reproduces the head; `'torch'` otherwise. With `'auto'`, MLX runs the
+        calls whose `device` is left to its default (None); a call given a device (`'cpu'`, `'mps'`) runs in torch
+        on that device. `backend` gives the backend chosen.
+        `'mlx'` (Apple silicon): the ICL head (variable and time attention blocks, final
+        norm, decoder) runs in MLX on the Apple GPU, the encoder in torch on the CPU in fp32; the `device` argument
+        of the methods is then ignored (CPU). On an M1: about 2.5x faster than the torch CPU path (1.8-2.1x with
+        covariates), forecasts equal to ~1e-5. Needs fp32 for the torch part and no `compile`. A head that the MLX
+        code does not reproduce stays in torch, with a warning (`mlx_head.mlx_unsupported`). Series above the token
+        budget (the MPS one: `token_budget="auto"` gives a share of the memory Metal recommends) and feature
+        extraction run in torch on the CPU, by the reference path.
+
+    mlx_dtype : {'float32', 'float16', 'bfloat16'}, default='float32'
+        dtype of the MLX head. `'float16'`: about 15-20 % faster again on an M1, +0.15 % WQL on a load benchmark.
     """
 
     # inference options
@@ -89,13 +105,15 @@ class TSICL:
     compile: bool = False
     _compile_failed: bool = False
     token_budget: int | str | None = None
-    _budgets: Dict[str, int] | None = None   # token budget per device type (`_active_budget`)
     _chunking: bool = True                   # in-layer chunking of a unit above the budget (`_run_batches`)
     _feature_cache = None              # tsicl.classification.FeatureCache of `classify`
     group_ragged: bool = False
     nan_fill: str = "batch"
     cov_repair: bool = False
     cov_min_span: int | None = None
+    backend: str = "torch"          # the backend chosen (`_setup_backend`): "torch" or "mlx"
+    backend_option: str = "torch"   # as asked: "auto", "torch" or "mlx"
+    _mlx_call: bool = False         # the current call runs its head in MLX (`_get_device`)
 
     def __init__(
         self,
@@ -112,6 +130,8 @@ class TSICL:
         nan_fill: Literal["batch", "duplicates"] | None = None,
         cov_repair: bool | None = None,
         cov_min_span: int | None = None,
+        backend: Literal["auto", "torch", "mlx"] = "auto",
+        mlx_dtype: Literal["float32", "float16", "bfloat16"] = "float32",
         hf_repo_id: str | None = None
     ):
 
@@ -133,6 +153,7 @@ class TSICL:
         self.inference = str(inference).lower()
         self.inference_options = o
         self._setup_inference(o["precision"], o["compile"], o["token_budget"], o["group_ragged"])
+        self._setup_backend(backend, mlx_dtype)
 
         if o["nan_fill"] not in ("batch", "duplicates"):
             raise ValueError(f"nan_fill should be 'batch' or 'duplicates', received {o['nan_fill']!r}")
@@ -324,6 +345,45 @@ class TSICL:
         self._budgets: Dict[str, int] = {}
         self.group_ragged = bool(group_ragged)
 
+    def _setup_backend(self, backend: str, mlx_dtype: str) -> None:
+        """backend='mlx': the ICL head's blocks and decoder in MLX on the Apple GPU, the encoder in torch on the CPU
+        (fp32). See `tsicl.model.icl_learning.mlx_head`. backend='auto': 'mlx' when it is available and applies
+        (silently 'torch' otherwise), for the calls without a device (`_get_device`)."""
+
+        if backend not in ("auto", "torch", "mlx"):
+            raise ValueError(f"backend should be 'auto', 'torch' or 'mlx', received {backend!r}")
+        self.backend_option, self.backend = backend, "torch"
+        if backend == "torch" or (backend == "auto" and not self._mlx_possible()):
+            return
+        if self.precision != "fp32" or self.compile:
+            raise ValueError("backend='mlx' runs the torch part in fp32 without compile: set its dtype with mlx_dtype")
+        from .model.icl_learning.mlx_head import install_mlx
+        installed = []
+        for name in ("forecaster", "imputer"):
+            model = getattr(self, name, None)
+            reason = install_mlx(model, mlx_dtype) if model is not None else "no network"
+            if reason is None:
+                installed.append(name)
+            elif backend == "mlx" and model is not None:
+                warn(f"backend='mlx': the {name} stays in torch ({reason})")
+        if installed:
+            self.backend = "mlx"
+
+    def _mlx_possible(self) -> bool:
+        """backend='auto': Apple silicon, MLX installed, fp32 and no compile (MLX needs both)."""
+        import importlib.util
+        import platform
+        import sys
+        return (sys.platform == "darwin" and platform.machine() == "arm64" and self.precision == "fp32"
+                and not self.compile and importlib.util.find_spec("mlx") is not None)
+
+    def _set_mlx(self, enabled: bool) -> None:
+        """MLX head of the networks on or off for the current call (`ICLearningCrossAttn.mlx_enabled`)."""
+        for name in ("forecaster", "imputer"):
+            head = getattr(getattr(self, name, None), "tf_icl", None)
+            if head is not None and getattr(head, "_mlx_head", None) is not None:
+                head.mlx_enabled = enabled
+
     def _call_model(self, model: TSICLNetwork, **kwargs):
         """Forward pass of `model`, compiled if `compile=True` (eager after a compilation error). On MPS, within
         `mps_linear_fix` (wrong `F.linear` results above 65535 rows otherwise)."""
@@ -354,12 +414,15 @@ class TSICL:
         out-of-memory errors on its device (`_run_batches`)."""
         if self.token_budget is None:
             return None
-        kind = torch.device(getattr(self, "_device", None) or "cpu").type
+        kind = self._budget_kind()
         if self._budgets is None:
             self._budgets = {}
         if kind not in self._budgets:
             if self.token_budget != "auto":
                 self._budgets[kind] = int(self.token_budget)
+            elif kind == "mlx":
+                # the torch part runs on the CPU, the head (most of the memory) on the Apple GPU through MLX
+                self._budgets[kind] = mps_token_budget()
             elif kind == "cpu":
                 self._budgets[kind] = cpu_token_budget()
             elif kind == "mps":
@@ -390,7 +453,7 @@ class TSICL:
         values); a single unit that runs out of memory is retried with chunks halved, down to
         `MIN_CHUNK_TOKENS`."""
         device = getattr(self, "_device", None)
-        kind = torch.device(device or "cpu").type
+        kind = self._budget_kind()
         tokens_per_unit = max(1, int(tokens_per_unit))
         budget = self._active_budget()
         chunk = budget if (self._chunking and budget is not None and tokens_per_unit > budget) else None
@@ -505,9 +568,25 @@ class TSICL:
         """The device of a call (`resolve_device`: CUDA when available by default, MPS when asked for, CPU
         otherwise), kept for the token budget."""
 
-        device = resolve_device(device)
+        mlx = self.backend == "mlx" and (self.backend_option == "mlx" or device is None)
+        if mlx:
+            # the torch part (encoder, value tokens) on the CPU, the head on the Apple GPU through MLX
+            if device is not None and torch.device(device).type != "cpu":
+                warn(f"backend='mlx': the torch part runs on the CPU, not on {device}")
+            device = torch.device("cpu")
+        else:
+            # backend='auto' and a device given: torch on that device
+            device = resolve_device(device)
+        self._mlx_call = mlx
+        self._set_mlx(mlx)
         self._device = device
         return device
+
+    def _budget_kind(self) -> str:
+        """Key of the token budget of the current call: its device type, "mlx" for a call with the MLX head."""
+        if self._mlx_call:
+            return "mlx"
+        return torch.device(getattr(self, "_device", None) or "cpu").type
     
     # ---------------
     # ADAPTER UTILS
