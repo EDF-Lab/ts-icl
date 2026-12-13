@@ -39,6 +39,10 @@ dependencies = [
 # ---------------------------------------------------------------------------
 
 [project.optional-dependencies]
+# MLX backend of the ICL head on Apple silicon: TSICL(backend="mlx")
+mlx = [
+    "mlx>=0.25; sys_platform == 'darwin' and platform_machine == 'arm64' and platform_release >= '22.6'",
+]
 bench = [
     "datasets<4.0",
     "fev>=0.7.0",

@@ -10,6 +10,7 @@ import torch.nn.functional as F
 from ..encoder.blocks.attention import CrossAttention, FeedForward, sdpa
 from ..encoder.blocks.utils import PreNorm, PreNormCross, GEGLU
 from .encoders import Encoder
+from .fast_inference import fast_rows_forward, fast_rows_ok
 
 # ACKNOWLEDGEMENT: code adapted from TabICL implementation:
 # https://github.com/soda-inria/tabicl/tree/main
@@ -458,6 +459,14 @@ class ICLearningCrossAttn(nn.Module):
                 tok = torch.where(observed, self.cov_tok(torch.nan_to_num(v, nan=0.0)), self.cov_missing.to(R.dtype))
                 rows.append(R[:, 1:] + tok)
             X = torch.cat(rows, dim=1)                                        # (B, K, T, D)
+
+        # inference: the same arithmetic without the redundant / unused work, in torch or in MLX
+        if fast_rows_ok(self, None, False, pos):
+            mlx_head = getattr(self, "_mlx_head", None)
+            # off for the calls the pipeline runs in torch (`TSICL._set_mlx`), and for inputs not on the CPU
+            if mlx_head is not None and getattr(self, "mlx_enabled", True) and X.device.type == "cpu":
+                return mlx_head(self, X, pos, train_size)
+            return fast_rows_forward(self, X, pos, train_size)
 
         pos_k = pos.repeat_interleave(K, 0) if pos is not None else None
         pos_k = pos_k if self.tf_icl.use_rope else None

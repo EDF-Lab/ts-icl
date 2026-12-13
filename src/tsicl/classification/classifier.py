@@ -26,7 +26,7 @@ place of the features. Same kernels as from the features, up to the order of the
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, List
 
 import numpy as np
 import torch
@@ -272,7 +272,7 @@ def classify(
     train_inputs,
     train_labels,
     test_inputs,
-    variant="auto",
+    variant: str | List[str] = "auto",
     multivariate: str = "cov",
     max_cov: int = 24,
     max_len: int | None = None,
@@ -309,7 +309,7 @@ def classify(
     if cache_gb and not stream:                      # streamed: the features are dropped channel by channel
         cache = model._feature_cache
         if cache is None:
-            cache = model._feature_cache = FeatureCache(cache_gb)
+            cache = model._feature_cache = FeatureCache(cache_gb) # type: ignore
         cache.max_bytes = int(cache_gb * 2 ** 30)
 
     extractor = TSICLFeatureExtractor(model, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len,
