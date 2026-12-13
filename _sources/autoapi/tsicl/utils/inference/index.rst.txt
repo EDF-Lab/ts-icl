@@ -19,6 +19,7 @@ Attributes
    tsicl.utils.inference.CPU_BYTES_PER_TOKEN
    tsicl.utils.inference.INFERENCE_DTYPES
    tsicl.utils.inference.INFERENCE_PRESETS
+   tsicl.utils.inference.MIN_CHUNK_TOKENS
    tsicl.utils.inference.MPS_BYTES_PER_TOKEN
 
 
@@ -67,6 +68,10 @@ Module Contents
 .. py:data:: INFERENCE_DTYPES
 
 .. py:data:: INFERENCE_PRESETS
+
+.. py:data:: MIN_CHUNK_TOKENS
+   :value: 1024
+
 
 .. py:data:: MPS_BYTES_PER_TOKEN
    :value: 100000

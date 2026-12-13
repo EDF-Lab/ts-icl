@@ -37,7 +37,9 @@ tsicl.pipeline.TSICL
    :param token_budget: Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
                         at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
                         the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
-                        out-of-memory error halves the batch and lowers the budget of that device for good.
+                        out-of-memory error halves the batch and lowers the budget of that device for good. A single series above
+                        the budget (its target and covariate rows go through the model together) runs in chunks of the budget
+                        inside the network, with the same values; an out-of-memory error on it halves the chunks.
    :type token_budget: int, 'auto' or None, default: the preset's
    :param group_ragged: Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
    :type group_ragged: bool, optional
@@ -110,9 +112,9 @@ tsicl.pipeline.TSICL
 
 
 
-   .. py:method:: extract_features(inputs, multivariate: Literal['cov', 'ind'] = 'cov', max_cov: int = 24, max_len: int | None = None, device: torch.device | str | None = None)
+   .. py:method:: extract_features(inputs, multivariate: Literal['cov', 'ind'] = 'cov', max_cov: int = 24, max_len: int | None = None, device: torch.device | str | None = None, source: Literal['imputer', 'forecaster'] = 'imputer')
 
-      Features of a collection of time series, read from the frozen imputer.
+      Features of a collection of time series, read from the frozen imputer (or forecaster).
 
       Forward hooks pool the context tokens of the imputer at every depth into four blocks (see
       `tsicl.classification.features`): G (means at 4 depths), P (8 segment means at the same
@@ -131,6 +133,9 @@ tsicl.pipeline.TSICL
       :type max_len: int, optional
       :param device: Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
       :type device: torch.device or str, optional
+      :param source: The network read. `'forecaster'`: each series is forecast one step ahead (covariates past-only, no
+                     TTA) and the same blocks are pooled from the forecaster's context tokens.
+      :type source: {'imputer', 'forecaster'}, default='imputer'
 
       :returns: **features** -- `features.blocks[name]` is a `(n, C, d)` float32 array, `C = 1` for univariate series.
       :rtype: tsicl.classification.FeatureBlocks

@@ -391,10 +391,13 @@
                   
   <section id="module-tsicl.classification.features">
 <span id="tsicl-classification-features"></span><h1>tsicl.classification.features<a class="headerlink" href="#module-tsicl.classification.features" title="Link to this heading">#</a></h1>
-<p>Frozen TS-ICL imputer -&gt; pooled feature blocks.</p>
+<p>Frozen TS-ICL imputer (or forecaster) -&gt; pooled feature blocks.</p>
 <p>Each channel of each series goes through <code class="docutils literal notranslate"><span class="pre">TSICL.impute</span></code> (inside <code class="docutils literal notranslate"><span class="pre">TSICL._feature_mode</span></code>: no detrending, one query
-token for a univariate imputation). Forward hooks on the 12 in-context-learning blocks and on the input of the output
-head (“final”) pool the context tokens on the device as they are computed (the tokens are never stored):</p>
+token for a univariate imputation). With <code class="docutils literal notranslate"><span class="pre">source=&quot;forecaster&quot;</span></code> it goes through <code class="docutils literal notranslate"><span class="pre">TSICL.forecast</span></code> instead (same
+network layout, the forecaster’s weights; past-only covariates, one step ahead, no TTA), and the same hooks pool the
+forecaster’s context tokens (they never attend to the query tokens: the horizon does not change them).</p>
+<p>Forward hooks on the 12 in-context-learning blocks and on the input of the output head (“final”) pool the context
+tokens on the device as they are computed (the tokens are never stored):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">G</span></code>: context mean at 4 depths (blocks 3, 6, 9, final), <code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">x</span> <span class="pre">D</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">P</span></code>: 8 context segment means at the same 4 depths (where things happen), <code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">x</span> <span class="pre">8</span> <span class="pre">x</span> <span class="pre">D</span></code></p></li>
@@ -430,6 +433,9 @@ after cleaning and pooling), so a <code class="docutils literal notranslate"><sp
 <tr class="row-even"><td><p><a class="reference internal" href="#tsicl.classification.features.N_SEGMENTS" title="tsicl.classification.features.N_SEGMENTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">N_SEGMENTS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tsicl.classification.features.SOURCES" title="tsicl.classification.features.SOURCES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SOURCES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -447,7 +453,7 @@ after cleaning and pooling), so a <code class="docutils literal notranslate"><sp
 <td><p>Features of single series (one channel and its covariates), keyed by a hash of the model's inputs, bounded in</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor" title="tsicl.classification.features.TSICLFeatureExtractor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TSICLFeatureExtractor</span></code></a></p></td>
-<td><p>Frozen TS-ICL imputer as a feature extractor.</p></td>
+<td><p>Frozen TS-ICL imputer (or forecaster) as a feature extractor.</p></td>
 </tr>
 </tbody>
 </table>
@@ -473,6 +479,11 @@ after cleaning and pooling), so a <code class="docutils literal notranslate"><sp
 <dl class="py data">
 <dt class="sig sig-object py" id="tsicl.classification.features.N_SEGMENTS">
 <span class="sig-prename descclassname"><span class="pre">tsicl.classification.features.</span></span><span class="sig-name descname"><span class="pre">N_SEGMENTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#tsicl.classification.features.N_SEGMENTS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tsicl.classification.features.SOURCES">
+<span class="sig-prename descclassname"><span class="pre">tsicl.classification.features.</span></span><span class="sig-name descname"><span class="pre">SOURCES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('imputer',</span> <span class="pre">'forecaster')</span></span><a class="headerlink" href="#tsicl.classification.features.SOURCES" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -532,6 +543,7 @@ after cleaning and pooling), so a <code class="docutils literal notranslate"><sp
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.classification.features.BLOCKS"><code class="docutils literal notranslate"><span class="pre">BLOCKS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.classification.features.L4"><code class="docutils literal notranslate"><span class="pre">L4</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.classification.features.N_SEGMENTS"><code class="docutils literal notranslate"><span class="pre">N_SEGMENTS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.classification.features.SOURCES"><code class="docutils literal notranslate"><span class="pre">SOURCES</span></code></a></li>
 </ul>
 </li>
 </ul>
