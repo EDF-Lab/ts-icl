@@ -10,7 +10,7 @@
 [![test](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml/badge.svg)](https://github.com/EDF-Lab/ts-icl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/)
 
-**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://etiennelnr.github.io/assets/files/TS_ICL_v2_Technical_Report.pdf)**
+**Papers: TS-ICL v1 &rarr; [NeurIPS paper](https://arxiv.org/abs/2606.05878) - TS-ICL v2 &rarr; [Technical report](https://arxiv.org/pdf/2612.13610)**
 
 **TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
@@ -145,9 +145,16 @@ With the network **frozen**, TS-ICL classifies time series from the pooled hidde
 
 ## Citation
 
-If you use TS-ICL for research purposes, please consider citing the associated paper:
+If you use TS-ICL for research purposes, please consider citing the associated papers: the TS-ICL v2 technical report and the original TS-ICL paper.
 
 ```bibtex
+@article{lenaour2026tsiclv2,
+  title={TS-ICL v2: A Continuous Time Series Foundation Model for Forecasting, Imputation and Classification},
+  author={Le Naour, Etienne and Nabil, Tahar and Vautier, Nicolas},
+  journal={arXiv preprint arXiv:2612.13610},
+  year={2026}
+}
+
 @article{lenaour2026tsicl,
   title={TS-ICL: A Flexible Time-Indexed Foundation Model for Time Series via In-Context Learning},
   author={Le Naour, Etienne and Nabil, Tahar and Petralia, Adrien},

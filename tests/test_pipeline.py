@@ -523,3 +523,13 @@ def test_group_ragged_splits_high_variate_series(nan_fill: str):
     assert torch.allclose(got_p, ref_p, atol=1e-5)
     assert torch.allclose(got_q, ref_q, atol=1e-5)
 
+def test_point_estimator_defaults_to_median():
+    """The pointwise output is the 0.5 quantile unless `point_estimator='mean'` is asked for."""
+    import inspect
+    for fn in (TSICL.forecast, TSICL.impute):
+        assert inspect.signature(fn).parameters["point_estimator"].default == "median"
+    model = load_model()
+    x = torch.randn(200).cumsum(0)
+    p_default, _ = model.forecast(x, prediction_length=12, device=CPU_DEVICE, tta="none")
+    p_median, _ = model.forecast(x, prediction_length=12, device=CPU_DEVICE, tta="none", point_estimator="median")
+    assert torch.equal(torch.as_tensor(p_default), torch.as_tensor(p_median))
