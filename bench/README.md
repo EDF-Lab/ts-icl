@@ -32,6 +32,12 @@ used, with the same classifier as UCR. Each channel is read with the other chann
 (`ind`). Details: [UEA archive paper](https://arxiv.org/abs/1811.00075).
 
 
+### Reference results
+
+Per-resample accuracies of TS-ICL v2 behind the classification results of the technical report, to compare a rerun
+with or to compute other statistics: [UCR](ucr/reference/README.md) (128 datasets x 30 resamples) and
+[UEA](uea/reference/README.md) (26 datasets x 30 resamples).
+
 ### Installation
 
 Running the scripts requires additional dependencies gathered in the `bench` group.
