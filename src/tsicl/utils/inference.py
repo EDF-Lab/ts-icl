@@ -13,6 +13,9 @@ _KEEP_FP32 = ("NeRFEncoding", "MultiScaleNeRFEncoding", "GaussianEncoding", "Rot
 # first token budget of `token_budget="auto"` on GPU, halved at each CUDA out-of-memory error
 AUTO_TOKEN_BUDGET = 2 ** 22
 
+# smallest in-layer chunk tried after out-of-memory errors on a single series (`TSICL._run_batches`)
+MIN_CHUNK_TOKENS = 1024
+
 # inference presets of `TSICL(inference=...)`, each option overridable:
 # - fast (default): bf16 on GPU (`precision="auto"`: fp32 on CPU, where bf16 is about 10x slower), batches sized by a
 #   token budget, ragged series grouped by length, NaNs of the context filled by observed values of the same series

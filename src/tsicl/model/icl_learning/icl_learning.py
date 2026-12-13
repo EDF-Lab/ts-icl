@@ -47,6 +47,11 @@ class VariableAttention(nn.Module):
 
 
 class ICLearningCrossAttn(nn.Module):
+
+    # inference only: the row layers (`cov_mode="rows"`) process about this many tokens at once (None: all at once).
+    # Each step of a layer is independent along one axis (the variables at every time step, then every row in time),
+    # so chunking it gives the same values in bounded memory. Set by `TSICLNetwork.set_chunk_tokens`; not saved.
+    chunk_tokens: int | None = None
     """Dataset-wise in-context learning with automatic hierarchical classification support.
 
     This module implements in-context learning that:
@@ -372,7 +377,10 @@ class ICLearningCrossAttn(nn.Module):
         V = torch.cat(V, dim=1)[..., 0]                                       # (B, K, T)
         observed = torch.isfinite(V)
         tok = R.new_zeros(bs, K, T, D)
-        tok[observed] = self._fuse_values(V[observed][:, None]).to(R.dtype)
+        values = V[observed][:, None]
+        step = len(values) if self.chunk_tokens is None else max(1, self.chunk_tokens)
+        tok[observed] = torch.cat([self._fuse_values(v) for v in values.split(step)]).to(R.dtype) if len(values) \
+            else values.new_zeros(0, D).to(R.dtype)
         unknown = torch.where(is_target[:, :, None, None], self._unknown_target().to(R.dtype), self.cov_missing.to(R.dtype))
         tok = torch.where(observed[..., None], tok, unknown)
         role = self.role_emb.to(R.dtype)[(~is_target).long()]                 # (B, K, D)
@@ -393,12 +401,32 @@ class ICLearningCrossAttn(nn.Module):
         bs, K, T, D = X.shape
         if K > 1:   # attention across the variables, at every time step
             Z = X.permute(0, 2, 1, 3).reshape(bs * T, K, D)
-            Zn = ln(Z)
-            Z = Z + va(Zn)
+            step = self._chunk(K, len(Z))
+            if step >= len(Z):
+                Z = Z + va(ln(Z))
+            else:   # updated in place, by chunks of time steps, on a copy of X (a view when T == 1)
+                if Z.untyped_storage().data_ptr() == X.untyped_storage().data_ptr():
+                    Z = Z.clone()
+                for a in range(0, len(Z), step):
+                    Z[a:a + step] += va(ln(Z[a:a + step]))
             X = Z.view(bs, T, K, D).permute(0, 2, 1, 3)
-        return block(
-            q=X.reshape(bs * K, T, D), attn_mask=train_size, rope=self.tf_icl.rope, pos=pos_k
-        ).view(bs, K, T, D)
+            del Z
+        X = X.reshape(bs * K, T, D)
+        step = self._chunk(T, len(X))
+        if step >= len(X):
+            return block(q=X, attn_mask=train_size, rope=self.tf_icl.rope, pos=pos_k).view(bs, K, T, D)
+        # every row in time, by chunks of rows, written into one output
+        out = torch.empty_like(X)
+        for a in range(0, len(X), step):
+            out[a:a + step] = block(q=X[a:a + step], attn_mask=train_size, rope=self.tf_icl.rope,
+                                    pos=pos_k[a:a + step] if pos_k is not None else None)
+        return out.view(bs, K, T, D)
+
+    def _chunk(self, unit_tokens: int, n: int) -> int:
+        """Units of `unit_tokens` tokens per chunk of a row layer: `n` (all) without `chunk_tokens`."""
+        if self.chunk_tokens is None:
+            return n
+        return max(1, self.chunk_tokens // max(1, unit_tokens))
 
     def _icl_predictions_rows(
         self,

@@ -16,7 +16,7 @@ from .utils import batchify, complete_nans, make_grid
 from .utils.cov_repair import repair_covariates
 from .utils.data_adapter import check_dict_covariate_lengths, validate_covar_inputs, validate_target_inputs
 from .utils.inference import (
-    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, cast_for_inference, cpu_token_budget, empty_cache,
+    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, MIN_CHUNK_TOKENS, cast_for_inference, cpu_token_budget, empty_cache,
     is_out_of_memory, mps_linear_fix, mps_token_budget, resolve_device, resolve_inference,
 )
 from .utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler, LinearDetrender, znorm_nan
@@ -68,7 +68,9 @@ class TSICL:
         Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
         at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
         the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
-        out-of-memory error halves the batch and lowers the budget of that device for good.
+        out-of-memory error halves the batch and lowers the budget of that device for good. A single series above
+        the budget (its target and covariate rows go through the model together) runs in chunks of the budget
+        inside the network, with the same values; an out-of-memory error on it halves the chunks.
 
     group_ragged : bool, optional
         Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
@@ -88,6 +90,7 @@ class TSICL:
     _compile_failed: bool = False
     token_budget: int | str | None = None
     _budgets: Dict[str, int] | None = None   # token budget per device type (`_active_budget`)
+    _chunking: bool = True                   # in-layer chunking of a unit above the budget (`_run_batches`)
     _feature_cache = None              # tsicl.classification.FeatureCache of `classify`
     group_ragged: bool = False
     nan_fill: str = "batch"
@@ -163,12 +166,13 @@ class TSICL:
           series imputed alone never attend to the queries, so its context features are the same for half the tokens.
           With covariates the target attends to the covariates' queries, and the whole grid is kept.
         """
-        saved = self.detrend_threshold, self._query_last_only
-        self.detrend_threshold, self._query_last_only = None, bool(query_last_only)
+        saved = self.detrend_threshold, self._query_last_only, self._chunking
+        # no in-layer chunking: the feature hooks expect one call of every block per batch
+        self.detrend_threshold, self._query_last_only, self._chunking = None, bool(query_last_only), False
         try:
             yield
         finally:
-            self.detrend_threshold, self._query_last_only = saved
+            self.detrend_threshold, self._query_last_only, self._chunking = saved
     
     @staticmethod
     def _count_hub_download(repo_id: str) -> None:
@@ -379,27 +383,58 @@ class TSICL:
         fn: Callable[[int, int], torch.Tensor]
     ) -> List[torch.Tensor]:
         """`fn(start, stop)` over `[0, n)` by slices of `per_batch` units; a slice that runs out of
-        CUDA or MPS memory is halved and retried (the token budget of the device, if any, is lowered for good)."""
+        CUDA or MPS memory is halved and retried (the token budget of the device, if any, is lowered for good).
+
+        A unit above the token budget (one series with many variables: its target and covariate rows go through the
+        model together) runs in chunks of the budget inside the network (`TSICLNetwork.set_chunk_tokens`, same
+        values); a single unit that runs out of memory is retried with chunks halved, down to
+        `MIN_CHUNK_TOKENS`."""
         device = getattr(self, "_device", None)
         kind = torch.device(device or "cpu").type
+        tokens_per_unit = max(1, int(tokens_per_unit))
+        budget = self._active_budget()
+        chunk = budget if (self._chunking and budget is not None and tokens_per_unit > budget) else None
         out, i = [], 0
-        while i < n:
-            k = min(per_batch, n - i)
-            try:
-                out.append(fn(i, i + k))
-                i += k
-            except RuntimeError as err:     # torch.cuda.OutOfMemoryError is a RuntimeError
-                if k == 1 or not is_out_of_memory(err):
-                    raise
-                empty_cache(device)
-                per_batch = max(1, k // 2)
-                budget = (self._budgets or {}).get(kind)
-                if budget is not None and self._budgets is not None:
-                    budget = self._budgets[kind] = min(budget, per_batch * max(1, int(tokens_per_unit)))
-                print(f"[Inference] {kind.upper()} out of memory with {k} series ({k * tokens_per_unit:,d} tokens): "
-                      f"retrying by {per_batch}" + (f", token budget now {budget:,d}" if budget else ""),
-                      flush=True)
+        try:
+            while i < n:
+                k = min(per_batch, n - i)
+                self._set_chunk_tokens(chunk)
+                try:
+                    out.append(fn(i, i + k))
+                    i += k
+                except RuntimeError as err:     # torch.cuda.OutOfMemoryError is a RuntimeError
+                    if not is_out_of_memory(err):
+                        raise
+                    if k == 1:
+                        # a single unit: smaller chunks inside the network
+                        smaller = (chunk or tokens_per_unit) // 2
+                        if not self._chunking or smaller < MIN_CHUNK_TOKENS:
+                            raise
+                        empty_cache(device)
+                        chunk = smaller
+                        if budget is not None and self._budgets is not None:
+                            budget = self._budgets[kind] = min(budget, chunk)
+                        print(f"[Inference] {kind.upper()} out of memory with 1 series ({tokens_per_unit:,d} tokens): "
+                              f"retrying in chunks of {chunk:,d} tokens", flush=True)
+                        continue
+                    empty_cache(device)
+                    per_batch = max(1, k // 2)
+                    budget = (self._budgets or {}).get(kind)
+                    if budget is not None and self._budgets is not None:
+                        budget = self._budgets[kind] = min(budget, per_batch * tokens_per_unit)
+                    print(f"[Inference] {kind.upper()} out of memory with {k} series ({k * tokens_per_unit:,d} "
+                          f"tokens): retrying by {per_batch}" + (f", token budget now {budget:,d}" if budget else ""),
+                          flush=True)
+        finally:
+            self._set_chunk_tokens(None)
         return out
+
+    def _set_chunk_tokens(self, tokens: int | None) -> None:
+        """In-layer chunking of the networks (`TSICLNetwork.set_chunk_tokens`), None: off."""
+        for name in ("forecaster", "imputer"):
+            net = getattr(self, name, None)
+            if net is not None and hasattr(net, "set_chunk_tokens"):
+                net.set_chunk_tokens(tokens)
     
     def _get_quantile_indices(
         self,
@@ -1329,9 +1364,10 @@ class TSICL:
         max_cov: int = 24,
         max_len: int | None = None,
         device: torch.device | str | None = None,
+        source: Literal["imputer", "forecaster"] = "imputer",
     ):
         """
-        Features of a collection of time series, read from the frozen imputer.
+        Features of a collection of time series, read from the frozen imputer (or forecaster).
 
         Forward hooks pool the context tokens of the imputer at every depth into four blocks (see
         `tsicl.classification.features`): G (means at 4 depths), P (8 segment means at the same
@@ -1353,6 +1389,9 @@ class TSICL:
             model's context limit, `max_context_length`.
         device : torch.device or str, optional
             Inference device; CUDA when available by default. `'mps'` (Apple GPU): experimental, in development.
+        source : {'imputer', 'forecaster'}, default='imputer'
+            The network read. `'forecaster'`: each series is forecast one step ahead (covariates past-only, no
+            TTA) and the same blocks are pooled from the forecaster's context tokens.
 
         Returns
         -------
@@ -1361,7 +1400,8 @@ class TSICL:
         """
         from .classification import TSICLFeatureExtractor
 
-        extractor = TSICLFeatureExtractor(self, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len)
+        extractor = TSICLFeatureExtractor(self, device=device, mode=multivariate, max_cov=max_cov, max_len=max_len,
+                                          source=source)
         return extractor.fit_transform(inputs)
 
     def classify(

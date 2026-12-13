@@ -1,8 +1,12 @@
-"""Frozen TS-ICL imputer -> pooled feature blocks.
+"""Frozen TS-ICL imputer (or forecaster) -> pooled feature blocks.
 
 Each channel of each series goes through ``TSICL.impute`` (inside ``TSICL._feature_mode``: no detrending, one query
-token for a univariate imputation). Forward hooks on the 12 in-context-learning blocks and on the input of the output
-head ("final") pool the context tokens on the device as they are computed (the tokens are never stored):
+token for a univariate imputation). With ``source="forecaster"`` it goes through ``TSICL.forecast`` instead (same
+network layout, the forecaster's weights; past-only covariates, one step ahead, no TTA), and the same hooks pool the
+forecaster's context tokens (they never attend to the query tokens: the horizon does not change them).
+
+Forward hooks on the 12 in-context-learning blocks and on the input of the output head ("final") pool the context
+tokens on the device as they are computed (the tokens are never stored):
 
 - ``G``: context mean at 4 depths (blocks 3, 6, 9, final), ``4 x D``
 - ``P``: 8 context segment means at the same 4 depths (where things happen), ``4 x 8 x D``
@@ -107,15 +111,19 @@ def _segment_means(c: torch.Tensor, k: int = N_SEGMENTS) -> torch.Tensor:
     return torch.cat([c[:, min(a, t - 1):max(b, min(a, t - 1) + 1)].mean(1) for a, b in zip(e[:-1], e[1:])], 1)
 
 
-class _HookPool:
-    """Pools the context tokens of every depth of the imputer, through forward hooks, while they are computed."""
+SOURCES = ("imputer", "forecaster")
 
-    def __init__(self, model: TSICL):
-        imp = model.imputer
+
+class _HookPool:
+    """Pools the context tokens of every depth of the imputer (or forecaster), through forward hooks, while they are
+    computed. Both networks put the context tokens first, then the query tokens."""
+
+    def __init__(self, model: TSICL, source: str = "imputer"):
+        net = getattr(model, source)
         try:
-            self.blocks, self.decoder = imp.tf_icl.tf_icl.blocks, imp.tf_icl.decoder
+            self.blocks, self.decoder = net.tf_icl.tf_icl.blocks, net.tf_icl.decoder
         except AttributeError as e:
-            raise RuntimeError(f"unexpected TS-ICL model layout ({e}): written for the TS-ICL v2 imputer") from e
+            raise RuntimeError(f"unexpected TS-ICL model layout ({e}): written for the TS-ICL v2 {source}") from e
         if len(self.blocks) != len(ALL) - 1:
             raise RuntimeError(f"expected {len(ALL) - 1} in-context-learning blocks, found {len(self.blocks)}")
         # covariates as extra rows of the in-context-learning blocks (TS-ICL v2), rather than inside the target's row
@@ -152,7 +160,7 @@ class _HookPool:
 
 
 class TSICLFeatureExtractor:
-    """Frozen TS-ICL imputer as a feature extractor.
+    """Frozen TS-ICL imputer (or forecaster) as a feature extractor.
 
     Parameters
     ----------
@@ -165,6 +173,7 @@ class TSICLFeatureExtractor:
         (``max_context_length``: 8192 steps for the TS-ICL v2 imputer).
     tokens : tokens per forward batch (lower it if the GPU runs out of memory).
     cache : a ``FeatureCache``: the features of the series it holds are not extracted again, the others are added.
+    source : "imputer" (default) or "forecaster": the network whose hidden states are pooled.
     """
 
     def __init__(
@@ -175,10 +184,14 @@ class TSICLFeatureExtractor:
         max_cov: int = 24,
         max_len: int | None = None,
         tokens: int = 1 << 19,
-        cache: FeatureCache | None = None
+        cache: FeatureCache | None = None,
+        source: str = "imputer",
     ):
         if mode not in ("cov", "ind"):
             raise ValueError(f"mode must be 'cov' or 'ind', got {mode!r}")
+        if source not in SOURCES:
+            raise ValueError(f"source must be one of {SOURCES}, got {source!r}")
+        self.source = source
         self.model, self.mode, self.max_cov, self.tokens = model, mode, max_cov, tokens
         self.device = resolve_device(device)
         self.max_len_ = int(max_len or getattr(model, "max_context_length", 8192))
@@ -190,19 +203,20 @@ class TSICLFeatureExtractor:
     def _channel(self, G: np.ndarray, cov: np.ndarray | None) -> dict:
         """G (n, T) target channel, cov (n, T, k) or None -> {block: (n, d)} float32."""
         T = G.shape[1]
-        pool = _HookPool(self.model)
+        pool = _HookPool(self.model, self.source)
         pool.rows = 1 + (0 if cov is None or not pool.cov_rows else cov.shape[2])
         pool.length = T
         k = 1 + (0 if cov is None else cov.shape[2])
         bs = int(max(1, min(512, self.tokens // ((T + 1 if cov is None else 2 * T) * k))))
         with pool.attached(), self.model._feature_mode(query_last_only=cov is None):
             for s in range(0, len(G), bs * 8):       # chunks of a few batches: bounded host memory
-                self.model.impute(
-                    inputs     = torch.from_numpy(G[s:s + bs * 8]),
-                    covars     = None if cov is None else torch.from_numpy(cov[s:s + bs * 8]),
-                    batch_size = bs,
-                    device     = self.device,
-                )
+                x = torch.from_numpy(G[s:s + bs * 8])
+                c = None if cov is None else torch.from_numpy(cov[s:s + bs * 8])
+                if self.source == "forecaster":     # past-only covariates; the forecast itself is not used
+                    self.model.forecast(inputs=x, covars=c, prediction_length=1, batch_size=bs,
+                                        device=self.device, tta="none", squeeze_output=False)
+                else:
+                    self.model.impute(inputs=x, covars=c, batch_size=bs, device=self.device)
         o = {k: torch.cat(v).numpy() for k, v in pool.out.items()}
         return {"G": np.concatenate([o[f"{d}_m1"] for d in L4], 1),
                 "P": np.concatenate([o[f"{d}_m8"] for d in L4], 1),
@@ -214,6 +228,8 @@ class TSICLFeatureExtractor:
         if self.cache is None:
             return self._channel(G, cov)
         prefix = (str(self.model.inference_dtype), self.device.type)
+        if self.source != "imputer":
+            prefix += (self.source,)
         keys = [FeatureCache.key(prefix, G[i], None if cov is None else cov[i]) for i in range(len(G))]
         found = [self.cache.get(k) for k in keys]
         miss = [i for i, f in enumerate(found) if f is None]

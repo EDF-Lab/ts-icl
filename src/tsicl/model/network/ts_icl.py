@@ -64,6 +64,14 @@ class TSICLNetwork(nn.Module):
         
         return series
     
+    def set_chunk_tokens(self, tokens: int | None) -> None:
+        """Inference in chunks of about `tokens` tokens (None: all at once), in the encoder (rows encoded apart, without
+        channel mixing) and in the row layers of the ICL head (`cov_mode="rows"`). Each chunked step is independent
+        along the chunked axis: same values as all at once, in bounded memory, for series with many variables."""
+        for module in (self.encoder, self.tf_icl):
+            if hasattr(type(module), "chunk_tokens"):
+                module.chunk_tokens = None if tokens is None else max(1, int(tokens))
+
     def forward(
         self,
         series: torch.Tensor,
