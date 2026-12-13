@@ -30,6 +30,16 @@ Model checkpoints can be found on [TS-ICL's Huggingface repo](https://huggingfac
 
 **Requirements:** Python ≥ 3.12, PyTorch ≥ 2.5.1
 
+On Apple silicon, the ICL head can run on the Apple GPU through [MLX](https://github.com/ml-explore/mlx), about 2.5x faster than PyTorch on the CPU (M1, same forecasts to ~1e-5):
+
+```bash
+pip install "tsicl[mlx]"
+```
+
+```python
+model = TSICL(backend="mlx")
+```
+
 ---
 
 ## Quick Start

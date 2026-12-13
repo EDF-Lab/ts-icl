@@ -79,6 +79,15 @@ class TSICL:
 
     cov_repair : bool, optional
         Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
+
+    backend : {'torch', 'mlx'}, default='torch'
+        `'mlx'` (Apple silicon, `pip install 'tsicl[mlx]'`): the ICL head (variable and time attention blocks, final
+        norm, decoder) runs in MLX on the Apple GPU, the encoder in torch on the CPU in fp32; the `device` argument
+        of the methods is then ignored (CPU). On an M1: about 2.5x faster than the torch CPU path (1.8-2.1x with
+        covariates), forecasts equal to ~1e-5. Needs fp32 for the torch part and no `compile`.
+
+    mlx_dtype : {'float32', 'float16', 'bfloat16'}, default='float32'
+        dtype of the MLX head. `'float16'`: about 15-20 % faster again on an M1, +0.15 % WQL on a load benchmark.
     """
 
     # inference options
@@ -93,6 +102,7 @@ class TSICL:
     nan_fill: str = "batch"
     cov_repair: bool = False
     cov_min_span: int | None = None
+    backend: str = "torch"
 
     def __init__(
         self,
@@ -109,6 +119,8 @@ class TSICL:
         nan_fill: Literal["batch", "duplicates"] | None = None,
         cov_repair: bool | None = None,
         cov_min_span: int | None = None,
+        backend: Literal["torch", "mlx"] = "torch",
+        mlx_dtype: Literal["float32", "float16", "bfloat16"] = "float32",
         hf_repo_id: str | None = None
     ):
 
@@ -130,6 +142,7 @@ class TSICL:
         self.inference = str(inference).lower()
         self.inference_options = o
         self._setup_inference(o["precision"], o["compile"], o["token_budget"], o["group_ragged"])
+        self._setup_backend(backend, mlx_dtype)
 
         if o["nan_fill"] not in ("batch", "duplicates"):
             raise ValueError(f"nan_fill should be 'batch' or 'duplicates', received {o['nan_fill']!r}")
@@ -320,6 +333,22 @@ class TSICL:
         self._budgets: Dict[str, int] = {}
         self.group_ragged = bool(group_ragged)
 
+    def _setup_backend(self, backend: str, mlx_dtype: str) -> None:
+        """backend='mlx': the ICL head's blocks and decoder in MLX on the Apple GPU, the encoder in torch on the CPU
+        (fp32). See `tsicl.model.icl_learning.mlx_head`."""
+
+        if backend not in ("torch", "mlx"):
+            raise ValueError(f"backend should be 'torch' or 'mlx', received {backend!r}")
+        self.backend = backend
+        if backend == "torch":
+            return
+        if self.precision != "fp32" or self.compile:
+            raise ValueError("backend='mlx' runs the torch part in fp32 without compile: set its dtype with mlx_dtype")
+        from .model.icl_learning.mlx_head import install_mlx
+        for model in (self.forecaster, self.imputer):
+            if model is not None and not install_mlx(model, mlx_dtype):
+                warn(f"backend='mlx': {type(model).__name__} has no rows head, it stays in torch")
+
     def _call_model(self, model: TSICLNetwork, **kwargs):
         """Forward pass of `model`, compiled if `compile=True` (eager after a compilation error). On MPS, within
         `mps_linear_fix` (wrong `F.linear` results above 65535 rows otherwise)."""
@@ -470,7 +499,13 @@ class TSICL:
         """The device of a call (`resolve_device`: CUDA when available by default, MPS when asked for, CPU
         otherwise), kept for the token budget."""
 
-        device = resolve_device(device)
+        if getattr(self, "backend", "torch") == "mlx":
+            # the torch part (encoder, value tokens) on the CPU, the head on the Apple GPU through MLX
+            if device is not None and torch.device(device).type != "cpu":
+                warn(f"backend='mlx': the torch part runs on the CPU, not on {device}")
+            device = torch.device("cpu")
+        else:
+            device = resolve_device(device)
         self._device = device
         return device
     
