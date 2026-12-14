@@ -1,9 +1,9 @@
-==========================================================================================
-TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context Learning
-==========================================================================================
+===================================================================================================
+TS-ICL v2: A Continuous Time Series Foundation Model for Forecasting, Imputation and Classification
+===================================================================================================
 
-.. |arXiv| image:: https://img.shields.io/badge/arXiv-2606.05878-b31b1b.svg
-   :target: https://arxiv.org/abs/2606.05878
+.. |arXiv| image:: https://img.shields.io/badge/arXiv-2612.13610-b31b1b.svg
+   :target: https://arxiv.org/pdf/2612.13610
 
 .. |PyPI| image:: https://img.shields.io/pypi/v/tsicl.svg
    :target: https://pypi.org/project/tsicl
@@ -17,7 +17,7 @@ TS-ICL : A Flexible Time-Indexed Foundation Model for Time Series via In-Context
 
 |arXiv| |PyPI| |test| |Python|
 
-TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies forecasting, imputation, and representation-based classification in a single time-indexed architecture, requiring no task-specific training or fine-tuning.
+**TS-ICL** is a continuous probabilistic Time Series Foundation Model (TSFM) that unifies **forecasting** and **imputation** in a single zero-shot architecture, while also learning general-purpose representations for **time series classification**.
 
 .. toctree::
     :maxdepth: 1
@@ -156,7 +156,7 @@ TS-ICL is a continuous probabilistic Time Series Foundation Model (TSFM) that un
 
    <br>
 
-**Papers:** TS-ICL v1 → `NeurIPS paper <https://arxiv.org/abs/2606.05878>`__ - TS-ICL v2 → Technical report, *soon*
+**Papers:** TS-ICL v1 → `NeurIPS paper <https://arxiv.org/abs/2606.05878>`__ - TS-ICL v2 → `Technical report <https://arxiv.org/pdf/2612.13610>`__
 
 .. only:: html
 
