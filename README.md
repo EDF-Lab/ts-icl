@@ -73,9 +73,9 @@ Step-by-step tutorials:
 
 | Notebook | Description |
 |---|---|
-| [get_started_imputation.ipynb](notebooks/get_started_imputation.ipynb) | Pointwise & block missingness, covariate-aware imputation, output format, batch processing |
-| [get_started_forecasting.ipynb](notebooks/get_started_forecasting.ipynb) | Univariate forecasting, partially observed look-back, covariate-aware forecasting, batch processing |
-| [get_started_classification.ipynb](notebooks/get_started_classification.ipynb) | Univariate UCR classification, variable-length & missing-value series, PCA/t-SNE geometry, feature caching |
+| [get_started_imputation.ipynb](https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/get_started_imputation.ipynb) | Pointwise & block missingness, covariate-aware imputation, output format, batch processing |
+| [get_started_forecasting.ipynb](https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/get_started_forecasting.ipynb) | Univariate forecasting, partially observed look-back, covariate-aware forecasting, batch processing |
+| [get_started_classification.ipynb](https://github.com/EDF-Lab/ts-icl/blob/main/notebooks/get_started_classification.ipynb) | Univariate UCR classification, variable-length & missing-value series, PCA/t-SNE geometry, feature caching |
 
 ---
 
@@ -178,7 +178,7 @@ If you use TS-ICL for research purposes, please consider citing the associated p
 
 ## License
 
-TS-ICL weights and code are released under a non-commercial license, see [LICENSE](LICENSE).
+TS-ICL weights and code are released under a non-commercial license, see [LICENSE](https://github.com/EDF-Lab/ts-icl/blob/main/LICENSE).
 
 ## Contact
 

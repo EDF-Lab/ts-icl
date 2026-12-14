@@ -1,7 +1,7 @@
 [project]
 name = "tsicl"
 dynamic = ['version']
-description = "TS-ICL: A Flexible Time-Index Foundation Model for Time Series via In-Context Learning"
+description = "TS-ICL v2: A Continuous Time Series Foundation Model for Forecasting, Imputation and Classification"
 readme = "README.md"
 authors = [
     { name = "Etienne Le Naour" },

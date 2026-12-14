@@ -113,20 +113,22 @@ html_sidebars = {"**": [], "autoapi/index": ["sidebar-nav-bs"]}
 pygments_style = "sphinx"
 
 
-def replace_licence_by_abs_path(content: str) -> str:
-    return content.replace("(LICENSE)", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/LICENSE)")
-
-
-def replace_nb_paths_by_abs_path(content: str) -> str:
-    return content.replace("(notebooks/", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/notebooks/")
+# Unused: the README links to the notebooks and the LICENSE with absolute URLs (so that they work on PyPI),
+# there are no relative links left to rewrite.
+# def replace_licence_by_abs_path(content: str) -> str:
+#     return content.replace("(LICENSE)", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/LICENSE)")
+#
+#
+# def replace_nb_paths_by_abs_path(content: str) -> str:
+#     return content.replace("(notebooks/", f"(https://github.com/EDF-Lab/ts-icl/blob/{GITHUB_BRANCH}/notebooks/")
 
 
 def prepare_readme_cut_for_main_page(content: str) -> str:
     parts = content.split("## Installation", 1)
     if len(parts) > 1:
         content = "## Installation" + parts[1]
-    content = replace_licence_by_abs_path(content)
-    content = replace_nb_paths_by_abs_path(content)
+    # content = replace_licence_by_abs_path(content)
+    # content = replace_nb_paths_by_abs_path(content)
     return content
 
 
@@ -137,8 +139,8 @@ def prepare_readme_cut_for_quickstart_page(content: str) -> str:
         if len(parts) > 1:
             content = "# Quickstart\n\n\n" + marker + parts[1]
             break
-    content = replace_licence_by_abs_path(content)
-    content = replace_nb_paths_by_abs_path(content)
+    # content = replace_licence_by_abs_path(content)
+    # content = replace_nb_paths_by_abs_path(content)
     return content
 
 
