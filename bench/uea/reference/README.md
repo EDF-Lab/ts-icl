@@ -5,7 +5,7 @@ results of the [technical report](https://arxiv.org/abs/2612.13610): the 26 equa
 `config/datasets.yaml`, 30 resamples each (780 rows).
 
 **Setting.** Same as UCR (`bench/ucr/reference/README.md`): imputer of the released `tsicl-v2.ckpt` (frozen),
-`TSICL.classify`, `random_state=0`; resample 0 is the official split, resample `i > 0` the stratified resample of
+`TSICL.classify`, `random_state=0`, fp32 (`inference_precision: fp32`, the runner's default); resample 0 is the official split, resample `i > 0` the stratified resample of
 `tsml-eval` with `random_state=i`. Each channel is read either with the other channels as covariates (`cov`) or alone
 (`ind`).
 

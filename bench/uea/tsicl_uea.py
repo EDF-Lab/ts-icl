@@ -37,6 +37,7 @@ sys.path.insert(0, os.getcwd())
 
 from aeon.datasets import load_classification
 
+from bench import inference_options
 from bench.ucr.tsicl_ucr import resample_indices
 from bench.ucr.utils.read_results import make_table
 from tsicl import TSICL
@@ -155,7 +156,9 @@ def main(cfg: DictConfig):
     variants = list(cfg.variants)
     model_path = Path(os.environ.get("TSICL_PATH", "not_found"))
     assert model_path.exists(), f"TSICL_PATH={model_path} not found: set it in the .env at the root of the repo"
-    model = TSICL(model_path=model_path, allow_auto_download=False)
+
+    model = TSICL(model_path=model_path, allow_auto_download=False, **inference_options.read(cfg))
+    print("Inference options: " + ", ".join(f"{k}={v}" for k, v in model.inference_options.items()))
 
     expe_path = this_dir / "results" / str(cfg.results_name)
 

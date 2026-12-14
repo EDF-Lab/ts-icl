@@ -37,6 +37,7 @@ num_datasets=null           # number of datasets to run, null -> all of datasets
 resamples=1                 # 1 -> official train / test splits only; 30 -> as the technical report
 variants="[last,combined,auto]"
 results_name=tsicl_v2       # results in bench/ucr/results/<results_name>/
+precision=fp32              # fp32 (as the reference results) | bf16 | auto (bf16 on GPU, fp32 on CPU)
 
 
 # =================================================================
@@ -54,4 +55,5 @@ srun python3 -u bench/ucr/tsicl_ucr.py      \
     "num_datasets=${num_datasets}"          \
     "resamples=${resamples}"                \
     "variants=${variants}"                  \
-    "results_name=${results_name}"
+    "results_name=${results_name}"          \
+    "inference_precision=${precision}"

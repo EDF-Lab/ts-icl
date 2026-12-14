@@ -23,6 +23,8 @@ resamples: 1
 variants: [last, combined, auto]
 
 max_len: null               # longer series are average-pooled in time to this length; null -> the model's context limit
+inference_precision: fp32   # fp32 | bf16 | auto (bf16 on GPU, fp32 on CPU)
+
 random_state: 0             # seed of MiniRocket (auto)
 cache_gb: 4                 # feature cache of TSICL.classify (host memory, GB): a dataset's features are extracted
                             # once and reused by its resamples; null -> no cache (extracted at every resample)

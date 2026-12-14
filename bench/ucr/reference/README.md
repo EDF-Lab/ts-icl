@@ -5,7 +5,8 @@ the [technical report](https://arxiv.org/abs/2612.13610): all 128 univariate UCR
 (3,840 rows).
 
 **Setting.** Imputer of the released `tsicl-v2.ckpt` (frozen), features and kernel ridge of `TSICL.classify`,
-`random_state=0`, no length cap. Resample 0 is the official train / test split; resample `i > 0` is the stratified
+`random_state=0`, no length cap, fp32 (`inference_precision: fp32`, the runner's default; bf16 changes a few test
+series per dataset). Resample 0 is the official train / test split; resample `i > 0` is the stratified
 resample of `tsml-eval` with `random_state=i` (`resample_indices` in `bench/ucr/tsicl_ucr.py`).
 
 | Column | Content |

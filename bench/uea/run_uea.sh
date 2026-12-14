@@ -44,6 +44,7 @@ max_cov=24
 stream_above_gb=8           # features above this estimate (GB): kernels channel by channel, null -> never
 max_memory_gb=null          # without streaming: skip the datasets whose features would need more, null -> no limit
 results_name=tsicl          # results in bench/uea/results/<results_name>/
+precision=fp32              # fp32 (as UCR) | bf16 | auto (bf16 on GPU, fp32 on CPU)
 
 
 # =================================================================
@@ -64,4 +65,5 @@ srun python3 -u bench/uea/tsicl_uea.py      \
     "max_cov=${max_cov}"                    \
     "stream_above_gb=${stream_above_gb}"    \
     "max_memory_gb=${max_memory_gb}"        \
-    "results_name=${results_name}"
+    "results_name=${results_name}"          \
+    "inference_precision=${precision}"
