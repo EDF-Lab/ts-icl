@@ -48,6 +48,9 @@ tsicl.pipeline.TSICL
    :type nan_fill: {'batch', 'duplicates'}, optional
    :param cov_repair: Forecasting with dict inputs: partially missing covariates repaired (`tsicl.utils.cov_repair`).
    :type cov_repair: bool, optional
+   :param hf_repo_id: Hugging Face Hub repository the checkpoint (`checkpoint_version`) is downloaded from. Ignored when
+                      `model_path` is an existing local file.
+   :type hf_repo_id: str, optional, default='taharnbl/TS-ICL'
    :param backend: `'auto'`: `'mlx'` on Apple silicon when MLX is installed (`pip install 'tsicl[mlx]'`), with fp32 and
                    without `compile`, and when the MLX code reproduces the head; `'torch'` otherwise. With `'auto'`, MLX runs the
                    calls whose `device` is left to its default (None); a call given a device (`'cpu'`, `'mps'`) runs in torch
@@ -223,11 +226,11 @@ tsicl.pipeline.TSICL
       :param covars (optional): The optional covariates available to help forecasting `inputs`.
                                 Each covariate has length `covar_length` where either
                                 `covar_length = context_length` (past-only) or
-                                `covar_length = context_length + prediction_length` (fuly-observed).
+                                `covar_length = context_length + prediction_length` (fully observed).
                                 Each covariate may contain `NaN` values observed at arbitrary timesteps.
 
-                                If `inputs` is a list of dicts, with keys `past_covariates` or `future_covariates`,
-                                 `covars` will be overwritten by `inputs`.
+                                If `inputs` is a list of dicts with keys `past_covariates` or `future_covariates`, `covars` must be
+                                None (a ValueError otherwise).
 
                                 * A multi-dimensional array-like (`torch.Tensor` or `np.ndarray`).
                                 If 1D, the array has shape `(covar_length,)`.

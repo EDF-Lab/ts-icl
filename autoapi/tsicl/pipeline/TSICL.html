@@ -432,6 +432,8 @@ inside the network, with the same values; an out-of-memory error on it halves th
 <li><p><strong>nan_fill</strong> (<em>{'batch'</em><em>, </em><em>'duplicates'}</em><em>, </em><em>optional</em>) – Forecasting: NaNs of the context filled by observed values of the same series (<cite>duplicates</cite>), or dropped up
 to the fewest NaNs of the batch (<cite>batch</cite>, the former behaviour: a forecast depends on its batch).</p></li>
 <li><p><strong>cov_repair</strong> (<em>bool</em><em>, </em><em>optional</em>) – Forecasting with dict inputs: partially missing covariates repaired (<cite>tsicl.utils.cov_repair</cite>).</p></li>
+<li><p><strong>hf_repo_id</strong> (<em>str</em><em>, </em><em>optional</em><em>, </em><em>default='taharnbl/TS-ICL'</em>) – Hugging Face Hub repository the checkpoint (<cite>checkpoint_version</cite>) is downloaded from. Ignored when
+<cite>model_path</cite> is an existing local file.</p></li>
 <li><p><strong>backend</strong> (<em>{'auto'</em><em>, </em><em>'torch'</em><em>, </em><em>'mlx'}</em><em>, </em><em>default='auto'</em>) – <cite>‘auto’</cite>: <cite>‘mlx’</cite> on Apple silicon when MLX is installed (<cite>pip install ‘tsicl[mlx]’</cite>), with fp32 and
 without <cite>compile</cite>, and when the MLX code reproduces the head; <cite>‘torch’</cite> otherwise. With <cite>‘auto’</cite>, MLX runs the
 calls whose <cite>device</cite> is left to its default (None); a call given a device (<cite>‘cpu’</cite>, <cite>‘mps’</cite>) runs in torch
@@ -615,12 +617,10 @@ All keys in <cite>future_covariates</cite> must be a subset of the keys in <cite
 <li><p><strong>(</strong><strong>optional</strong><strong>)</strong> (<em>covars</em>) – <p>The optional covariates available to help forecasting <cite>inputs</cite>.
 Each covariate has length <cite>covar_length</cite> where either
 <cite>covar_length = context_length</cite> (past-only) or
-<cite>covar_length = context_length + prediction_length</cite> (fuly-observed).
+<cite>covar_length = context_length + prediction_length</cite> (fully observed).
 Each covariate may contain <cite>NaN</cite> values observed at arbitrary timesteps.</p>
-<dl class="simple">
-<dt>If <cite>inputs</cite> is a list of dicts, with keys <cite>past_covariates</cite> or <cite>future_covariates</cite>,</dt><dd><p><cite>covars</cite> will be overwritten by <cite>inputs</cite>.</p>
-</dd>
-</dl>
+<p>If <cite>inputs</cite> is a list of dicts with keys <cite>past_covariates</cite> or <cite>future_covariates</cite>, <cite>covars</cite> must be
+None (a ValueError otherwise).</p>
 <ul>
 <li><p>A multi-dimensional array-like (<cite>torch.Tensor</cite> or <cite>np.ndarray</cite>).</p></li>
 </ul>
