@@ -31,6 +31,105 @@ INFERENCE_PRESETS = {
 # peak RAM of a forward pass in fp32, measured on CPU (~80 KB per token, less for big batches)
 CPU_BYTES_PER_TOKEN = 80_000
 
+# peak VRAM of a forward pass on CUDA per active ICL token (Perceiver multi-scale decoder + 12-block ICL
+# Transformer + PyTorch caching-allocator headroom), used by `cuda_token_budget` when `token_budget="auto"`
+CUDA_BYTES_PER_TOKEN_BF16 = 32_000
+CUDA_BYTES_PER_TOKEN_FP32 = 64_000
+_DEFAULT_NUM_HEADS = 8
+
+
+def _cuda_device_index(device: torch.device | str | int | None = None) -> int:
+    """Resolve `device` to a concrete CUDA device index (defaults to `torch.cuda.current_device()` or 0)."""
+    if isinstance(device, int):
+        return device
+    if device is not None:
+        dev = torch.device(device)
+        if dev.index is not None:
+            return dev.index
+    try:
+        return int(torch.cuda.current_device())
+    except (AttributeError, RuntimeError, AssertionError):
+        return 0
+
+
+def cuda_bf16_supported(device: torch.device | str | int | None = None) -> bool:
+    """Whether `device` (or the current CUDA device) has native hardware bf16 support (NVIDIA Ampere SM 8.0+)."""
+    if not torch.cuda.is_available():
+        return False
+    try:
+        try:
+            bf16_ok = bool(torch.cuda.is_bf16_supported(including_emulation=False))
+        except TypeError:
+            bf16_ok = bool(torch.cuda.is_bf16_supported())
+        if not bf16_ok:
+            return False
+        major, _ = torch.cuda.get_device_capability(_cuda_device_index(device))
+        return major >= 8
+    except (AttributeError, RuntimeError, AssertionError):
+        return False
+
+
+def _fused_sdp_available(device: torch.device | str | int | None, dtype: torch.dtype) -> bool:
+    """Whether FlashAttention or Memory-Efficient SDPA can run for `(device, dtype)` without
+    materializing the quadratic O(T^2) attention matrix."""
+    cuda_backends = getattr(torch.backends, "cuda", None)
+    flash_ok = bool(
+        cuda_backends is None
+        or not hasattr(cuda_backends, "flash_sdp_enabled")
+        or cuda_backends.flash_sdp_enabled()
+    )
+    mem_ok = bool(
+        cuda_backends is None
+        or not hasattr(cuda_backends, "mem_efficient_sdp_enabled")
+        or cuda_backends.mem_efficient_sdp_enabled()
+    )
+    if dtype == torch.bfloat16:
+        return cuda_bf16_supported(device) and (flash_ok or mem_ok)
+    if dtype == torch.float16:
+        return flash_ok or mem_ok
+    return mem_ok
+
+
+def usable_cuda_memory(device: torch.device | str | int | None = None) -> int | None:
+    """Free CUDA VRAM immediately usable by PyTorch on `device` (driver free memory plus unallocated blocks
+    already cached by PyTorch's CUDA allocator), or `None` if no CUDA runtime/driver is available."""
+    if not torch.cuda.is_available():
+        return None
+    try:
+        idx = _cuda_device_index(device)
+        free_driver, _total = torch.cuda.mem_get_info(idx)
+        cached_free = max(0, torch.cuda.memory_reserved(idx) - torch.cuda.memory_allocated(idx))
+        return int(free_driver + cached_free)
+    except (AttributeError, RuntimeError, AssertionError):
+        return None
+
+
+def cuda_token_budget(
+    device: torch.device | str | int | None = None,
+    dtype: torch.dtype = torch.bfloat16,
+    seq_len: int | None = None,
+    vram_fraction: float = 0.75,
+    free_bytes: int | None = None,
+    num_heads: int = _DEFAULT_NUM_HEADS,
+) -> int:
+    """Tokens per batch that fit in `vram_fraction` of usable VRAM on CUDA `device` (`token_budget="auto"`),
+    capped at `AUTO_TOKEN_BUDGET`. Accounts for dtype (`bf16` vs `fp32`) and for quadratic O(T^2) attention
+    memory when fused SDPA kernels are unavailable for `(device, dtype)`. Falls back to `AUTO_TOKEN_BUDGET`
+    when no CUDA runtime/driver is available."""
+    if free_bytes is None:
+        avail = usable_cuda_memory(device)
+        if avail is None:
+            return AUTO_TOKEN_BUDGET
+    else:
+        avail = int(free_bytes)
+    bytes_per_token = (
+        CUDA_BYTES_PER_TOKEN_BF16 if dtype in (torch.bfloat16, torch.float16) else CUDA_BYTES_PER_TOKEN_FP32
+    )
+    if seq_len is not None and seq_len > 0 and not _fused_sdp_available(device, dtype):
+        elem_size = 2 if dtype in (torch.bfloat16, torch.float16) else 4
+        bytes_per_token += 2 * max(1, int(num_heads)) * int(seq_len) * elem_size
+    return max(1, min(AUTO_TOKEN_BUDGET, int(avail * vram_fraction / bytes_per_token)))
+
 
 def cpu_token_budget(ram_fraction: float = 0.5) -> int:
     """Tokens per batch that fit in `ram_fraction` of the RAM of the machine (`token_budget="auto"` on CPU: only CUDA
@@ -138,7 +237,7 @@ def empty_cache(device: torch.device | str | None) -> None:
 def resolve_inference(inference: str = "fast", **options) -> dict:
     """The inference options of a preset (`INFERENCE_PRESETS`), with the options given instead (except None, and
     `token_budget="preset"`: None is a valid token budget, no budget), and `precision="auto"` resolved: bf16 when
-    CUDA is available, else fp32."""
+    CUDA is available with native hardware bf16 support (Ampere SM 8.0+), else fp32."""
     name = str(inference).lower()
     if name not in INFERENCE_PRESETS:
         raise ValueError(f"inference={inference!r}: expected one of {sorted(INFERENCE_PRESETS)}")
@@ -148,7 +247,7 @@ def resolve_inference(inference: str = "fast", **options) -> dict:
     given = lambda k, v: v != "preset" if k == "token_budget" else v is not None  # noqa: E731
     o = dict(INFERENCE_PRESETS[name], **{k: v for k, v in options.items() if given(k, v)})
     if o["precision"] == "auto":
-        o["precision"] = "bf16" if torch.cuda.is_available() else "fp32"
+        o["precision"] = "bf16" if cuda_bf16_supported() else "fp32"
     return o
 
 
