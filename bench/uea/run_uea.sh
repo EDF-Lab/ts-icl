@@ -44,7 +44,7 @@ max_cov=24
 stream_above_gb=8           # features above this estimate (GB): kernels channel by channel, null -> never
 max_memory_gb=null          # without streaming: skip the datasets whose features would need more, null -> no limit
 results_name=tsicl          # results in bench/uea/results/<results_name>/
-precision=fp32              # fp32 (as UCR) | bf16 | auto (bf16 on GPU, fp32 on CPU)
+precision=fp32              # fp32 (as UCR) | bf16 | fp16 (GPUs without bf16: V100, T4) | auto (bf16 on GPU, fp32 on CPU)
 
 
 # =================================================================

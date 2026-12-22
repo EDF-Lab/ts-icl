@@ -11,11 +11,15 @@ CONSTANT_STD_TOL = 1e-6
 def znorm_nan(
     x: torch.Tensor,
     min_std: float | None = None,
-    eps: float = 1e-7
+    eps: float = 1e-7,
+    ref: torch.Tensor | None = None
 ) -> torch.Tensor:
-    """z-normalization of covariates `(bs, C, T, 1)` along time, ignoring NaN (unobserved values)."""
-    mean = torch.nanmean(x, dim=-2, keepdim=True)
-    var = torch.nanmean((x - mean) ** 2, dim=-2, keepdim=True)
+    """z-normalization of covariates `(bs, C, T, 1)` along time, ignoring NaN (unobserved values). `ref`
+    `(bs, C, T_ref, 1)`: the mean and std are those of `ref` instead of `x` (imputation of the missing steps only
+    normalizes the covariates as when the whole grid is queried)."""
+    stats = x if ref is None else ref
+    mean = torch.nanmean(stats, dim=-2, keepdim=True)
+    var = torch.nanmean((stats - mean) ** 2, dim=-2, keepdim=True)
     std = torch.sqrt(torch.nan_to_num(var, nan=0.0)) + eps
     if min_std is not None:
         std = torch.where(std < min_std, torch.ones_like(std), std)

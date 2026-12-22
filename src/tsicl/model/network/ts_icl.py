@@ -84,12 +84,18 @@ class TSICLNetwork(nn.Module):
         sample_posterior: bool = False,
         undo_asinh_transform: bool = True,
         return_latent_only: bool = False,
-        grid_len: int | None = None
+        grid_len: int | None = None,
+        series_covar_head: torch.Tensor | None = None
     ) -> torch.Tensor | Tuple[torch.Tensor, torch.Tensor] | Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
 
 
         # prepare inputs (asinh transform, etc.):
         series, series_covar = self._prepare_inputs(series, series_covar)
+        # `series_covar_head` (B, C, T_ctx + T_query, 1): the covariates the ICL head reads, aligned with
+        # `target_coords`, when the encoder reads them on other steps (`series_covar` at `coords_covar`: imputation of
+        # the missing steps only, the encoder seeing the covariates on the whole grid as when every step is queried)
+        if series_covar_head is not None:
+            _, series_covar_head = self._prepare_inputs(series, series_covar_head)
 
         # encode:
         out = self.encoder(
@@ -136,7 +142,7 @@ class TSICLNetwork(nn.Module):
         out = self.tf_icl(
             R       = localized_latents, # (bs, seq_len, d_model)
             y_train = series,            # (bs, context_len, 1)
-            y_cov   = series_covar,
+            y_cov   = series_covar if series_covar_head is None else series_covar_head,
             pos     = pos                # (bs, seq_len, 1)
         )                                # --> (bs, seq_len - context_len, 1)
 

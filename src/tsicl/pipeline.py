@@ -1,3 +1,4 @@
+import os
 from collections.abc import Generator
 from numbers import Integral
 from contextlib import contextmanager
@@ -59,10 +60,11 @@ class TSICL:
         `legacy`: the former inference, `precision='fp32'`, `token_budget=None`, `group_ragged=False`,
         `nan_fill='batch'`.
 
-    precision : {'auto', 'fp32', 'bf16'}, optional
+    precision : {'auto', 'fp32', 'bf16', 'fp16'}, optional
         Dtype of the forward pass. `auto`: bf16 when CUDA is available with native hardware bf16 support
         (Ampere SM 8.0+), else fp32 (bf16 is about 10x slower on CPU, emulated on pre-Ampere GPUs, untested on MPS).
-        Chosen once, when the model is loaded.
+        `fp16`: the fast option on GPUs without native bf16 (pre-Ampere: V100, T4), never chosen by `auto`; on
+        Ampere and later, prefer bf16 (same speed, wider range). Chosen once, when the model is loaded.
 
     compile : bool, optional
         `torch.compile` the networks (experimental).
@@ -131,7 +133,7 @@ class TSICL:
         detrend_threshold: float | None | Literal["auto"] = "auto",
         constant_std_to_one: bool | str = "auto",
         inference: Literal["fast", "legacy"] = "fast",
-        precision: Literal["auto", "fp32", "bf16"] | None = None,
+        precision: Literal["auto", "fp32", "bf16", "fp16"] | None = None,
         compile: bool | None = None,
         token_budget: int | Literal["auto", "preset"] | None = "preset",
         group_ragged: bool | None = None,
@@ -156,8 +158,8 @@ class TSICL:
             inference, precision=precision, compile=compile, token_budget=token_budget, group_ragged=group_ragged,
             nan_fill=nan_fill, cov_repair=cov_repair
         )
-        if o["precision"] == "bf16" and not torch.cuda.is_available():
-            warn("TSICL(precision='bf16') without CUDA: about 10x slower than fp32 on CPU, untested on MPS")
+        if o["precision"] in ("bf16", "fp16") and not torch.cuda.is_available():
+            warn(f"TSICL(precision={o['precision']!r}) without CUDA: slower than fp32 on CPU, untested on MPS")
         self.inference = str(inference).lower()
         self.inference_options = o
         self._setup_inference(o["precision"], o["compile"], o["token_budget"], o["group_ragged"])
@@ -432,18 +434,24 @@ class TSICL:
         is_forecast: bool,
         prediction_length: int,
         has_covar: bool,
+        max_missing: int | None = None,
     ) -> int:
         """Peak sequence length (`query_coords` length) processed by one forward pass of `TSICLNetwork`.
 
         Forecasting runs context + horizon (capped at `this_context_length + max_target_length` across rollout
         steps). Imputation concatenates `coords_c` and `coords_t`, so each row has `2 * raw_len` tokens unless
-        univariate `_feature_mode` queries only the last grid point (`raw_len + 1`)."""
+        univariate `_feature_mode` queries only the last grid point (`raw_len + 1`), or only the missing steps are
+        queried (`replace_by_gt=True`, `max_missing`: the largest number of missing steps of a row, `raw_len +
+        max_missing`)."""
         if is_forecast:
             if prediction_length <= self.max_target_length:
                 return min(raw_len, self.this_context_length) + prediction_length
             return min(raw_len + prediction_length, self.this_context_length + self.max_target_length)
-        query_len = 1 if (not has_covar and getattr(self, "_query_last_only", False)) else raw_len
-        return raw_len + query_len
+        if not has_covar and getattr(self, "_query_last_only", False):
+            return raw_len + 1
+        if max_missing is not None:
+            return raw_len + min(raw_len, max(1, int(max_missing)))
+        return 2 * raw_len
 
     def _active_budget(self, seq_len: int | None = None) -> int | None:
         """Token budget of the device of the current call. `auto`: half of the RAM on CPU, a share of the memory
@@ -1002,8 +1010,39 @@ class TSICL:
             out["covar_t"] = covariates   # (bs, C, query_seq_len, 1)
         elif self._query_last_only:
             out["coords_t"] = grid[:, -1:] # feature extraction only (`_feature_mode`)
+            return out
+
+        # `replace_by_gt`: the outputs at the observed steps are replaced by the observed values, so only the missing
+        # steps are queried (`_query_missing_index`); `_predict_batch` puts the outputs back on the whole grid
+        query_missing = kwargs.get("replace_by_gt", False) and kwargs.get("query_missing", True)
+        index = self._query_missing_index(series_c) if query_missing else None
+        if index is not None:
+            out["query_index"], out["grid_full"] = index, grid
+            out["coords_t"] = grid.gather(1, index[..., None])                                  # (bs, n_q, 1)
+            if isinstance(covariates, torch.Tensor):
+                out["covar_full"] = covariates
+                out["covar_t"] = covariates.gather(
+                    2, index[:, None, :, None].expand(-1, covariates.shape[1], -1, covariates.shape[-1]))
 
         return out
+
+    @staticmethod
+    def _query_missing_index(series_c: torch.Tensor) -> torch.Tensor | None:
+        """Grid steps to query in an imputation with `replace_by_gt=True`, `(bs, n_q)`, or None for the whole grid.
+
+        The queries of the ICL head never attend to each other (they read the context only), and the variable
+        attention mixes the rows of one step only: a missing step's imputation does not depend on which other steps are
+        queried. Each row queries its missing steps, in time order, then observed steps up to `n_q` (the largest
+        number of missing steps of the batch, at least 1), whose outputs are replaced by the observed values. Off with
+        `TSICL_QUERY_MISSING=0`, or when some row is missing at every step (nothing to save)."""
+        if os.environ.get("TSICL_QUERY_MISSING", "1") == "0":
+            return None
+        missing = torch.isnan(series_c[..., 0])                                                 # (bs, T)
+        n_q = max(1, int(missing.sum(dim=1).max()))
+        if n_q >= missing.shape[1]:
+            return None
+        # missing steps first, each group in time order (stable sort)
+        return torch.argsort((~missing).to(torch.int32), dim=1, stable=True)[:, :n_q]
 
     # ---------------
     # MAIN UI
@@ -1824,7 +1863,12 @@ class TSICL:
             elif isinstance(inputs, torch.Tensor):
                 # series of one length: batches of `batch_size` series, or of the token budget
                 assert covars is None or isinstance(covars, torch.Tensor)
-                model_seq_len = self._forward_seq_len(inputs.shape[1], is_forecast, prediction_length, has_covar)
+                # imputation with `replace_by_gt`: only the missing steps are queried (`_query_missing_index`)
+                max_missing = None
+                if not is_forecast and kwargs.get("replace_by_gt", False) and os.environ.get("TSICL_QUERY_MISSING", "1") != "0":
+                    max_missing = int(torch.isnan(inputs).sum(dim=(1, 2)).max()) if len(inputs) else 0
+                model_seq_len = self._forward_seq_len(
+                    inputs.shape[1], is_forecast, prediction_length, has_covar, max_missing=max_missing)
                 n_rows = 1 + (covars.shape[1] if covars is not None else 0)
                 sign_mult = 2 if sign_flip else 1
                 tokens = sign_mult * n_rows * model_seq_len
@@ -2209,9 +2253,10 @@ class TSICL:
             )
         else:
             processed_inputs = self._get_context_target_coords_i(
-                grid = grid, series_c = series_c, covariates = covariates, **kwargs
+                grid = grid, series_c = series_c, covariates = covariates, query_missing = not return_latent_only,
+                **kwargs
             )
-        
+
         # predict:
         yhat = self._predict_batch(
             series_c           = processed_inputs["series_c"], # (bs, max_context_len, 1)
@@ -2219,6 +2264,9 @@ class TSICL:
             coords_t           = processed_inputs["coords_t"], # (bs, query_seq_len, 1)
             covar_c            = processed_inputs["covar_c"] if has_covar else None,
             covar_t            = processed_inputs.get("covar_t") if has_covar else None,
+            query_index        = processed_inputs.get("query_index"),  # imputation of the missing steps only
+            grid_full          = processed_inputs.get("grid_full"),
+            covar_full         = processed_inputs.get("covar_full") if has_covar else None,
             setting            = setting,
             denormalize        = denormalize,
             save_scaler        = save_scaler,
@@ -2243,6 +2291,9 @@ class TSICL:
         integer_round: bool = False,
         sign_flip: bool = False,
         sort_quantiles: bool = False,
+        query_index: torch.Tensor | None = None,
+        grid_full: torch.Tensor | None = None,
+        covar_full: torch.Tensor | None = None,
         **kwargs
     ) -> torch.Tensor:
         """Run one forward of TS-ICL on batched data.
@@ -2276,6 +2327,12 @@ class TSICL:
         return_latent_only: bool
             If True, return latent representations instead of predicted quantiles.
 
+        query_index, grid_full, covar_full : torch.Tensor, optional
+            Imputation with `replace_by_gt=True` (`_query_missing_index`): `coords_t` and `covar_t` hold only the
+            queried steps `query_index` `(bs, n_q)` of the whole grid `grid_full` `(bs, T, 1)` (covariates on it:
+            `covar_full`). The covariates are normalized as on the whole grid, and the outputs are returned on the
+            whole grid, the observed steps replaced by their values: the same output as querying every step.
+
         Returns
         -------
         out : torch.Tensor
@@ -2300,6 +2357,9 @@ class TSICL:
             series_c = torch.cat([series_c, -series_c])
             coords_c = torch.cat([coords_c, coords_c])
             coords_t = torch.cat([coords_t, coords_t])
+            if query_index is not None:
+                query_index = torch.cat([query_index, query_index])
+                grid_full = torch.cat([grid_full, grid_full])                                   # type: ignore
 
         # optional linear detrending (TimesFM-3), fitted on the context:
         detrender = None
@@ -2323,8 +2383,16 @@ class TSICL:
 
         # z-normalize covariate series:
         coords_covar = query_coords_for_covar = None
+        series_covar_head = coords_covar_enc = None
         if (covar_c is not None) and (covar_t is not None):
             series_covar = znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std) # (bs, C, max_context_len + query_seq_len, 1)
+            if covar_full is not None:
+                # only the missing steps queried: the encoder reads the covariates on the whole grid, normalized on it
+                # (what it reads when every step is queried), the ICL head reads them on the queried steps only
+                full = torch.cat([covar_c, covar_full], dim=-2)
+                series_covar_head = znorm_nan(torch.cat([covar_c, covar_t], dim=-2), min_std, ref=full)
+                series_covar = znorm_nan(full, min_std)
+                coords_covar_enc = torch.cat([coords_c[: len(covar_c)], grid_full[: len(covar_c)]], dim=1)  # type: ignore
         elif (covar_c is not None) and self._cov_rows:
             # past-only covariates: observed on the context only
             series_covar = znorm_nan(covar_c, min_std)
@@ -2347,6 +2415,9 @@ class TSICL:
         # with future covariates the second half was missing (batch mismatch).
         if sign_flip and series_covar is not None:
             series_covar = torch.cat([series_covar, -series_covar])
+            if series_covar_head is not None:
+                series_covar_head = torch.cat([series_covar_head, -series_covar_head])
+                coords_covar_enc = torch.cat([coords_covar_enc, coords_covar_enc])               # type: ignore
 
         # build query coords:
         query_coords = torch.cat([coords_c, coords_t], dim=1) # [N, T_in+T, 1]
@@ -2359,10 +2430,12 @@ class TSICL:
             coords               = coords_c,
             target_coords        = query_coords,
             series_covar         = series_covar.to(dtype) if series_covar is not None else None,
-            coords_covar         = query_coords if query_coords_for_covar is None else query_coords_for_covar,
+            coords_covar         = coords_covar_enc if coords_covar_enc is not None else (
+                                       query_coords if query_coords_for_covar is None else query_coords_for_covar),
             undo_asinh_transform = True,
             return_latent_only   = return_latent_only,
-            grid_len             = grid_len
+            grid_len             = grid_len,
+            **({"series_covar_head": series_covar_head.to(dtype)} if series_covar_head is not None else {})
         )
         if return_latent_only:
             return out.float()
@@ -2371,6 +2444,13 @@ class TSICL:
 
         if save_scaler:
             self.scaler = out_scaler
+
+        if query_index is not None:
+            # back on the whole grid: the queried steps where they belong; the observed steps are set to their values by
+            # `replace_by_gt` below (every step not queried is observed)
+            full = quantiles.new_zeros((quantiles.shape[0], grid_full.shape[1], quantiles.shape[-1]))  # type: ignore
+            quantiles = full.scatter(1, query_index[..., None].expand(-1, -1, quantiles.shape[-1]), quantiles)
+            coords_t = grid_full                                                                # type: ignore
 
         if sort_quantiles:
             quantiles = quantiles.sort(dim=-1).values

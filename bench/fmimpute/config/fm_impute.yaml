@@ -16,7 +16,7 @@ context_length: auto        # auto: the longest the checkpoint supports, or an i
 # inference options (the presets of TSICL, bench/inference_options.py), univariate and covariate scripts: fast
 # (default: precision auto = bf16 on GPU / fp32 on CPU, token_budget=auto = half of the RAM on CPU) | legacy (fp32,
 # batches of `batch_size` windows). Each option can be overridden, e.g. `++token_budget=auto` with the legacy preset:
-#   inference_precision: auto | fp32 | bf16      compile: true | false        token_budget: auto | int | null
+#   inference_precision: auto | fp32 | bf16 | fp16 compile: true | false        token_budget: auto | int | null
 inference: fast
 # with a token budget: windows per call of `impute` capped to this many context steps (host memory: the call returns
 # the 9 quantiles and the point forecast, about 40 bytes per step; 2^23 steps -> about 340 MB, twice that at the final

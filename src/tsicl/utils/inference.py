@@ -7,7 +7,8 @@ from contextlib import contextmanager
 import torch
 import torch.nn.functional as F
 
-INFERENCE_DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
+# fp16: for GPUs without native bf16 (pre-Ampere: V100, T4), opt-in (`precision="auto"` never picks it)
+INFERENCE_DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}
 _KEEP_FP32 = ("NeRFEncoding", "MultiScaleNeRFEncoding", "GaussianEncoding", "RotaryEmbedding")
 
 # first token budget of `token_budget="auto"` on GPU, halved at each CUDA out-of-memory error
@@ -17,7 +18,8 @@ AUTO_TOKEN_BUDGET = 2 ** 22
 MIN_CHUNK_TOKENS = 1024
 
 # inference presets of `TSICL(inference=...)`, each option overridable:
-# - fast (default): bf16 on GPU (`precision="auto"`: fp32 on CPU, where bf16 is about 10x slower), batches sized by a
+# - fast (default): bf16 on GPU (`precision="auto"`: fp32 on CPU, where bf16 is about 10x slower, and on GPUs without
+#   native bf16, where `precision="fp16"` is the fast option), batches sized by a
 #   token budget, ragged series grouped by length, NaNs of the context filled by observed values of the same series
 #   (a forecast does not depend on the other series of its batch). Validated on fev-bench (same skill, 5x faster).
 # - legacy: the former inference, fp32, batches of `batch_size` series.
@@ -257,7 +259,7 @@ def cast_for_inference(
 ) -> None:
     """Cast `model` in place as at training (`cast_model`), plus the output projection of the
     head in fp32 with its input upcast: the quantiles (and `sinh` after them) leave the model in
-    fp32 instead of being rounded to bf16 -- same weights, only the last rounding is gone."""
+    fp32 instead of being rounded to bf16 or fp16 -- same weights, only the last rounding is gone."""
     model.to(dtype)
     for module in model.modules():
         if type(module).__name__ in _KEEP_FP32:

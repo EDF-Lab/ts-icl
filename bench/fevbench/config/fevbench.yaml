@@ -32,5 +32,5 @@ tta: lite
 # inference options (the presets of TSICL, bench/inference_options.py): the FAST preset (precision auto = bf16 on
 # GPU / fp32 on CPU, token_budget=auto = half of the RAM on CPU, group_ragged, nan_fill=duplicates), each can be
 # overridden, e.g. `++inference_precision=fp32`:
-#   inference_precision: auto | fp32 | bf16      compile: true | false        token_budget: auto | int | null
+#   inference_precision: auto | fp32 | bf16 | fp16 compile: true | false        token_budget: auto | int | null
 #   group_ragged: true | false            nan_fill: batch | duplicates cov_repair: true | false

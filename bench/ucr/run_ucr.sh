@@ -37,7 +37,7 @@ num_datasets=null           # number of datasets to run, null -> all of datasets
 resamples=1                 # 1 -> official train / test splits only; 30 -> as the technical report
 variants="[last,combined,auto]"
 results_name=tsicl_v2       # results in bench/ucr/results/<results_name>/
-precision=fp32              # fp32 (as the reference results) | bf16 | auto (bf16 on GPU, fp32 on CPU)
+precision=fp32              # fp32 (as the reference results) | bf16 | fp16 (GPUs without bf16: V100, T4) | auto (bf16 on GPU, fp32 on CPU)
 
 
 # =================================================================

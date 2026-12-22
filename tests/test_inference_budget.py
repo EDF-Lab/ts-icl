@@ -205,3 +205,52 @@ def test_impute_and_sign_flip_count_exact_forward_tokens():
 def test_unused_pipeline_import_sanity():
     """Keep explicit reference to pipeline module symbols used by the budget path."""
     assert hasattr(pipeline, "cuda_token_budget")
+
+
+def test_fp16_precision_is_opt_in_and_sized_like_bf16(monkeypatch):
+    """`precision='fp16'` (GPUs without native bf16: V100, T4) is kept as given; `auto` never picks it, even before
+    Ampere; its token budget is the bf16 one (2 bytes per element)."""
+    assert inference.resolve_inference("fast", precision="fp16")["precision"] == "fp16"
+    assert inference.resolve_inference("legacy", precision="fp16")["precision"] == "fp16"
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda *a, **kw: True)
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda idx=0: (7, 0))   # V100
+    assert inference.resolve_inference("fast")["precision"] == "fp32"
+
+    assert inference.cuda_token_budget(free_bytes=16 * GIB, dtype=torch.float16) == \
+        inference.cuda_token_budget(free_bytes=16 * GIB, dtype=torch.bfloat16)
+
+
+def test_fp16_model_casts_like_bf16_and_stays_close_to_fp32():
+    """fp16 casts the networks as bf16 does (encodings and the output projection stay in fp32) and forecasts and
+    imputes finite values close to fp32."""
+    # the dummy checkpoint has no weights: the same seed gives both models the same random ones
+    torch.manual_seed(0)
+    with pytest.warns(UserWarning, match="without CUDA"):
+        half = _load_model(precision="fp16", backend="torch")
+    torch.manual_seed(0)
+    full = _load_model(precision="fp32", backend="torch")
+    assert half.precision == "fp16" and half.inference_dtype == torch.float16
+    for net in (half.forecaster, half.imputer):
+        output_projection = net.tf_icl.decoder[-1]
+        assert output_projection.weight.dtype == torch.float32
+        for module in net.modules():
+            if module is output_projection:
+                continue
+            expected = torch.float32 if type(module).__name__ in inference._KEEP_FP32 else torch.float16
+            assert all(p.dtype == expected for p in module.parameters(recurse=False)), type(module).__name__
+
+    x = torch.randn(3, 96, generator=torch.Generator().manual_seed(0)).cumsum(1)
+    _, q_h = half.forecast(x, prediction_length=16, device="cpu", tta="none")
+    _, q_f = full.forecast(x, prediction_length=16, device="cpu", tta="none")
+    assert q_h.dtype == torch.float32 and torch.isfinite(q_h).all()
+    torch.testing.assert_close(q_h, q_f, rtol=0, atol=0.01 * float(x.std()))
+
+    xi = x.clone()
+    xi[:, 30:50] = float("nan")
+    imp_h, _ = half.impute(xi, device="cpu")
+    imp_f, _ = full.impute(xi, device="cpu")
+    assert torch.isfinite(imp_h).all()
+    torch.testing.assert_close(imp_h, imp_f, rtol=0, atol=0.01 * float(x.std()))
