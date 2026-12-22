@@ -74,13 +74,14 @@ def test_sdpa_mps_split_matches_cpu(monkeypatch):
 # --- token budget and out-of-memory errors ------------------------------------------------------------------------
 
 def test_auto_budget_per_device(monkeypatch):
-    """`auto`: half of the RAM on CPU, `mps_token_budget` on MPS, `AUTO_TOKEN_BUDGET` on CUDA, chosen from the device of
-    the call; an int applies everywhere; None is no budget."""
+    """`auto`: half of the RAM on CPU, `mps_token_budget` on MPS, `cuda_token_budget` on CUDA, chosen from the device
+    of the call; an int applies everywhere; None is no budget."""
     import tsicl.pipeline as pipeline
     monkeypatch.setattr(pipeline, "cpu_token_budget", lambda: 111)
     monkeypatch.setattr(pipeline, "mps_token_budget", lambda: 222)
+    monkeypatch.setattr(pipeline, "cuda_token_budget", lambda *a, **kw: 333)
     model = load_model(token_budget="auto")
-    for kind, expected in [("cpu", 111), ("mps", 222), ("cuda", inference.AUTO_TOKEN_BUDGET)]:
+    for kind, expected in [("cpu", 111), ("mps", 222), ("cuda", 333)]:
         model._device = torch.device(kind)
         assert model._active_budget() == expected
     model = load_model(token_budget=1000)

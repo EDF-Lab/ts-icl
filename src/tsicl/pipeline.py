@@ -17,8 +17,9 @@ from .utils import batchify, complete_nans, make_grid
 from .utils.cov_repair import repair_covariates
 from .utils.data_adapter import check_dict_covariate_lengths, validate_covar_inputs, validate_target_inputs
 from .utils.inference import (
-    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, MIN_CHUNK_TOKENS, cast_for_inference, cpu_token_budget, empty_cache,
-    is_out_of_memory, mps_linear_fix, mps_token_budget, resolve_device, resolve_inference,
+    AUTO_TOKEN_BUDGET, INFERENCE_DTYPES, MIN_CHUNK_TOKENS, _cuda_device_index, cast_for_inference,
+    cpu_token_budget, cuda_token_budget, empty_cache, is_out_of_memory, mps_linear_fix, mps_token_budget,
+    resolve_device, resolve_inference, usable_cuda_memory,
 )
 from .utils.scaler import CONSTANT_STD_TOL, CustomStandardScaler, LinearDetrender, znorm_nan
 from .utils.tta import pipeline_options as resolve_tta
@@ -59,19 +60,21 @@ class TSICL:
         `nan_fill='batch'`.
 
     precision : {'auto', 'fp32', 'bf16'}, optional
-        Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU,
-        untested on MPS). Chosen once, when the model is loaded.
+        Dtype of the forward pass. `auto`: bf16 when CUDA is available with native hardware bf16 support
+        (Ampere SM 8.0+), else fp32 (bf16 is about 10x slower on CPU, emulated on pre-Ampere GPUs, untested on MPS).
+        Chosen once, when the model is loaded.
 
     compile : bool, optional
         `torch.compile` the networks (experimental).
 
     token_budget : int, 'auto' or None, default: the preset's
         Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
-        at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
-        the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
-        out-of-memory error halves the batch and lowers the budget of that device for good. A single series above
-        the budget (its target and covariate rows go through the model together) runs in chunks of the budget
-        inside the network, with the same values; an out-of-memory error on it halves the chunks.
+        at each call from its device: sized from available GPU VRAM up to 2^22 tokens on CUDA (`cuda_token_budget`),
+        half of the RAM on CPU (`cpu_token_budget`), a share of the memory Metal recommends on MPS
+        (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each out-of-memory error halves the
+        batch and lowers the budget of that device for good. A single series above the budget (its target and
+        covariate rows go through the model together) runs in chunks of the budget inside the network, with the same
+        values; an out-of-memory error on it halves the chunks.
 
     group_ragged : bool, optional
         Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
@@ -346,9 +349,11 @@ class TSICL:
         if token_budget not in (None, "auto") and not (isinstance(token_budget, int) and token_budget > 0):
             raise ValueError(f"token_budget should be a positive int, 'auto' or None, received {token_budget!r}")
         self.token_budget = token_budget
-        # current budget in tokens per device type (cpu, cuda, mps), set at the first call on that device and
-        # lowered by its out-of-memory errors (`_active_budget`)
+        # current budget in tokens per device (`cpu`, `mps`, `mlx`, or `cuda:<index>`), lowered by out-of-memory
+        # errors on that device (`_active_budget`); on CUDA with `auto`, `cuda_token_budget` is re-evaluated from
+        # live VRAM and capped by any recorded OOM limit in `_budgets`
         self._budgets: Dict[str, int] = {}
+        self._call_vram_bytes: int | None = None
         self.group_ragged = bool(group_ragged)
 
     def _setup_backend(self, backend: str, mlx_dtype: str) -> None:
@@ -414,32 +419,69 @@ class TSICL:
                 warn(f"torch.compile failed ({type(err).__name__}: {err}), eager mode from now on")
         return model(**kwargs)
 
-    def _active_budget(self) -> int | None:
+    def _num_icl_heads(self) -> int:
+        """Number of attention heads in the ICL Transformer blocks (fallback: 8)."""
+        try:
+            return int(self.forecaster.tf_icl.tf_icl.blocks[0].attn.num_heads)
+        except Exception:
+            return 8
+
+    def _forward_seq_len(
+        self,
+        raw_len: int,
+        is_forecast: bool,
+        prediction_length: int,
+        has_covar: bool,
+    ) -> int:
+        """Peak sequence length (`query_coords` length) processed by one forward pass of `TSICLNetwork`.
+
+        Forecasting runs context + horizon (capped at `this_context_length + max_target_length` across rollout
+        steps). Imputation concatenates `coords_c` and `coords_t`, so each row has `2 * raw_len` tokens unless
+        univariate `_feature_mode` queries only the last grid point (`raw_len + 1`)."""
+        if is_forecast:
+            if prediction_length <= self.max_target_length:
+                return min(raw_len, self.this_context_length) + prediction_length
+            return min(raw_len + prediction_length, self.this_context_length + self.max_target_length)
+        query_len = 1 if (not has_covar and getattr(self, "_query_last_only", False)) else raw_len
+        return raw_len + query_len
+
+    def _active_budget(self, seq_len: int | None = None) -> int | None:
         """Token budget of the device of the current call. `auto`: half of the RAM on CPU, a share of the memory
-        Metal recommends on MPS (`mps_token_budget`), `AUTO_TOKEN_BUDGET` on CUDA; each lowered by the
-        out-of-memory errors on its device (`_run_batches`)."""
+        Metal recommends on MPS (`mps_token_budget`), or a share of usable VRAM on CUDA (`cuda_token_budget`, capped
+        at `AUTO_TOKEN_BUDGET`); each lowered by the out-of-memory errors on its device (`_run_batches`)."""
         if self.token_budget is None:
             return None
         kind = self._budget_kind()
         if self._budgets is None:
             self._budgets = {}
-        if kind not in self._budgets:
-            if self.token_budget != "auto":
+        if self.token_budget != "auto":
+            if kind not in self._budgets:
                 self._budgets[kind] = int(self.token_budget)
-            elif kind == "mlx":
-                # the torch part runs on the CPU, the head (most of the memory) on the Apple GPU through MLX
+            return self._budgets[kind]
+        if kind.startswith("cuda"):
+            dev = torch.device(getattr(self, "_device", None) or "cuda")
+            live = cuda_token_budget(
+                dev,
+                dtype=self.inference_dtype,
+                seq_len=seq_len,
+                free_bytes=getattr(self, "_call_vram_bytes", None),
+                num_heads=self._num_icl_heads(),
+            )
+            cap = self._budgets.get(kind)
+            return min(live, cap) if cap is not None else live
+        if kind not in self._budgets:
+            if kind in ("mlx", "mps"):
+                # mlx: the torch part runs on the CPU, the head (most of the memory) on the Apple GPU through MLX
                 self._budgets[kind] = mps_token_budget()
             elif kind == "cpu":
                 self._budgets[kind] = cpu_token_budget()
-            elif kind == "mps":
-                self._budgets[kind] = mps_token_budget()
             else:
                 self._budgets[kind] = AUTO_TOKEN_BUDGET
         return self._budgets[kind]
 
-    def _units_per_batch(self, tokens_per_unit: int, default: int) -> int:
+    def _units_per_batch(self, tokens_per_unit: int, default: int, seq_len: int | None = None) -> int:
         """Number of units (series, or samples of a joint forecast) per batch."""
-        budget = self._active_budget()
+        budget = self._active_budget(seq_len=seq_len)
         if budget is None:
             return max(1, int(default))
         return max(1, budget // max(1, int(tokens_per_unit)))
@@ -449,7 +491,8 @@ class TSICL:
         n: int,
         per_batch: int,
         tokens_per_unit: int,
-        fn: Callable[[int, int], torch.Tensor]
+        fn: Callable[[int, int], torch.Tensor],
+        seq_len: int | None = None,
     ) -> List[torch.Tensor]:
         """`fn(start, stop)` over `[0, n)` by slices of `per_batch` units; a slice that runs out of
         CUDA or MPS memory is halved and retried (the token budget of the device, if any, is lowered for good).
@@ -460,8 +503,9 @@ class TSICL:
         `MIN_CHUNK_TOKENS`."""
         device = getattr(self, "_device", None)
         kind = self._budget_kind()
+        label = kind.split(":", 1)[0].upper()
         tokens_per_unit = max(1, int(tokens_per_unit))
-        budget = self._active_budget()
+        budget = self._active_budget(seq_len=seq_len)
         chunk = budget if (self._chunking and budget is not None and tokens_per_unit > budget) else None
         out, i = [], 0
         try:
@@ -481,17 +525,20 @@ class TSICL:
                             raise
                         empty_cache(device)
                         chunk = smaller
-                        if budget is not None and self._budgets is not None:
-                            budget = self._budgets[kind] = min(budget, chunk)
-                        print(f"[Inference] {kind.upper()} out of memory with 1 series ({tokens_per_unit:,d} tokens): "
+                        current = (self._budgets or {}).get(kind, budget)
+                        if current is not None and self._budgets is not None:
+                            budget = self._budgets[kind] = min(current, chunk)
+                        self._call_vram_bytes = None
+                        print(f"[Inference] {label} out of memory with 1 series ({tokens_per_unit:,d} tokens): "
                               f"retrying in chunks of {chunk:,d} tokens", flush=True)
                         continue
                     empty_cache(device)
                     per_batch = max(1, k // 2)
-                    budget = (self._budgets or {}).get(kind)
-                    if budget is not None and self._budgets is not None:
-                        budget = self._budgets[kind] = min(budget, per_batch * tokens_per_unit)
-                    print(f"[Inference] {kind.upper()} out of memory with {k} series ({k * tokens_per_unit:,d} "
+                    current = (self._budgets or {}).get(kind, budget)
+                    if current is not None and self._budgets is not None:
+                        budget = self._budgets[kind] = min(current, per_batch * tokens_per_unit)
+                    self._call_vram_bytes = None
+                    print(f"[Inference] {label} out of memory with {k} series ({k * tokens_per_unit:,d} "
                           f"tokens): retrying by {per_batch}" + (f", token budget now {budget:,d}" if budget else ""),
                           flush=True)
         finally:
@@ -589,10 +636,14 @@ class TSICL:
         return device
 
     def _budget_kind(self) -> str:
-        """Key of the token budget of the current call: its device type, "mlx" for a call with the MLX head."""
+        """Key of the token budget of the current call: its device type (`cuda:<index>` on CUDA),
+        "mlx" for a call with the MLX head."""
         if self._mlx_call:
             return "mlx"
-        return torch.device(getattr(self, "_device", None) or "cpu").type
+        dev = torch.device(getattr(self, "_device", None) or "cpu")
+        if dev.type == "cuda":
+            return f"cuda:{_cuda_device_index(dev)}"
+        return dev.type
     
     # ---------------
     # ADAPTER UTILS
@@ -1750,38 +1801,47 @@ class TSICL:
             return yhat.cpu().detach()
 
         is_forecast = pred_fn == self._rollout_f
+        sign_flip = bool(kwargs.get("sign_flip", False))
         group_ragged = (
             self.group_ragged and is_forecast
             and not kwargs.get("allow_auto_complete", False) and not kwargs.get("allow_covar_forecast", False)
         )
 
-        if group_ragged:
-            if isinstance(inputs, torch.Tensor):
-                items = list(inputs.split(num_var))
-                covs = list(covars.split(num_var)) if isinstance(covars, torch.Tensor) else None
+        # Snapshot usable VRAM once after `.to(device)` so ragged groups share one driver query
+        if self.token_budget == "auto" and torch.device(device).type == "cuda":
+            self._call_vram_bytes = usable_cuda_memory(device)
+        try:
+            if group_ragged:
+                if isinstance(inputs, torch.Tensor):
+                    items = list(inputs.split(num_var))
+                    covs = list(covars.split(num_var)) if isinstance(covars, torch.Tensor) else None
+                else:
+                    items, covs = inputs, covars
+                quantiles = self._predict_ragged_grouped(
+                    items, covs, prediction_length, batch_size, _predict_rows, sign_flip=sign_flip
+                ) # type: ignore
+
+            elif isinstance(inputs, torch.Tensor):
+                # series of one length: batches of `batch_size` series, or of the token budget
+                assert covars is None or isinstance(covars, torch.Tensor)
+                model_seq_len = self._forward_seq_len(inputs.shape[1], is_forecast, prediction_length, has_covar)
+                n_rows = 1 + (covars.shape[1] if covars is not None else 0)
+                sign_mult = 2 if sign_flip else 1
+                tokens = sign_mult * n_rows * model_seq_len
+                quantiles = self._run_batches(
+                    len(inputs), self._units_per_batch(tokens, batch_size, seq_len=model_seq_len), tokens,
+                    lambda a, b: _predict_rows(inputs[a:b], covars[a:b] if covars is not None else None), # type: ignore
+                    seq_len=model_seq_len,
+                )
+
             else:
-                items, covs = inputs, covars
-            quantiles = self._predict_ragged_grouped(items, covs, prediction_length, batch_size, _predict_rows) # type: ignore
-
-        elif isinstance(inputs, torch.Tensor):
-            # series of one length: batches of `batch_size` series, or of the token budget
-            assert covars is None or isinstance(covars, torch.Tensor)
-            seq_len = inputs.shape[1]
-            if is_forecast:
-                seq_len = min(seq_len, self.this_context_length) + prediction_length
-            n_rows = 1 + (covars.shape[1] if covars is not None else 0)
-            tokens = n_rows * seq_len
-            quantiles = self._run_batches(
-                len(inputs), self._units_per_batch(tokens, batch_size), tokens,
-                lambda a, b: _predict_rows(inputs[a:b], covars[a:b] if covars is not None else None) # type: ignore
-            )
-
-        else:
-            # series of different lengths: one at a time (the variates of a series together)
-            quantiles = []
-            batch_covars = batchify(covars, batch_size=batch_size, device=device, batch_len=len(inputs))
-            for series_ctx, covar_ctx in zip(inputs, batch_covars):
-                quantiles.append(_predict_rows(series_ctx, covar_ctx))
+                # series of different lengths: one at a time (the variates of a series together)
+                quantiles = []
+                batch_covars = batchify(covars, batch_size=batch_size, device=device, batch_len=len(inputs))
+                for series_ctx, covar_ctx in zip(inputs, batch_covars):
+                    quantiles.append(_predict_rows(series_ctx, covar_ctx))
+        finally:
+            self._call_vram_bytes = None
 
         # 3/3 COLLECT FORECASTS
 
@@ -1810,7 +1870,8 @@ class TSICL:
         covars: List[torch.Tensor] | None,
         prediction_length: int,
         batch_size: int,
-        predict_rows: Callable[[torch.Tensor, torch.Tensor | None], torch.Tensor]
+        predict_rows: Callable[[torch.Tensor, torch.Tensor | None], torch.Tensor],
+        sign_flip: bool = False,
     ) -> List[torch.Tensor]:
         """Forecasts of many series, batched, each one as if alone (`group_ragged=True`).
 
@@ -1873,19 +1934,23 @@ class TSICL:
             # series (e.g. 1 series with 50-100 variates); keep whole-series batches only when
             # `nan_fill="batch"` mixes differing per-variate NaN counts or for malformed inputs.
             split_variates = key0[0] != "alone" and (self.nan_fill == "duplicates" or len(set(key0[1])) <= 1)
+            model_seq_len = self._forward_seq_len(x_g.shape[1], True, H, c_g is not None)
+            sign_mult = 2 if sign_flip else 1
             if split_variates:
-                tokens = (1 + (c_g.shape[1] if c_g is not None else 0)) * (x_g.shape[1] + H)
-                per_batch = self._units_per_batch(tokens, batch_size)
+                tokens = sign_mult * (1 + (c_g.shape[1] if c_g is not None else 0)) * model_seq_len
+                per_batch = self._units_per_batch(tokens, batch_size, seq_len=model_seq_len)
                 parts = self._run_batches(
                     len(x_g), per_batch, tokens,
-                    lambda a, b: predict_rows(x_g[a:b], c_g[a:b] if c_g is not None else None)
+                    lambda a, b: predict_rows(x_g[a:b], c_g[a:b] if c_g is not None else None),
+                    seq_len=model_seq_len,
                 )
             else:
-                tokens = c * (1 + (c_g.shape[1] if c_g is not None else 0)) * (x_g.shape[1] + H)
-                per_batch = self._units_per_batch(tokens, max(1, batch_size // c))
+                tokens = sign_mult * c * (1 + (c_g.shape[1] if c_g is not None else 0)) * model_seq_len
+                per_batch = self._units_per_batch(tokens, max(1, batch_size // c), seq_len=model_seq_len)
                 parts = self._run_batches(
                     len(group), per_batch, tokens,
-                    lambda a, b: predict_rows(x_g[a * c:b * c], c_g[a * c:b * c] if c_g is not None else None)
+                    lambda a, b: predict_rows(x_g[a * c:b * c], c_g[a * c:b * c] if c_g is not None else None),
+                    seq_len=model_seq_len,
                 )
             q = torch.cat(parts)                                                        # (n c, H, Q)
             for j, i in enumerate(group):
