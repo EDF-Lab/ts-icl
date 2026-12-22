@@ -17,6 +17,8 @@ Attributes
 
    tsicl.utils.inference.AUTO_TOKEN_BUDGET
    tsicl.utils.inference.CPU_BYTES_PER_TOKEN
+   tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16
+   tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32
    tsicl.utils.inference.INFERENCE_DTYPES
    tsicl.utils.inference.INFERENCE_PRESETS
    tsicl.utils.inference.MIN_CHUNK_TOKENS
@@ -31,6 +33,8 @@ Functions
 
    /autoapi/tsicl/utils/inference/cast_for_inference
    /autoapi/tsicl/utils/inference/cpu_token_budget
+   /autoapi/tsicl/utils/inference/cuda_bf16_supported
+   /autoapi/tsicl/utils/inference/cuda_token_budget
    /autoapi/tsicl/utils/inference/default_device
    /autoapi/tsicl/utils/inference/empty_cache
    /autoapi/tsicl/utils/inference/is_out_of_memory
@@ -39,11 +43,14 @@ Functions
    /autoapi/tsicl/utils/inference/mps_token_budget
    /autoapi/tsicl/utils/inference/resolve_device
    /autoapi/tsicl/utils/inference/resolve_inference
+   /autoapi/tsicl/utils/inference/usable_cuda_memory
 
 .. autoapisummary::
 
    tsicl.utils.inference.cast_for_inference
    tsicl.utils.inference.cpu_token_budget
+   tsicl.utils.inference.cuda_bf16_supported
+   tsicl.utils.inference.cuda_token_budget
    tsicl.utils.inference.default_device
    tsicl.utils.inference.empty_cache
    tsicl.utils.inference.is_out_of_memory
@@ -52,6 +59,7 @@ Functions
    tsicl.utils.inference.mps_token_budget
    tsicl.utils.inference.resolve_device
    tsicl.utils.inference.resolve_inference
+   tsicl.utils.inference.usable_cuda_memory
 
 
 Module Contents
@@ -63,6 +71,14 @@ Module Contents
 
 .. py:data:: CPU_BYTES_PER_TOKEN
    :value: 80000
+
+
+.. py:data:: CUDA_BYTES_PER_TOKEN_BF16
+   :value: 32000
+
+
+.. py:data:: CUDA_BYTES_PER_TOKEN_FP32
+   :value: 64000
 
 
 .. py:data:: INFERENCE_DTYPES

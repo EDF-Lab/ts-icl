@@ -1,0 +1,10 @@
+tsicl.utils.inference.cuda_token_budget
+=======================================
+
+.. py:function:: tsicl.utils.inference.cuda_token_budget(device: torch.device | str | int | None = None, dtype: torch.dtype = torch.bfloat16, seq_len: int | None = None, vram_fraction: float = 0.75, free_bytes: int | None = None, num_heads: int = _DEFAULT_NUM_HEADS) -> int
+
+   Tokens per batch that fit in `vram_fraction` of usable VRAM on CUDA `device` (`token_budget="auto"`),
+   capped at `AUTO_TOKEN_BUDGET`. Accounts for dtype (`bf16` vs `fp32`) and for quadratic O(T^2) attention
+   memory when fused SDPA kernels are unavailable for `(device, dtype)`. Falls back to `AUTO_TOKEN_BUDGET`
+   when no CUDA runtime/driver is available.
+

@@ -838,6 +838,10 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="autoapi/tsicl/utils/inference/cpu_token_budget.html#tsicl.utils.inference.cpu_token_budget">tsicl.utils.inference.cpu_token_budget()</a>
 </li>
+        <li><a href="autoapi/tsicl/utils/inference/cuda_bf16_supported.html#tsicl.utils.inference.cuda_bf16_supported">tsicl.utils.inference.cuda_bf16_supported()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/inference/cuda_token_budget.html#tsicl.utils.inference.cuda_token_budget">tsicl.utils.inference.cuda_token_budget()</a>
+</li>
         <li><a href="autoapi/tsicl/utils/inference/default_device.html#tsicl.utils.inference.default_device">tsicl.utils.inference.default_device()</a>
 </li>
         <li><a href="autoapi/tsicl/utils/inference/empty_cache.html#tsicl.utils.inference.empty_cache">tsicl.utils.inference.empty_cache()</a>
@@ -853,6 +857,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/utils/inference/resolve_device.html#tsicl.utils.inference.resolve_device">tsicl.utils.inference.resolve_device()</a>
 </li>
         <li><a href="autoapi/tsicl/utils/inference/resolve_inference.html#tsicl.utils.inference.resolve_inference">tsicl.utils.inference.resolve_inference()</a>
+</li>
+        <li><a href="autoapi/tsicl/utils/inference/usable_cuda_memory.html#tsicl.utils.inference.usable_cuda_memory">tsicl.utils.inference.usable_cuda_memory()</a>
 </li>
         <li><a href="autoapi/tsicl/utils/scaler/znorm_nan.html#tsicl.utils.scaler.znorm_nan">tsicl.utils.scaler.znorm_nan()</a>
 </li>
@@ -891,10 +897,10 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.compile">compile (tsicl.pipeline.TSICL attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.constant_std_to_one">constant_std_to_one (tsicl.pipeline.TSICL attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/tsicl/utils/scaler/index.html#tsicl.utils.scaler.CONSTANT_STD_TOL">CONSTANT_STD_TOL (in module tsicl.utils.scaler)</a>
 </li>
       <li><a href="autoapi/tsicl/classification/features/TSICLFeatureExtractor.html#tsicl.classification.features.TSICLFeatureExtractor.cov_channels_">cov_channels_ (tsicl.classification.features.TSICLFeatureExtractor attribute)</a>
@@ -904,6 +910,10 @@ window.runMermaid = runMermaid;</script>
       <li><a href="autoapi/tsicl/pipeline/TSICL.html#tsicl.pipeline.TSICL.cov_repair">cov_repair (tsicl.pipeline.TSICL attribute)</a>
 </li>
       <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.CPU_BYTES_PER_TOKEN">CPU_BYTES_PER_TOKEN (in module tsicl.utils.inference)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16">CUDA_BYTES_PER_TOKEN_BF16 (in module tsicl.utils.inference)</a>
+</li>
+      <li><a href="autoapi/tsicl/utils/inference/index.html#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32">CUDA_BYTES_PER_TOKEN_FP32 (in module tsicl.utils.inference)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1418,8 +1428,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/plot/plot_scatter_metrics/plot_mase_vs_crps.html#tsicl.plot.plot_scatter_metrics.plot_mase_vs_crps">built-in function</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     tsicl.plot.wins_map
 
@@ -1434,6 +1442,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="autoapi/tsicl/plot/wins_map/plot_win_rate_heatmap_simple.html#tsicl.plot.wins_map.plot_win_rate_heatmap_simple">built-in function</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     tsicl.utils
 
@@ -1505,6 +1515,20 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    tsicl.utils.inference.cuda_bf16_supported()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/cuda_bf16_supported.html#tsicl.utils.inference.cuda_bf16_supported">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.inference.cuda_token_budget()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/cuda_token_budget.html#tsicl.utils.inference.cuda_token_budget">built-in function</a>
+</li>
+      </ul></li>
+      <li>
     tsicl.utils.inference.default_device()
 
       <ul>
@@ -1558,6 +1582,13 @@ window.runMermaid = runMermaid;</script>
 
       <ul>
         <li><a href="autoapi/tsicl/utils/inference/resolve_inference.html#tsicl.utils.inference.resolve_inference">built-in function</a>
+</li>
+      </ul></li>
+      <li>
+    tsicl.utils.inference.usable_cuda_memory()
+
+      <ul>
+        <li><a href="autoapi/tsicl/utils/inference/usable_cuda_memory.html#tsicl.utils.inference.usable_cuda_memory">built-in function</a>
 </li>
       </ul></li>
       <li>

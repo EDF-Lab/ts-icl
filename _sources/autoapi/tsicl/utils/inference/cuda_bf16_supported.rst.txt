@@ -1,0 +1,7 @@
+tsicl.utils.inference.cuda_bf16_supported
+=========================================
+
+.. py:function:: tsicl.utils.inference.cuda_bf16_supported(device: torch.device | str | int | None = None) -> bool
+
+   Whether `device` (or the current CUDA device) has native hardware bf16 support (NVIDIA Ampere SM 8.0+).
+

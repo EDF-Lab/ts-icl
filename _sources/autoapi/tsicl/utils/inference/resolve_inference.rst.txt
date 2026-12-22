@@ -5,5 +5,5 @@ tsicl.utils.inference.resolve_inference
 
    The inference options of a preset (`INFERENCE_PRESETS`), with the options given instead (except None, and
    `token_budget="preset"`: None is a valid token budget, no budget), and `precision="auto"` resolved: bf16 when
-   CUDA is available, else fp32.
+   CUDA is available with native hardware bf16 support (Ampere SM 8.0+), else fp32.
 

@@ -29,17 +29,19 @@ tsicl.pipeline.TSICL
                      `legacy`: the former inference, `precision='fp32'`, `token_budget=None`, `group_ragged=False`,
                      `nan_fill='batch'`.
    :type inference: {'fast', 'legacy'}, default='fast'
-   :param precision: Dtype of the forward pass. `auto`: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU,
-                     untested on MPS). Chosen once, when the model is loaded.
+   :param precision: Dtype of the forward pass. `auto`: bf16 when CUDA is available with native hardware bf16 support
+                     (Ampere SM 8.0+), else fp32 (bf16 is about 10x slower on CPU, emulated on pre-Ampere GPUs, untested on MPS).
+                     Chosen once, when the model is loaded.
    :type precision: {'auto', 'fp32', 'bf16'}, optional
    :param compile: `torch.compile` the networks (experimental).
    :type compile: bool, optional
    :param token_budget: Batches sized by their number of tokens instead of `batch_size` series (None: no budget). `auto`, chosen
-                        at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (`cpu_token_budget`), a share of
-                        the memory Metal recommends on MPS (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each
-                        out-of-memory error halves the batch and lowers the budget of that device for good. A single series above
-                        the budget (its target and covariate rows go through the model together) runs in chunks of the budget
-                        inside the network, with the same values; an out-of-memory error on it halves the chunks.
+                        at each call from its device: sized from available GPU VRAM up to 2^22 tokens on CUDA (`cuda_token_budget`),
+                        half of the RAM on CPU (`cpu_token_budget`), a share of the memory Metal recommends on MPS
+                        (`mps_token_budget`). An int applies on any device. On CUDA and MPS, each out-of-memory error halves the
+                        batch and lowers the budget of that device for good. A single series above the budget (its target and
+                        covariate rows go through the model together) runs in chunks of the budget inside the network, with the same
+                        values; an out-of-memory error on it halves the chunks.
    :type token_budget: int, 'auto' or None, default: the preset's
    :param group_ragged: Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.
    :type group_ragged: bool, optional

@@ -1,0 +1,8 @@
+tsicl.utils.inference.usable_cuda_memory
+========================================
+
+.. py:function:: tsicl.utils.inference.usable_cuda_memory(device: torch.device | str | int | None = None) -> int | None
+
+   Free CUDA VRAM immediately usable by PyTorch on `device` (driver free memory plus unallocated blocks
+   already cached by PyTorch's CUDA allocator), or `None` if no CUDA runtime/driver is available.
+

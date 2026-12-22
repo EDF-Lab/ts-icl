@@ -419,15 +419,17 @@ Checkpoints are downloaded from <a class="reference external" href="https://hugg
 <cite>fast</cite>: <cite>precision=’auto’</cite>, <cite>token_budget=’auto’</cite>, <cite>group_ragged=True</cite>, <cite>nan_fill=’duplicates’</cite>.
 <cite>legacy</cite>: the former inference, <cite>precision=’fp32’</cite>, <cite>token_budget=None</cite>, <cite>group_ragged=False</cite>,
 <cite>nan_fill=’batch’</cite>.</p></li>
-<li><p><strong>precision</strong> (<em>{'auto'</em><em>, </em><em>'fp32'</em><em>, </em><em>'bf16'}</em><em>, </em><em>optional</em>) – Dtype of the forward pass. <cite>auto</cite>: bf16 when CUDA is available, else fp32 (bf16 is about 10x slower on CPU,
-untested on MPS). Chosen once, when the model is loaded.</p></li>
+<li><p><strong>precision</strong> (<em>{'auto'</em><em>, </em><em>'fp32'</em><em>, </em><em>'bf16'}</em><em>, </em><em>optional</em>) – Dtype of the forward pass. <cite>auto</cite>: bf16 when CUDA is available with native hardware bf16 support
+(Ampere SM 8.0+), else fp32 (bf16 is about 10x slower on CPU, emulated on pre-Ampere GPUs, untested on MPS).
+Chosen once, when the model is loaded.</p></li>
 <li><p><strong>compile</strong> (<em>bool</em><em>, </em><em>optional</em>) – <cite>torch.compile</cite> the networks (experimental).</p></li>
 <li><p><strong>token_budget</strong> (<em>int</em><em>, </em><em>'auto'</em><em> or </em><em>None</em><em>, </em><em>default: the preset's</em>) – Batches sized by their number of tokens instead of <cite>batch_size</cite> series (None: no budget). <cite>auto</cite>, chosen
-at each call from its device: 2^22 tokens on CUDA, half of the RAM on CPU (<cite>cpu_token_budget</cite>), a share of
-the memory Metal recommends on MPS (<cite>mps_token_budget</cite>). An int applies on any device. On CUDA and MPS, each
-out-of-memory error halves the batch and lowers the budget of that device for good. A single series above
-the budget (its target and covariate rows go through the model together) runs in chunks of the budget
-inside the network, with the same values; an out-of-memory error on it halves the chunks.</p></li>
+at each call from its device: sized from available GPU VRAM up to 2^22 tokens on CUDA (<cite>cuda_token_budget</cite>),
+half of the RAM on CPU (<cite>cpu_token_budget</cite>), a share of the memory Metal recommends on MPS
+(<cite>mps_token_budget</cite>). An int applies on any device. On CUDA and MPS, each out-of-memory error halves the
+batch and lowers the budget of that device for good. A single series above the budget (its target and
+covariate rows go through the model together) runs in chunks of the budget inside the network, with the same
+values; an out-of-memory error on it halves the chunks.</p></li>
 <li><p><strong>group_ragged</strong> (<em>bool</em><em>, </em><em>optional</em>) – Forecasting: series of different lengths batched by groups of one length, each forecast as if alone.</p></li>
 <li><p><strong>nan_fill</strong> (<em>{'batch'</em><em>, </em><em>'duplicates'}</em><em>, </em><em>optional</em>) – Forecasting: NaNs of the context filled by observed values of the same series (<cite>duplicates</cite>), or dropped up
 to the fewest NaNs of the batch (<cite>batch</cite>, the former behaviour: a forecast depends on its batch).</p></li>

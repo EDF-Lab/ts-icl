@@ -403,6 +403,12 @@ devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#tsicl.utils.inference.CPU_BYTES_PER_TOKEN" title="tsicl.utils.inference.CPU_BYTES_PER_TOKEN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CPU_BYTES_PER_TOKEN</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16" title="tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_BYTES_PER_TOKEN_BF16</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32" title="tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_BYTES_PER_TOKEN_FP32</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#tsicl.utils.inference.INFERENCE_DTYPES" title="tsicl.utils.inference.INFERENCE_DTYPES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">INFERENCE_DTYPES</span></code></a></p></td>
 <td><p></p></td>
 </tr>
@@ -431,6 +437,12 @@ devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="cpu_token_budget.html#tsicl.utils.inference.cpu_token_budget" title="tsicl.utils.inference.cpu_token_budget"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cpu_token_budget</span></code></a>([ram_fraction]) → int</p></td>
 <td><p>Tokens per batch that fit in <cite>ram_fraction</cite> of the RAM of the machine (<cite>token_budget=&quot;auto&quot;</cite> on CPU: only CUDA</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cuda_bf16_supported.html#tsicl.utils.inference.cuda_bf16_supported" title="tsicl.utils.inference.cuda_bf16_supported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuda_bf16_supported</span></code></a>([device]) → bool</p></td>
+<td><p>Whether <cite>device</cite> (or the current CUDA device) has native hardware bf16 support (NVIDIA Ampere SM 8.0+).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="cuda_token_budget.html#tsicl.utils.inference.cuda_token_budget" title="tsicl.utils.inference.cuda_token_budget"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuda_token_budget</span></code></a>([device, dtype, seq_len, ...]) → int</p></td>
+<td><p>Tokens per batch that fit in <cite>vram_fraction</cite> of usable VRAM on CUDA <cite>device</cite> (<cite>token_budget=&quot;auto&quot;</cite>),</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="default_device.html#tsicl.utils.inference.default_device" title="tsicl.utils.inference.default_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_device</span></code></a>() → torch.device</p></td>
 <td><p>CUDA when available, else CPU. MPS (Apple GPU) is used only when asked for (<cite>device=&quot;mps&quot;</cite>).</p></td>
 </tr>
@@ -455,6 +467,9 @@ devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="resolve_inference.html#tsicl.utils.inference.resolve_inference" title="tsicl.utils.inference.resolve_inference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_inference</span></code></a>([inference]) → dict</p></td>
 <td><p>The inference options of a preset (<cite>INFERENCE_PRESETS</cite>), with the options given instead (except None, and</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="usable_cuda_memory.html#tsicl.utils.inference.usable_cuda_memory" title="tsicl.utils.inference.usable_cuda_memory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">usable_cuda_memory</span></code></a>([device]) → int | None</p></td>
+<td><p>Free CUDA VRAM immediately usable by PyTorch on <cite>device</cite> (driver free memory plus unallocated blocks</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -469,6 +484,16 @@ devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="tsicl.utils.inference.CPU_BYTES_PER_TOKEN">
 <span class="sig-prename descclassname"><span class="pre">tsicl.utils.inference.</span></span><span class="sig-name descname"><span class="pre">CPU_BYTES_PER_TOKEN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">80000</span></span><a class="headerlink" href="#tsicl.utils.inference.CPU_BYTES_PER_TOKEN" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16">
+<span class="sig-prename descclassname"><span class="pre">tsicl.utils.inference.</span></span><span class="sig-name descname"><span class="pre">CUDA_BYTES_PER_TOKEN_BF16</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32000</span></span><a class="headerlink" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32">
+<span class="sig-prename descclassname"><span class="pre">tsicl.utils.inference.</span></span><span class="sig-name descname"><span class="pre">CUDA_BYTES_PER_TOKEN_FP32</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64000</span></span><a class="headerlink" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -546,6 +571,8 @@ devices (CPU, CUDA, MPS) and their out-of-memory errors.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.AUTO_TOKEN_BUDGET"><code class="docutils literal notranslate"><span class="pre">AUTO_TOKEN_BUDGET</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.CPU_BYTES_PER_TOKEN"><code class="docutils literal notranslate"><span class="pre">CPU_BYTES_PER_TOKEN</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_BF16"><code class="docutils literal notranslate"><span class="pre">CUDA_BYTES_PER_TOKEN_BF16</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.CUDA_BYTES_PER_TOKEN_FP32"><code class="docutils literal notranslate"><span class="pre">CUDA_BYTES_PER_TOKEN_FP32</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.INFERENCE_DTYPES"><code class="docutils literal notranslate"><span class="pre">INFERENCE_DTYPES</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.INFERENCE_PRESETS"><code class="docutils literal notranslate"><span class="pre">INFERENCE_PRESETS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tsicl.utils.inference.MIN_CHUNK_TOKENS"><code class="docutils literal notranslate"><span class="pre">MIN_CHUNK_TOKENS</span></code></a></li>
